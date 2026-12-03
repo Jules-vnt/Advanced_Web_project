@@ -403,7 +403,7 @@ Le prof demande **1 use case par membre**. Jules a UC-A, Amadéo a UC-B, Hadi n'
 - [x] `logic/collectionLogic.js` : y déplacer seulement `validateWastes()` et `STATUSES` (le code de Jules, qui complète le fichier en J7).
 - [x] Les routes `/mine` et `/:id/status` de `collectionController` deviennent HTTP seulement.
 - [x] Mêmes tests curl qu'avant (401, 403, 400, 200), puis le parcours dans le navigateur avec `mdupont`.
-- [ ] **Diagrammes** : ajouter `roundLogic` dans la séquence d'Amadéo, dans son diagramme de composants et dans les transitions de son wireframe.
+- [x] **Diagrammes** : ajouter `roundLogic` dans la séquence d'Amadéo, dans son diagramme de composants et dans les transitions de son wireframe.
 
 ### A9 – UC-B conforme au code, et 5e champ de `collection` · branche `feature/round-problem-report` · avant le 09/12
 La page UC-B dit des choses que le code ne fait pas :
@@ -412,14 +412,15 @@ La page UC-B dit des choses que le code ne fait pas :
 - **Extension** : « Report a problem → cancelled ». En vrai, un chauffeur reçoit 403 s'il essaie d'annuler.
 
 De plus, `collection` n'a que 4 champs non-clé, alors que le prof en demande au moins 5.
-- [ ] **Décision** (recommandée) : ajouter `problem_note VARCHAR(255) NULL` à `collection`, ce qui donne le 5e champ non-clé. Un chauffeur peut annuler **sa** tournée seulement en signalant un problème (`problem_note` obligatoire). Le manager peut toujours annuler.
+- [x] **Décision** (recommandée, faite le 03/12) : ajouter `problem_note VARCHAR(255) NULL` à `collection`, ce qui donne le 5e champ non-clé. Un chauffeur peut annuler **sa** tournée seulement en signalant un problème (`problem_note` obligatoire). Le manager peut toujours annuler.
   - `recycling.sql` (CREATE + 1 ou 2 collectes annulées avec une note), `collections.json` ;
   - `collectionRepository.setStatus` ;
   - `roundLogic` ;
   - bouton « Report a problem » avec un champ texte dans `MyRoundView` ;
   - affichage de la note dans `CollectionView`. C'est une ligne dans le fichier de Jules : le prévenir.
-- [ ] **5a** : `window.confirm('No waste recorded: complete the round anyway?')` quand aucune ligne de déchet n'est saisie.
-- [ ] README (routes et règles), puis diagrammes membres d'Amadéo (activité, séquence) mis à jour.
+  > **Jules** : `CollectionView.vue` affiche maintenant « Problem reported » quand `problem_note` est rempli, et `collectionRepository` renvoie `problem_note` dans `findAll`, `findById` et `findByDriver`. `PUT` ne modifie pas la note.
+- [x] **5a** : `window.confirm('No waste recorded: complete the round anyway?')` quand aucune ligne de déchet n'est saisie.
+- [x] README (routes et règles), puis diagrammes membres d'Amadéo (activité, séquence) mis à jour.
 
 ### A10 – Diagrammes communs à refaire avec une source · branche `docs/shared-diagrams` · avant le 09/12
 `docs/diagrams/base_documents.pdf` et `data/recycling_diagrams.pdf` n'ont pas de source et ne collent plus au code.
