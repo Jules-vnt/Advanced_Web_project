@@ -1,5 +1,5 @@
 // Routes mounted on /api/treatment-centers (see server.js)
-// HTTP only: the rules are in logic/treatmentCenterLogic.js, the SQL in the repository.
+// HTTP only: the rules are in logic/treatmentCenterLogic.js, the SQL in repositories/.
 const express = require('express')
 const treatmentCenterLogic = require('../logic/treatmentCenterLogic')
 const { sendError } = require('../utils/businessError')

@@ -1,6 +1,6 @@
 // Routes mounted on /api/stats (see server.js).
 // Read only and public: no login needed to see the statistics.
-// HTTP only: the filter checks are in logic/statsLogic.js, the SQL in statsRepository.
+// HTTP only: the filter checks are in logic/statsLogic.js, the SQL in repositories/.
 const express = require('express')
 const statsLogic = require('../logic/statsLogic')
 const { sendError } = require('../utils/businessError')
