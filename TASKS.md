@@ -60,14 +60,14 @@ Pour une bonne note, le prof veut de la **logique métier au-delà du CRUD** (pa
 - [x] Front : `WasteTypesView`, `WasteTypeView` et `WasteTypeFormView` utilisent `wasteTypesApi` au lieu du JSON (copier `TreatmentCenter*View.vue`).
 
 ### J2 – API `collections` + quantités de déchets · branche `feature/collections-api` · avant le 07/12
-- [ ] `repositories/collectionRepository.js` :
+- [x] `repositories/collectionRepository.js` :
   - `findAll` avec **JOIN** sur `collection_point` et `treatment_center` pour renvoyer `point_name` et `center_name`, plus le total en kg (`LEFT JOIN collection_waste ... GROUP BY collection_id`).
   - `findById` : la collecte **et** un tableau `wastes` (lignes de `collection_waste` jointes à `waste_type` : `waste_type_id`, `label`, `quantity_kg`, `is_sorted`).
   - `create` / `update` : la collecte et ses lignes `wastes` dans **une transaction** (`pool.getConnection()`, `beginTransaction`, suppression puis réinsertion des lignes de `collection_waste`, `commit` / `rollback`).
   - `remove` : les lignes de `collection_waste` partent en cascade.
-- [ ] `controllers/collectionController.js` : `GET /`, `GET /:id`, `POST /`, `PUT /:id`, `DELETE /:id`. Validation : `point_id` et `center_id` obligatoires, `collection_date` est une date, `status` dans l'ENUM (`src/enums/collectionStatuses.js`), `quantity_kg` > 0. Une FK inexistante renvoie 400.
-- [ ] Front : `CollectionsView`, `CollectionView` et `CollectionFormView` utilisent `collectionsApi`. Le formulaire charge les listes déroulantes points / centres / types de déchets depuis l'API et permet d'ajouter ou retirer des lignes de déchets.
-- [ ] **Ne pas coder** `PATCH /:id/status` : c'est la tâche A3 d'Amadéo, qui l'ajoutera dans ton controller.
+- [x] `controllers/collectionController.js` : `GET /`, `GET /:id`, `POST /`, `PUT /:id`, `DELETE /:id`. Validation : `point_id` et `center_id` obligatoires, `collection_date` est une date, `status` dans l'ENUM (`src/enums/collectionStatuses.js`), `quantity_kg` > 0. Une FK inexistante renvoie 400.
+- [x] Front : `CollectionsView`, `CollectionView` et `CollectionFormView` utilisent `collectionsApi`. Le formulaire charge les listes déroulantes points / centres / types de déchets depuis l'API et permet d'ajouter ou retirer des lignes de déchets.
+- [x] **Ne pas coder** `PATCH /:id/status` : c'est la tâche A3 d'Amadéo, qui l'ajoutera dans ton controller.
 
 ### J3 – Diagrammes · branche `docs/diagrams-jules`
 - [ ] **03/12** : diagramme de composants de Jules (vue `Collection*View` → `api.js` → `collectionController` → `collectionRepository` → MySQL), en PDF dans `docs/diagrams/component_jules_venot.pdf`.
