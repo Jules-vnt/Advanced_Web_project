@@ -22,7 +22,7 @@ Pour une bonne note, le prof veut de la **logique métier au-delà du CRUD** (pa
 ## État actuel
 
 - `main` : squelette Express + pool MySQL (`webapp_serverside/utils/db.js`), `GET /api/treatment-centers`.
-- `origin/feature/hadi-crud` (**pas encore mergé**) : CRUD complet serveur + front pour **treatment centers** et **collection points**, `utils/sqlErrors.js` (`sendDbError`), diagramme de classes, diagramme de composants de Hadi. **C'est le modèle à copier.**
+- `feature/hadi-crud` (**mergé dans `main` le 03/12**) : CRUD complet serveur + front pour **treatment centers** et **collection points**, `utils/sqlErrors.js` (`sendDbError`), diagramme de classes, diagramme de composants de Hadi. **C'est le modèle à copier.**
 - Front : toutes les vues existent (`webapp_clientside/src/views/`). Celles de waste types et collections lisent encore les JSON de `data/`. `src/services/api.js` expose déjà `wasteTypesApi`, `collectionsApi`, etc.
 - Auth : `bcrypt`, `passport`, `passport-local` et `express-session` sont installés, et la table `app_user` existe (mot de passe `password123` pour tous les comptes). `LoginView.vue` ne fait encore rien.
 - Pas de VIEW SQL, pas de page statistiques.
@@ -31,7 +31,7 @@ Pour une bonne note, le prof veut de la **logique métier au-delà du CRUD** (pa
 
 ## Règles communes (pour tous les agents)
 
-1. **Étape 0 (Amadéo, avant tout le reste)** : `feature/hadi-crud` est mergé dans `main`. Partez **toujours** du `main` à jour : `git checkout main && git pull`, puis créez votre branche.
+1. **Étape 0 (faite)** : `feature/hadi-crud` est mergé dans `main`. Partez **toujours** du `main` à jour : `git checkout main && git pull`, puis créez votre branche.
 2. **Une branche par tâche**, nommée comme indiqué ci-dessous. Faites des petits commits au format `feat: ...` / `fix: ...` / `docs: ...`. Le commit doit être **fait par le membre** (son nom git), pas par « Claude », car la note est individuelle. Fusionnez `main` dans votre branche souvent.
 3. **Copiez le modèle existant** (`treatmentCenterRepository.js` + `treatmentCenterController.js` + `sqlErrors.js` de la branche hadi-crud) :
    - `repositories/xxxRepository.js` : uniquement du SQL avec `pool.query` et des requêtes **paramétrées** (`?`), jamais de concaténation de chaînes.
@@ -77,7 +77,7 @@ Pour une bonne note, le prof veut de la **logique métier au-delà du CRUD** (pa
 
 ## 👤 Hadi Daccache – Logique métier : VIEW SQL + page Statistiques
 
-*(Le CRUD treatment centers / collection points est fait sur `feature/hadi-crud` ; Amadéo le merge.)*
+*(Le CRUD treatment centers / collection points est fait et mergé dans `main`.)*
 
 ### H1 – VIEW SQL · branche `feature/stats` · avant le 09/12
 Ajouter **à la fin** de `data/recycling.sql` (avec `DROP VIEW IF EXISTS` avant chaque `CREATE VIEW`) :
@@ -106,7 +106,7 @@ Ajouter **à la fin** de `data/recycling.sql` (avec `DROP VIEW IF EXISTS` avant 
 ## 👤 Amadéo Berthelot – Merges, Auth, Autorisation, use case UC-B (driver), documentation finale
 
 ### A0 – Aujourd'hui (03/12), avant que les autres commencent
-- [ ] Merger `origin/feature/hadi-crud` dans `main` et tester.
+- [x] Merger `origin/feature/hadi-crud` dans `main` (fait le 03/12).
 - [ ] Merger `origin/docs/project-documents-update` et supprimer le doublon `docs/diagrams/Documents de projet.pdf` (garder `docs/project_documents.pdf`, généré par `docs/build_documents.py`).
 - [ ] Envoyer le mail au prof avec la TODO par développeur (ce fichier).
 - [ ] Diagramme de composants d'Amadéo → `docs/diagrams/component_amadeo_berthelot.pdf`.
