@@ -51,10 +51,11 @@ router.post('/logout', (req, res, next) => {
   })
 })
 
-// GET /api/auth/me -> the logged-in user, or 401
+// GET /api/auth/me -> the logged-in user, or 204 (no content) for a visitor.
+// Being a visitor is normal, so it is not answered with an error code.
 router.get('/me', (req, res) => {
   if (!req.isAuthenticated()) {
-    return res.status(401).json({ error: 'Not logged in' })
+    return res.status(204).end()
   }
   res.json(publicUser(req.user))
 })
