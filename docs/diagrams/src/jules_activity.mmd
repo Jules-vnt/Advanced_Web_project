@@ -15,28 +15,31 @@ config:
 ---
 flowchart TD
   start(( )):::startN --> A1[Open the Collections page<br/>and click “New collection”]:::manager
-  A1 --> S1[Show the blank form<br/>points + active centers]:::system
+  A1 --> S1[Load points, centers and waste types<br/>show the blank form, date ≥ today]:::system
   S1 --> A2[Select a<br/>collection point]:::manager
   A2 --> D1{Point linked<br/>to a center?}:::decision
 
   D1 -- yes --> S2[Pre-select the center<br/>from collection_point.center_id]:::system
-  D1 -- "no (4a)" --> S3[Show inline message<br/>“no treatment center”]:::system
+  D1 -- "no (4a)" --> S3[“This point has no treatment<br/>center: choose one”]:::system
   S3 --> A3[Pick an active<br/>center manually]:::manager
 
-  S2 --> A4[Choose date, driver<br/>and vehicle plate]:::manager
+  S2 --> A4[Choose date, driver, plate<br/>and add waste lines]:::manager
   A3 --> A4
   A4 --> A5[Click “Submit”]:::manager
-  A5 --> D2{Date in<br/>the past?}:::decision
-  D2 -- "yes (5a)" --> S4[Refuse: ask for<br/>a valid date]:::system
+  A5 --> D5{"Data valid?<br/>validate()"}:::decision
+  D5 -- "no (400)" --> S8[Red message on top of the form<br/>e.g. “Each waste quantity<br/>must be more than 0 kg”]:::system
+  S8 --> A4
+  D5 -- yes --> D2{Date in<br/>the past?}:::decision
+  D2 -- "yes (5a, 400)" --> S4[“The date cannot<br/>be in the past”]:::system
   S4 --> A4
 
   D2 -- no --> D3{Driver already<br/>booked that day?}:::decision
-  D3 -- "yes (5b)" --> S5[Show warning<br/>“driver already booked”]:::system
-  S5 --> D4{Manager<br/>confirms?}:::decision
-  D4 -- "no, other driver" --> A4
-  D4 -- yes --> S6
-  D3 -- no --> S6[Insert row in collection<br/>with status planned]:::system
-  S6 --> S7[Show the collection<br/>in the list and in<br/>the drivers' rounds]:::system
+  D3 -- "yes (5b, 409)" --> S5[Yellow warning “This driver<br/>already has a round that day”]:::system
+  S5 --> D4{Manager clicks}:::decision
+  D4 -- "Choose another driver" --> A4
+  D4 -- "Save anyway (force)" --> S6
+  D3 -- no --> S6[Insert the collection, status planned,<br/>and its waste lines in one transaction]:::system
+  S6 --> S7[Show the datasheet; the round<br/>appears in the driver's “My round”]:::system
   S7 --> stop((( ))):::endN
 
   classDef manager fill:#ffffff,stroke:#1f2a24,stroke-width:1.5px,color:#1f2a24,rx:10,ry:10

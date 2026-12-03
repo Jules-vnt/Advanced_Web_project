@@ -99,7 +99,7 @@
 <section class="page">
   <div class="top"><span>Waste &amp; Recycling Management · Member diagrams</span><span>Jules Venot · 1 / 3</span></div>
   <h1>Wireframe — New collection form (manager view)</h1>
-  <p class="sub">Screen used during use case <b>UC-A “Plan a collection”</b> · route <code>/collections/new</code> · tables <code>collection</code>, <code>collection_point</code>, <code>treatment_center</code>, <code>app_user</code></p>
+  <p class="sub">Screen used during use case <b>UC-A “Plan a collection”</b> · route <code>/collections/new</code> · tables <code>collection</code>, <code>collection_point</code>, <code>treatment_center</code>, <code>collection_waste</code>, <code>waste_type</code></p>
 
   <div class="body">
     <div class="wf-wrap">
@@ -107,8 +107,8 @@
         <div class="chrome"><i></i><i></i><i></i><span class="url">http://localhost:8080/collections/new</span></div>
         <div class="wf-nav" style="position:relative">
           <span class="logo">♻ Waste &amp; Recycling</span>
-          <span class="l">Waste types</span><span class="l">Collection points</span><span class="l on">Collections</span><span class="l">Treatment centers</span>
-          <span class="sp"></span><span class="l">Logout</span>
+          <span class="l">Waste types</span><span class="l">Collection points</span><span class="l on">Collections</span><span class="l">Treatment centers</span><span class="l">Statistics</span>
+          <span class="sp"></span><span class="l">Jules Venot <span class="pill">manager</span></span><span class="l">Logout</span>
           <span class="n" style="right:-6px;top:3px">1</span>
         </div>
         <div class="hdr">
@@ -125,13 +125,13 @@
               <div class="field">
                 <span class="n" style="left:-16px;top:-6px">2</span>
                 <label>Date</label>
-                <span class="ctl">10 / 11 / 2026 &nbsp;▦</span>
-                <span class="hint">Today or later</span>
+                <span class="ctl">03 / 12 / 2026 &nbsp;▦</span>
+                <span class="hint">Today or later (min = today)</span>
               </div>
               <div class="field">
                 <label>Status</label>
-                <span><span class="pill">Planned</span></span>
-                <span class="hint">Fixed for a new collection</span>
+                <span class="ctl">Planned ▾</span>
+                <span class="hint">“Planned” by default</span>
               </div>
               <div class="field">
                 <label>Vehicle plate</label>
@@ -150,14 +150,14 @@
               <div class="field">
                 <span class="n" style="right:-16px;top:-6px">4</span>
                 <label>Driver</label>
-                <span class="ctl">Thomas Leroux ▾</span>
+                <span class="ctl">Marc Dupont</span>
               </div>
             </div>
 
             <div class="err" style="position:relative;margin-top:8px">
               <span class="n" style="left:-8px;top:-8px">6</span>
-              ⚠ Thomas Leroux already has a collection on Tue 10 Nov 2026 (Kleber Green Spot).
-              <span class="btn inline">Confirm anyway</span> <span class="btn inline">Choose another driver</span>
+              ⚠ This driver already has a round that day (Marc Dupont, 2026-12-03).
+              <span class="btn inline">Save anyway</span> <span class="btn inline">Choose another driver</span>
             </div>
           </div>
 
@@ -171,15 +171,19 @@
               </div>
               <div class="field">
                 <label>Treatment center</label>
-                <span class="ctl">Choose an active center… ▾</span>
+                <span class="ctl">Choose… ▾</span>
+                <span class="hint" style="color:#a3312b">This point has no treatment center: choose one</span>
               </div>
             </div>
-            <div class="err" style="margin-top:6px">⚠ This point has no treatment center (its center was deleted). Choose an active center.</div>
           </div>
 
-          <div class="box faded">
+          <div class="box" style="position:relative">
+            <span class="n" style="left:-8px;top:-8px">7</span>
             <h4>Waste collected</h4>
-            <span>Filled in by the driver during the round (UC-B) — empty for a new collection.</span>
+            <div class="fgrid">
+              <span class="ctl">Glass ▾</span><span class="ctl">120 kg</span><span>☑ Sorted &nbsp;<span class="btn inline">✕ Remove</span></span>
+            </div>
+            <span class="btn inline" style="margin-top:6px">+ Add a waste line</span>
           </div>
 
           <div class="btnrow">
@@ -192,12 +196,13 @@
 
       <aside class="notes">
         <h3>Annotations</h3>
-        <div class="note"><span class="n">1</span><span>Shared navbar; the current section (<i>Collections</i>) is highlighted. The “New collection” button on top of the list opens this blank form.</span></div>
-        <div class="note"><span class="n">2</span><span>Date picker: the date must be today or later, otherwise the form is refused (flow 5a). The status is fixed to <i>planned</i> for a new collection (ENUM default).</span></div>
-        <div class="note"><span class="n">3</span><span>Drop-down filled from <code>collection_point</code> (name + city). Choosing a point pre-selects its center from <code>collection_point.center_id</code> (step 4). Only active centers (<code>is_active</code>) are listed.</span></div>
-        <div class="note"><span class="n">4</span><span>Driver chosen among the users with role <code>driver</code> in <code>app_user</code>; stored with the plate in <code>collection.driver_name</code> and <code>vehicle_plate</code>.</span></div>
-        <div class="note"><span class="n">5</span><span>Flow 4a: the point has no center (FK <code>ON DELETE SET NULL</code>) → inline error, the manager picks an active center manually.</span></div>
-        <div class="note"><span class="n">6</span><span>Flow 5b: the driver already has a collection that day → warning, not a blocking error. Submit sends <code>POST /api/collections</code>; Cancel goes back without saving.</span></div>
+        <div class="note"><span class="n">1</span><span>Shared navbar with the logged-in user and role. Only a <i>manager</i> sees “New collection” and can open this page (<code>requiresRole</code> route, server <code>requireRole('manager')</code>).</span></div>
+        <div class="note"><span class="n">2</span><span>Date picker with <code>min</code> = today; the server also refuses a past date: 400 “The date cannot be in the past” (flow 5a). Status is <i>planned</i> by default.</span></div>
+        <div class="note"><span class="n">3</span><span>Drop-downs filled by <code>GET /api/collection-points</code>, <code>/treatment-centers</code>, <code>/waste-types</code>. Choosing a point pre-selects its center (<code>collection_point.center_id</code>); only active centers are listed.</span></div>
+        <div class="note"><span class="n">4</span><span>Driver name typed by the manager, stored in <code>collection.driver_name</code> with the plate (<code>vehicle_plate</code>).</span></div>
+        <div class="note"><span class="n">5</span><span>Flow 4a: the point has no center (FK <code>ON DELETE SET NULL</code>) → message under the field, the manager picks a center.</span></div>
+        <div class="note"><span class="n">6</span><span>Flow 5b: the server answers 409 → yellow warning. “Save anyway” sends the POST again with <code>force: true</code>; “Choose another driver” puts the cursor in the driver field.</span></div>
+        <div class="note"><span class="n">7</span><span>Waste lines (<code>collection_waste</code>): type, kg &gt; 0, sorted. Saved with the collection in one transaction. Any 400 error is shown in red on top of the form.</span></div>
         <div class="legend">
           <b>Legend</b><br>
           Dark button = main action · dashed border = exceptional action / message · ▾ = drop-down · ▦ = date picker · faded box = not used in this screen · hatched area = header picture.
@@ -229,28 +234,31 @@ config:
 ---
 flowchart TD
   start(( )):::startN --&gt; A1[Open the Collections page&lt;br/&gt;and click “New collection”]:::manager
-  A1 --&gt; S1[Show the blank form&lt;br/&gt;points + active centers]:::system
+  A1 --&gt; S1[Load points, centers and waste types&lt;br/&gt;show the blank form, date ≥ today]:::system
   S1 --&gt; A2[Select a&lt;br/&gt;collection point]:::manager
   A2 --&gt; D1{Point linked&lt;br/&gt;to a center?}:::decision
 
   D1 -- yes --&gt; S2[Pre-select the center&lt;br/&gt;from collection_point.center_id]:::system
-  D1 -- &quot;no (4a)&quot; --&gt; S3[Show inline message&lt;br/&gt;“no treatment center”]:::system
+  D1 -- &quot;no (4a)&quot; --&gt; S3[“This point has no treatment&lt;br/&gt;center: choose one”]:::system
   S3 --&gt; A3[Pick an active&lt;br/&gt;center manually]:::manager
 
-  S2 --&gt; A4[Choose date, driver&lt;br/&gt;and vehicle plate]:::manager
+  S2 --&gt; A4[Choose date, driver, plate&lt;br/&gt;and add waste lines]:::manager
   A3 --&gt; A4
   A4 --&gt; A5[Click “Submit”]:::manager
-  A5 --&gt; D2{Date in&lt;br/&gt;the past?}:::decision
-  D2 -- &quot;yes (5a)&quot; --&gt; S4[Refuse: ask for&lt;br/&gt;a valid date]:::system
+  A5 --&gt; D5{&quot;Data valid?&lt;br/&gt;validate()&quot;}:::decision
+  D5 -- &quot;no (400)&quot; --&gt; S8[Red message on top of the form&lt;br/&gt;e.g. “Each waste quantity&lt;br/&gt;must be more than 0 kg”]:::system
+  S8 --&gt; A4
+  D5 -- yes --&gt; D2{Date in&lt;br/&gt;the past?}:::decision
+  D2 -- &quot;yes (5a, 400)&quot; --&gt; S4[“The date cannot&lt;br/&gt;be in the past”]:::system
   S4 --&gt; A4
 
   D2 -- no --&gt; D3{Driver already&lt;br/&gt;booked that day?}:::decision
-  D3 -- &quot;yes (5b)&quot; --&gt; S5[Show warning&lt;br/&gt;“driver already booked”]:::system
-  S5 --&gt; D4{Manager&lt;br/&gt;confirms?}:::decision
-  D4 -- &quot;no, other driver&quot; --&gt; A4
-  D4 -- yes --&gt; S6
-  D3 -- no --&gt; S6[Insert row in collection&lt;br/&gt;with status planned]:::system
-  S6 --&gt; S7[Show the collection&lt;br/&gt;in the list and in&lt;br/&gt;the drivers&#x27; rounds]:::system
+  D3 -- &quot;yes (5b, 409)&quot; --&gt; S5[Yellow warning “This driver&lt;br/&gt;already has a round that day”]:::system
+  S5 --&gt; D4{Manager clicks}:::decision
+  D4 -- &quot;Choose another driver&quot; --&gt; A4
+  D4 -- &quot;Save anyway (force)&quot; --&gt; S6
+  D3 -- no --&gt; S6[Insert the collection, status planned,&lt;br/&gt;and its waste lines in one transaction]:::system
+  S6 --&gt; S7[Show the datasheet; the round&lt;br/&gt;appears in the driver&#x27;s “My round”]:::system
   S7 --&gt; stop((( ))):::endN
 
   classDef manager fill:#ffffff,stroke:#1f2a24,stroke-width:1.5px,color:#1f2a24,rx:10,ry:10
@@ -267,7 +275,7 @@ flowchart TD
 <section class="page">
   <div class="top"><span>Waste &amp; Recycling Management · Member diagrams</span><span>Jules Venot · 3 / 3</span></div>
   <h1>Sequence diagram — Save a new collection</h1>
-  <p class="sub">UC-A steps 6–7 · planned server flow (Express MVC pipeline + repository) · <code>POST /api/collections</code> → <code>INSERT INTO collection</code></p>
+  <p class="sub">UC-A steps 6–7 · implemented flow (middleware → controller → repository) · <code>POST /api/collections</code> → one transaction on <code>collection</code> + <code>collection_waste</code></p>
   <div class="body mm"><pre class="mermaid">---
 config:
   theme: base
@@ -295,37 +303,47 @@ config:
 sequenceDiagram
   autonumber
   actor M as Manager
-  participant V as CollectionFormView&lt;br/&gt;(Vue page)
-  participant R as Express router
-  participant C as Collection&lt;br/&gt;Controller
-  participant Repo as Collection&lt;br/&gt;Repository
+  participant V as CollectionFormView&lt;br/&gt;+ collectionsApi (api.js)
+  participant MW as requireRole&lt;br/&gt;(&#x27;manager&#x27;)
+  participant C as collection&lt;br/&gt;Controller
+  participant Repo as collection&lt;br/&gt;Repository
   participant DB as MySQL&lt;br/&gt;(recycling)
 
-  M-&gt;&gt;+V: fill date, point, center, driver,&lt;br/&gt;plate and click &quot;Submit&quot;
-  V-&gt;&gt;V: validate() – fields filled, date ≥ today
-  V-&gt;&gt;+R: fetch POST /api/collections&lt;br/&gt;(point_id, center_id, collection_date,&lt;br/&gt;driver_name, vehicle_plate)
-  R-&gt;&gt;+C: createCollection(req, res)
-  deactivate R
-  C-&gt;&gt;+Repo: await isDriverBooked(driver, date)
-  Repo-&gt;&gt;+DB: SELECT COUNT(*) FROM collection&lt;br/&gt;WHERE driver_name = ? AND collection_date = ?
-  DB--&gt;&gt;-Repo: count
-  Repo--&gt;&gt;-C: true / false
-
-  alt driver free that day
-    C-&gt;&gt;+Repo: await insertCollection(data)
-    Repo-&gt;&gt;+DB: INSERT INTO collection&lt;br/&gt;VALUES (?, ?, ?, ?, ?, &#x27;planned&#x27;)
-    DB--&gt;&gt;-Repo: insertId = 11
-    Repo--&gt;&gt;-C: 11
-    C--&gt;&gt;V: 201 Created + new collection (JSON)
-    V--&gt;&gt;M: datasheet of the new collection&lt;br/&gt;with status &quot;Planned&quot;
-  else driver already booked that day – flow 5b
-    C--&gt;&gt;V: 409 Conflict &quot;driver already&lt;br/&gt;booked that day&quot;
-    V--&gt;&gt;M: inline warning: confirm anyway&lt;br/&gt;or choose another driver
+  M-&gt;&gt;+V: fill date, point, center, driver,&lt;br/&gt;waste lines and click &quot;Submit&quot;
+  V-&gt;&gt;+MW: collectionsApi.create(form) → fetch POST /api/collections&lt;br/&gt;{ ..., wastes: [...], force: false } + session cookie
+  alt not logged in / not a manager
+    MW--&gt;&gt;V: 401 &quot;You must be logged in&quot; / 403 &quot;Only a manager can do this&quot;
+  else req.user is a manager
+    MW-&gt;&gt;+C: next()
+    deactivate MW
+    C-&gt;&gt;C: validate() → validateWastes(),&lt;br/&gt;then date ≥ today (5a)
+    opt invalid data
+      C--&gt;&gt;V: 400 { error } e.g. &quot;The date cannot be in the past&quot;
+    end
+    C-&gt;&gt;+Repo: isDriverBooked(driver_name, collection_date)
+    Repo-&gt;&gt;+DB: SELECT COUNT(*) FROM collection WHERE driver_name = ?&lt;br/&gt;AND collection_date = ? AND status &lt;&gt; &#x27;cancelled&#x27;
+    DB--&gt;&gt;-Repo: n
+    Repo--&gt;&gt;-C: true / false
+    alt booked and force !== true (5b)
+      C--&gt;&gt;V: 409 &quot;This driver already has a round that day&quot;
+      V--&gt;&gt;M: yellow warning: &quot;Save anyway&quot; (POST again with force: true)&lt;br/&gt;or &quot;Choose another driver&quot;
+    else driver free, or force: true
+      C-&gt;&gt;+Repo: create(req.body)
+      Repo-&gt;&gt;+DB: getConnection · BEGIN · INSERT INTO collection&lt;br/&gt;insertWastes(): INSERT INTO collection_waste per line · COMMIT
+      DB--&gt;&gt;-Repo: insertId = 25
+      Repo--&gt;&gt;-C: 25
+      C-&gt;&gt;+Repo: findById(25)
+      Repo-&gt;&gt;+DB: SELECT … JOIN collection_point, treatment_center&lt;br/&gt;+ wastes JOIN waste_type
+      DB--&gt;&gt;-Repo: collection + wastes
+      Repo--&gt;&gt;-C: collection
+      C--&gt;&gt;V: 201 Created + collection (JSON)
+      V--&gt;&gt;M: redirect to /collections/25 (datasheet)
+    end
+    deactivate C
   end
-  deactivate C
   deactivate V
 
-  Note over C,DB: No UNIQUE key on (driver_name, collection_date):&lt;br/&gt;the controller checks it with a SELECT before the INSERT.&lt;br/&gt;If the manager confirms, Vue sends the POST again with confirm = true.
+  Note over Repo,DB: Unknown point / center / waste type (FK) → ROLLBACK, sendDbError():&lt;br/&gt;400 &quot;Invalid collection: a linked record does not exist&quot; – nothing is saved
 </pre></div>
   <div class="foot"><span>Source: docs/diagrams/src/jules_sequence.mmd (Mermaid, editable on mermaid.live) · solid arrow = call, dashed = return</span><span>ESSCA × EFREI Budapest — Fall 2026</span></div>
 </section>
