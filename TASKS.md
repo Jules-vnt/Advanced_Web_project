@@ -392,17 +392,17 @@ Le prof demande **1 use case par membre**. Jules a UC-A, Amadéo a UC-B, Hadi n'
 - [ ] Prévenir Jules et Hadi : « faites `git pull` et demandez à votre Claude de lire `TASKS.md` ».
 
 ### A7 – Workflow git conforme · 03/12
-- [ ] Créer `develop` depuis `main` et le pousser (les règles 1 à 3 de ce fichier sont déjà à jour).
+- [x] Créer `develop` depuis `main` et le pousser (fait le 03/12).
 - [ ] À chaque jalon (09/12, 14/12, 17/12) : `git checkout main && git merge --no-ff develop && git push`. **Plus aucun commit direct sur `main`.**
 
 ### A8 – Couche logique, le modèle pour tous · branche `feature/logic-layer` · **en premier, avant J7 et H10**
-- [ ] `utils/businessError.js` :
+- [x] `utils/businessError.js` :
   - `class BusinessError extends Error { constructor(status, message) }` ;
   - `sendError(res, err, what)` : si `err` est une `BusinessError`, renvoyer son `status` avec `{ error: err.message }`, sinon appeler `sendDbError`.
-- [ ] `logic/roundLogic.js` : déplacer depuis `collectionController` la table `NEXT_STATUS` et toutes les vérifications de `PATCH /:id/status`, dans une fonction `changeStatus(user, id, status, wastes)`. Elle fait : 404 introuvable → 403 « pas ta tournée » → 403 annulation par un chauffeur → 400 transition interdite → `setStatus` → `findById`. Déplacer aussi `findMine(user)` pour `GET /mine`.
-- [ ] `logic/collectionLogic.js` : y déplacer seulement `validateWastes()` (le code de Jules, qui complète le fichier en J7).
-- [ ] Les routes `/mine` et `/:id/status` de `collectionController` deviennent HTTP seulement.
-- [ ] Mêmes tests curl qu'avant (401, 403, 400, 200), puis le parcours dans le navigateur avec `mdupont`.
+- [x] `logic/roundLogic.js` : déplacer depuis `collectionController` la table `NEXT_STATUS` et toutes les vérifications de `PATCH /:id/status`, dans une fonction `changeStatus(user, id, status, wastes)`. Elle fait : 404 introuvable → 403 « pas ta tournée » → 403 annulation par un chauffeur → 400 transition interdite → `setStatus` → `findById`. Déplacer aussi `findMine(user)` pour `GET /mine`.
+- [x] `logic/collectionLogic.js` : y déplacer seulement `validateWastes()` et `STATUSES` (le code de Jules, qui complète le fichier en J7).
+- [x] Les routes `/mine` et `/:id/status` de `collectionController` deviennent HTTP seulement.
+- [x] Mêmes tests curl qu'avant (401, 403, 400, 200), puis le parcours dans le navigateur avec `mdupont`.
 - [ ] **Diagrammes** : ajouter `roundLogic` dans la séquence d'Amadéo, dans son diagramme de composants et dans les transitions de son wireframe.
 
 ### A9 – UC-B conforme au code, et 5e champ de `collection` · branche `feature/round-problem-report` · avant le 09/12
