@@ -24,11 +24,19 @@
           </li>
         </ul>
         <ul class="navbar-nav">
-          <li class="nav-item">
+          <template v-if="auth.user">
+            <li class="nav-item">
+              <span class="navbar-text me-2">
+                <i class="bi bi-person-circle" aria-hidden="true"></i>
+                {{ auth.user.full_name }} <span class="badge text-bg-secondary">{{ auth.user.role }}</span>
+              </span>
+            </li>
+            <li class="nav-item">
+              <router-link class="nav-link" to="/logout">Logout</router-link>
+            </li>
+          </template>
+          <li v-else class="nav-item">
             <router-link class="nav-link" to="/login">Login</router-link>
-          </li>
-          <li class="nav-item">
-            <router-link class="nav-link" to="/logout">Logout</router-link>
           </li>
         </ul>
       </div>
@@ -38,11 +46,12 @@
 
 <script>
 import sections from '@/sections'
+import { auth } from '@/services/auth'
 
 export default {
   name: 'AppNavbar',
   data() {
-    return { sections }
+    return { sections, auth }
   }
 }
 </script>

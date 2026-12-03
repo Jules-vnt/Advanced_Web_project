@@ -8,7 +8,9 @@
     >
       <i class="bi bi-eye" aria-hidden="true"></i> Show
     </router-link>
+    <!-- Edit and Delete: managers only (the server refuses them for others anyway) -->
     <router-link
+      v-if="canEdit"
       :to="`${base}/${id}/edit`"
       class="btn btn-sm btn-outline-secondary"
       :aria-label="'Edit ' + name"
@@ -16,6 +18,7 @@
       <i class="bi bi-pencil" aria-hidden="true"></i> Edit
     </router-link>
     <button
+      v-if="canEdit"
       type="button"
       class="btn btn-sm btn-outline-danger"
       :aria-label="'Delete ' + name"
@@ -31,6 +34,7 @@
 <script>
 // Show / Edit / Delete buttons, shared by every list page and datasheet.
 import { apiByBase } from '@/services/api'
+import { isManager } from '@/services/auth'
 
 export default {
   name: 'ItemActions',
@@ -46,6 +50,11 @@ export default {
   emits: ['deleted'],
   data() {
     return { deleting: false, error: null }
+  },
+  computed: {
+    canEdit() {
+      return isManager()
+    }
   },
   methods: {
     async deleteItem() {

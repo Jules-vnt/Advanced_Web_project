@@ -5,6 +5,8 @@ const API_URL = process.env.VUE_APP_API_URL || 'http://localhost:9000'
 async function request(path, options = {}) {
   const response = await fetch(API_URL + path, {
     headers: { 'Content-Type': 'application/json' },
+    // Send the session cookie (connect.sid) with every call, so the server knows who is logged in
+    credentials: 'include',
     ...options
   })
   if (!response.ok) {
@@ -58,4 +60,12 @@ export const apiByBase = {
   '/collection-points': collectionPointsApi,
   '/waste-types': wasteTypesApi,
   '/collections': collectionsApi
+}
+
+// Login / logout / who am I (see services/auth.js)
+export const authApi = {
+  login: (username, password) =>
+    request('/api/auth/login', { method: 'POST', body: JSON.stringify({ username, password }) }),
+  logout: () => request('/api/auth/logout', { method: 'POST' }),
+  me: () => request('/api/auth/me')
 }

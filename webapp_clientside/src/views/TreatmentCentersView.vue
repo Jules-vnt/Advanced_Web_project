@@ -14,7 +14,7 @@
           {{ totalCapacity.toLocaleString('en-GB') }} tons of capacity in total.
         </p>
         <p v-else class="mb-0"></p>
-        <router-link to="/treatment-centers/new" class="btn-brand">
+        <router-link v-if="canEdit" to="/treatment-centers/new" class="btn-brand">
           <i class="bi bi-plus-lg" aria-hidden="true"></i> New treatment center
         </router-link>
       </div>
@@ -85,6 +85,7 @@
 import sections from '@/sections'
 import PageHeader from '@/components/PageHeader.vue'
 import ItemActions from '@/components/ItemActions.vue'
+import { isManager } from '@/services/auth'
 // Data now comes from MySQL through the server (GET /api/treatment-centers).
 // point_count and collection_count are computed by the SQL query.
 import { treatmentCentersApi } from '@/services/api'
@@ -101,6 +102,10 @@ export default {
     }
   },
   computed: {
+    // "New" button: managers only
+    canEdit() {
+      return isManager()
+    },
     totalCapacity() {
       return this.centers.reduce((sum, c) => sum + c.capacity_tons, 0)
     },
