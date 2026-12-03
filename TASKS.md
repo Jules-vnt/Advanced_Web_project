@@ -70,7 +70,7 @@ Pour une bonne note, le prof veut de la **logique métier au-delà du CRUD** (pa
 - [x] **Ne pas coder** `PATCH /:id/status` : c'est la tâche A3 d'Amadéo, qui l'ajoutera dans ton controller.
 
 ### J3 – Diagrammes · branche `docs/diagrams-jules`
-- [ ] **03/12** : diagramme de composants de Jules (vue `Collection*View` → `api.js` → `collectionController` → `collectionRepository` → MySQL), en PDF dans `docs/diagrams/component_jules_venot.pdf`.
+- [x] **03/12** : diagramme de composants de Jules (vue `Collection*View` → `api.js` → `collectionController` → `collectionRepository` → MySQL), en PDF dans `docs/diagrams/component_jules_venot.pdf`.
 - [ ] **09/12** : mettre à jour ses wireframe / activité / séquence (`docs/diagrams/src/jules_*.mmd`) pour qu'ils collent aux vraies routes et vues.
 
 ---
