@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Use cases – Waste &amp; Recycling Management</title>
+<style>
+  @page { size: A4 landscape; margin: 0; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: Helvetica, Arial, sans-serif; color: #1f2a24; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .page { width: 297mm; height: 210mm; padding: 10mm 12mm; display: flex; flex-direction: column; page-break-after: always; overflow: hidden; }
+  .page:last-of-type { page-break-after: auto; }
+  .top { display: flex; justify-content: space-between; font-size: 9px; letter-spacing: .06em; text-transform: uppercase; color: #6b746e; border-bottom: 1px solid #d5d9d6; padding-bottom: 4px; }
+  h1 { margin: 8px 0 2px; font-size: 20px; }
+  .sub { margin: 0 0 8px; font-size: 11px; color: #4d5650; }
+  .body { flex: 1; min-height: 0; }
+  .foot { font-size: 9px; color: #6b746e; border-top: 1px solid #d5d9d6; padding-top: 4px; display: flex; justify-content: space-between; }
+  code { font-family: 'Courier New', monospace; font-size: .95em; }
+
+  .grid { display: grid; gap: 14px; height: 100%; }
+  .grid.overview { grid-template-columns: 2.45fr 1fr; } .grid.overview .text { font-size: 9.1px; }
+  .grid.uc { grid-template-columns: 1.08fr 1.22fr; }
+  .left { display: flex; flex-direction: column; min-height: 0; }
+  .mm { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; }
+  .mm pre { margin: 0; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; font-family: Helvetica, Arial, sans-serif; }
+  .mm svg { max-width: 100% !important; max-height: 100%; width: auto; height: auto; }
+  .legend { border: 1px solid #ccc; border-radius: 4px; padding: 5px 7px; font-size: 9px; color: #444; line-height: 1.4; }
+  .sw { display: inline-block; width: 16px; height: 10px; border-radius: 5px; vertical-align: -1px; margin-right: 4px; border: 1.3px solid #1f2a24; }
+  .sw.auth { background: #e3efe7; border-color: #2e5a40; }
+  .sw.ext { background: #fff4d6; border-color: #9a7b1c; }
+  .sw.main { background: #dfe9f5; border-color: #2c4a6e; }
+
+  .text { font-size: 9.6px; line-height: 1.38; display: flex; flex-direction: column; gap: 6px; min-height: 0; }
+  .text h3 { margin: 0 0 2px; font-size: 11.5px; }
+  .text p { margin: 0; }
+  .text ul, .text ol { margin: 0; padding-left: 16px; }
+  .text li { margin: 1px 0; }
+  table.spec { width: 100%; border-collapse: collapse; font-size: 9.4px; }
+  table.spec th { text-align: left; width: 92px; vertical-align: top; background: #eef0ee; border: 1px solid #c9cfcb; padding: 3px 5px; font-weight: bold; }
+  table.spec td { border: 1px solid #c9cfcb; padding: 3px 5px; vertical-align: top; }
+  .alt li b { white-space: nowrap; }
+  .tag { display: inline-block; font-size: 8px; padding: 0 4px; border-radius: 6px; border: 1px solid #9a7b1c; background: #fff4d6; color: #5e4a0f; vertical-align: 1px; }
+  .tag.new { border-color: #2e5a40; background: #e3efe7; color: #1f3d2b; }
+</style>
+<style>.uc-svg svg { width: 100%; height: 100%; }.uc-svg .u { font-size: 11px; text-anchor: middle; fill: #1f2a24; }.uc-svg .a { font-size: 11.5px; font-weight: bold; text-anchor: middle; fill: #1f2a24; }.uc-svg .actor circle, .uc-svg .actor line { fill: #fff; stroke: #1f2a24; stroke-width: 1.6; }.uc-svg .as { stroke: #1f2a24; stroke-width: 1.1; }.uc-svg .dp { stroke: #1f2a24; stroke-width: 1.1; stroke-dasharray: 5 4; marker-end: url(#open); }.uc-svg .gn { fill: none; stroke: #1f2a24; stroke-width: 1.3; marker-end: url(#tri); }.uc-svg .st { font-size: 9.5px; text-anchor: middle; fill: #1f2a24; paint-order: stroke; stroke: #fff; stroke-width: 4px; stroke-linejoin: round; }.uc-svg .sys { fill: #fbfcfb; stroke: #1f2a24; stroke-width: 1.3; }.uc-svg .sy { font-size: 12px; font-weight: bold; fill: #1f2a24; }.uc-svg .cap { font-size: 9.5px; font-style: italic; fill: #6b746e; }</style>
+</head>
+<body>
+
+<!-- ======================= PAGE 1 — OVERVIEW ======================= -->
+<section class="page">
+  <div class="top"><span>Waste &amp; Recycling Management · Shared diagrams</span><span>Use cases · 1 / 3</span></div>
+  <h1>Use case diagram — the whole application</h1>
+  <p class="sub">Three actors. The public pages need no account; the actions that change data <b>«include» Log in</b> and are checked again by the server (<code>requireLogin</code>, <code>requireRole('manager')</code>).</p>
+  <div class="body">
+    <div class="grid overview">
+      <div class="left">
+        <div class="mm uc-svg"><svg viewBox="0 0 1000 680" role="img" aria-label="Use case diagram of the whole application" xmlns="http://www.w3.org/2000/svg"><defs><marker id="open" viewBox="0 0 10 10" refX="9.5" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10" fill="none" stroke="#1f2a24" stroke-width="1.4"/></marker><marker id="tri" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="12" markerHeight="12" orient="auto"><path d="M0,0 L11,6 L0,12 Z" fill="#fff" stroke="#1f2a24" stroke-width="1.2"/></marker></defs><rect class="sys" x="100" y="40" width="808" height="632" rx="6"/><text class="sy" x="112" y="662">Waste &amp; Recycling web application</text><g class="actor"><circle cx="44" cy="198" r="9"/><line x1="44" y1="207" x2="44" y2="233"/><line x1="29" y1="217" x2="59" y2="217"/><line x1="44" y1="233" x2="33" y2="251"/><line x1="44" y1="233" x2="55" y2="251"/></g><text class="a"><tspan x="44" y="265">Visitor</tspan><tspan x="44" y="278">(no account)</tspan></text><g class="actor"><circle cx="44" cy="528" r="9"/><line x1="44" y1="537" x2="44" y2="563"/><line x1="29" y1="547" x2="59" y2="547"/><line x1="44" y1="563" x2="33" y2="581"/><line x1="44" y1="563" x2="55" y2="581"/></g><text class="a"><tspan x="44" y="595">Collection</tspan><tspan x="44" y="608">driver</tspan></text><g class="actor"><circle cx="958" cy="253" r="9"/><line x1="958" y1="262" x2="958" y2="288"/><line x1="943" y1="272" x2="973" y2="272"/><line x1="958" y1="288" x2="947" y2="306"/><line x1="958" y1="288" x2="969" y2="306"/></g><text class="a"><tspan x="958" y="320">Manager</tspan></text><path class="gn" d="M44,526 V290"/><path class="gn" d="M958,251 V18 H44 V187"/><ellipse cx="322" cy="85" rx="108" ry="18" fill="#ffffff" stroke="#1f2a24" stroke-width="1.2"/><text class="u"><tspan x="322" y="88.8">Browse waste types</tspan></text><line class="as" x1="59" y1="217" x2="214.0" y2="85.0"/><ellipse cx="302" cy="128" rx="108" ry="18" fill="#ffffff" stroke="#1f2a24" stroke-width="1.2"/><text class="u"><tspan x="302" y="131.8">Find collection points</tspan></text><line class="as" x1="59" y1="217" x2="194.0" y2="128.0"/><ellipse cx="290" cy="171" rx="108" ry="18" fill="#ffffff" stroke="#1f2a24" stroke-width="1.2"/><text class="u"><tspan x="290" y="174.8">View treatment centers</tspan></text><line class="as" x1="59" y1="217" x2="182.0" y2="171.0"/><ellipse cx="290" cy="259" rx="108" ry="18" fill="#ffffff" stroke="#1f2a24" stroke-width="1.2"/><text class="u"><tspan x="290" y="262.8">View the collections</tspan></text><line class="as" x1="59" y1="217" x2="182.0" y2="259.0"/><ellipse cx="302" cy="302" rx="108" ry="18" fill="#ffffff" stroke="#1f2a24" stroke-width="1.2"/><text class="u"><tspan x="302" y="305.8">View a collection datasheet</tspan></text><line class="as" x1="59" y1="217" x2="194.0" y2="302.0"/><ellipse cx="322" cy="345" rx="108" ry="18" fill="#ffffff" stroke="#1f2a24" stroke-width="1.2"/><text class="u"><tspan x="322" y="348.8">View recycling statistics</tspan></text><line class="as" x1="59" y1="217" x2="214.0" y2="345.0"/><ellipse cx="512" cy="216" rx="66" ry="20" fill="#e3efe7" stroke="#2e5a40" stroke-width="1.2"/><text class="u"><tspan x="512" y="219.8">Log in / Log out</tspan></text><line class="as" x1="59" y1="217" x2="446.0" y2="216.1"/><text class="cap" x="290" y="60" text-anchor="middle">public pages, no login</text><ellipse cx="235" cy="547" rx="92" ry="27" fill="#dfe9f5" stroke="#2c4a6e" stroke-width="1.6"/><text class="u" font-weight="bold"><tspan x="235" y="544.3">UC-B Carry out</tspan><tspan x="235" y="557.3">a collection round</tspan></text><ellipse cx="458" cy="465" rx="64" ry="18" fill="#ffffff" stroke="#1f2a24" stroke-width="1.2"/><text class="u"><tspan x="458" y="468.8">View my round</tspan></text><ellipse cx="458" cy="547" rx="70" ry="22" fill="#ffffff" stroke="#1f2a24" stroke-width="1.2"/><text class="u"><tspan x="458" y="544.3">Update the</tspan><tspan x="458" y="557.3">round status</tspan></text><ellipse cx="458" cy="628" rx="74" ry="22" fill="#ffffff" stroke="#1f2a24" stroke-width="1.2"/><text class="u"><tspan x="458" y="625.3">Record the</tspan><tspan x="458" y="638.3">weighed waste</tspan></text><ellipse cx="676" cy="547" rx="94" ry="26" fill="#fff4d6" stroke="#9a7b1c" stroke-width="1.2"/><text class="u"><tspan x="676" y="544.3">Report a problem</tspan><tspan x="676" y="557.3">(round cancelled + note)</tspan></text><line class="as" x1="59" y1="547" x2="143.0" y2="547.0"/><line class="dp" x1="292.4" y1="525.9" x2="419.1" y2="479.3"/><text class="st" x="362.1" y="494.3">«include»</text><line class="dp" x1="327.0" y1="547.0" x2="388.0" y2="547.0"/><text class="st" x="357.5" y="544.0">«include»</text><line class="dp" x1="292.8" y1="568.0" x2="411.1" y2="611.0"/><text class="st" x="357.9" y="605.6">«include»</text><line class="dp" x1="582.0" y1="547.0" x2="528.0" y2="547.0"/><text class="st" x="555.0" y="544.0">«extend»</text><line class="dp" x1="256.9" y1="520.8" x2="495.8" y2="235.4"/><text class="st" x="338.4" y="395.4">«include»</text><ellipse cx="772" cy="120" rx="90" ry="24" fill="#dfe9f5" stroke="#2c4a6e" stroke-width="1.6"/><text class="u" font-weight="bold"><tspan x="772" y="117.3">UC-A</tspan><tspan x="772" y="130.3">Plan a collection</tspan></text><line class="as" x1="942" y1="272" x2="862.0" y2="120.0"/><ellipse cx="772" cy="195" rx="90" ry="22" fill="#ffffff" stroke="#1f2a24" stroke-width="1.2"/><text class="u"><tspan x="772" y="192.3">Edit / cancel / delete</tspan><tspan x="772" y="205.3">a collection</tspan></text><line class="as" x1="942" y1="272" x2="862.0" y2="195.0"/><ellipse cx="772" cy="270" rx="90" ry="20" fill="#ffffff" stroke="#1f2a24" stroke-width="1.2"/><text class="u"><tspan x="772" y="267.3">Manage</tspan><tspan x="772" y="280.3">waste types</tspan></text><line class="as" x1="942" y1="272" x2="862.0" y2="270.0"/><ellipse cx="772" cy="345" rx="90" ry="20" fill="#ffffff" stroke="#1f2a24" stroke-width="1.2"/><text class="u"><tspan x="772" y="342.3">Manage</tspan><tspan x="772" y="355.3">collection points</tspan></text><line class="as" x1="942" y1="272" x2="862.0" y2="345.0"/><ellipse cx="772" cy="420" rx="90" ry="20" fill="#ffffff" stroke="#1f2a24" stroke-width="1.2"/><text class="u"><tspan x="772" y="417.3">Manage</tspan><tspan x="772" y="430.3">treatment centers</tspan></text><line class="as" x1="942" y1="272" x2="862.0" y2="420.0"/><line class="dp" x1="719.3" y1="139.5" x2="553.9" y2="200.5"/><text class="st" x="656.4" y="161.7">«include»</text><line class="dp" x1="686.5" y1="201.9" x2="575.8" y2="210.8"/><text class="st" x="644.5" y="204.3">«include»</text><line class="dp" x1="706.2" y1="256.3" x2="566.4" y2="227.3"/><text class="st" x="653.1" y="244.3">«include»</text><line class="dp" x1="735.2" y1="326.7" x2="546.4" y2="233.1"/><text class="st" x="663.5" y="290.1">«include»</text><line class="dp" x1="747.5" y1="400.8" x2="535.8" y2="234.7"/><text class="st" x="667.0" y="336.6">«include»</text><text class="cap" x="896" y="662" text-anchor="end">every use case that changes data «include» Log in</text></svg></div>
+        <div class="legend">
+          stick figure = actor · ellipse = use case · plain line = the actor takes part · dashed arrow = «include» (always done) or «extend» (only in some cases) · hollow triangle = generalization: a driver and a manager can also do everything a visitor does.
+          &nbsp; <span class="sw main"></span>detailed on the next pages &nbsp; <span class="sw auth"></span>shared authentication &nbsp; <span class="sw ext"></span>optional extension
+        </div>
+      </div>
+      <div class="text">
+        <div>
+          <h3>Actors</h3>
+          <ul>
+            <li><b>Visitor</b>: anyone, no login. Reads the public pages: waste types, collection points, treatment centers, the collections list with each datasheet, and the statistics page (<code>/stats</code>).</li>
+            <li><b>Collection driver</b>: a row of <code>app_user</code> with role <code>driver</code>. Sees only <b>his own rounds</b> (<code>collection.driver_name = app_user.full_name</code>) on the <i>My round</i> page.</li>
+            <li><b>Manager</b>: role <code>manager</code>. The only actor who can create, edit or delete data (every <code>POST</code>, <code>PUT</code>, <code>DELETE</code> uses <code>requireRole('manager')</code>).</li>
+          </ul>
+        </div>
+        <div>
+          <h3>Use cases that go beyond CRUD</h3>
+          <ul>
+            <li><b>UC-A Plan a collection</b> (manager): the center comes from the point, a closed center cannot be chosen, a date in the past is refused, and a driver who already has a round that day needs a confirmation.</li>
+            <li><b>UC-B Carry out a collection round</b> (driver): a state machine <code>planned → in_progress → completed</code>, the weights are saved with the status in one transaction, and <b>Report a problem</b> cancels the round with a note.</li>
+          </ul>
+        </div>
+        <div>
+          <h3>What changed since the first version</h3>
+          <ul>
+            <li>“Manage users” was removed: the accounts are seeded in <code>app_user</code> (bcrypt hashes), there is no user screen.</li>
+            <li>Viewing the collections and the statistics is public, so these cases no longer include Log in.</li>
+            <li>The driver cases are grouped under UC-B and “Report a problem” is now implemented (<code>collection.problem_note</code>).</li>
+          </ul>
+        </div>
+        <div>
+          <h3>Who worked on what</h3>
+          <p>UC-A rules (4a, 5a, 5b): Jules Venot. UC-B, the <i>My round</i> page and the login: Amadeo Berthelot. Statistics page on 4 SQL views and the center checks of the collection points: Hadi Daccache.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>Source: docs/diagrams/src/use_cases.html (inline SVG)</span><span>ESSCA × EFREI Budapest — Fall 2026</span></div>
+</section>
+
+<!-- ======================= PAGE 2 — UC-A ======================= -->
+<section class="page">
+  <div class="top"><span>Waste &amp; Recycling Management · Shared diagrams</span><span>Use cases · 2 / 3</span></div>
+  <h1>UC-A — Plan a collection</h1>
+  <p class="sub">Actor: Manager · Screen: <code>/collections</code> → “New collection” form · API <code>POST /api/collections</code>, <code>PUT /api/collections/:id</code> · Tables: <code>collection</code>, <code>collection_point</code>, <code>treatment_center</code>, <code>collection_waste</code></p>
+  <div class="body">
+    <div class="grid uc">
+      <div class="left">
+        <div class="mm uc-svg"><svg viewBox="0 0 540 470" role="img" aria-label="Use case diagram of UC-A Plan a collection" xmlns="http://www.w3.org/2000/svg"><defs><marker id="open" viewBox="0 0 10 10" refX="9.5" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10" fill="none" stroke="#1f2a24" stroke-width="1.4"/></marker><marker id="tri" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="12" markerHeight="12" orient="auto"><path d="M0,0 L11,6 L0,12 Z" fill="#fff" stroke="#1f2a24" stroke-width="1.2"/></marker></defs><rect class="sys" x="92" y="12" width="438" height="448" rx="6"/><text class="sy" x="104" y="450">Waste &amp; Recycling web application</text><g class="actor"><circle cx="42" cy="183" r="9"/><line x1="42" y1="192" x2="42" y2="218"/><line x1="27" y1="202" x2="57" y2="202"/><line x1="42" y1="218" x2="31" y2="236"/><line x1="42" y1="218" x2="53" y2="236"/></g><text class="a"><tspan x="42" y="250">Manager</tspan></text><ellipse cx="205" cy="210" rx="82" ry="28" fill="#dfe9f5" stroke="#2c4a6e" stroke-width="1.6"/><text class="u" font-weight="bold"><tspan x="205" y="207.3">UC-A</tspan><tspan x="205" y="220.3">Plan a collection</tspan></text><ellipse cx="425" cy="58" rx="58" ry="20" fill="#e3efe7" stroke="#2e5a40" stroke-width="1.2"/><text class="u"><tspan x="425" y="61.8">Log in</tspan></text><ellipse cx="430" cy="136" rx="78" ry="22" fill="#ffffff" stroke="#1f2a24" stroke-width="1.2"/><text class="u"><tspan x="430" y="133.3">Select the</tspan><tspan x="430" y="146.3">collection point</tspan></text><ellipse cx="430" cy="212" rx="78" ry="22" fill="#ffffff" stroke="#1f2a24" stroke-width="1.2"/><text class="u"><tspan x="430" y="209.3">Choose the</tspan><tspan x="430" y="222.3">treatment center</tspan></text><ellipse cx="430" cy="290" rx="78" ry="22" fill="#ffffff" stroke="#1f2a24" stroke-width="1.2"/><text class="u"><tspan x="430" y="287.3">Assign the driver</tspan><tspan x="430" y="300.3">and the vehicle</tspan></text><ellipse cx="420" cy="392" rx="92" ry="26" fill="#fff4d6" stroke="#9a7b1c" stroke-width="1.2"/><text class="u"><tspan x="420" y="389.3">Save anyway</tspan><tspan x="420" y="402.3">(driver already booked)</tspan></text><ellipse cx="200" cy="352" rx="82" ry="24" fill="#fff4d6" stroke="#9a7b1c" stroke-width="1.2"/><text class="u"><tspan x="200" y="349.3">Edit / cancel</tspan><tspan x="200" y="362.3">a collection</tspan></text><line class="as" x1="60" y1="204" x2="123.6" y2="206.6"/><line class="dp" x1="241.3" y1="184.9" x2="399.1" y2="75.9"/><text class="st" x="310.1" y="127.9">«include»</text><line class="dp" x1="264.1" y1="190.6" x2="379.2" y2="152.7"/><text class="st" x="327.4" y="166.7">«include»</text><line class="dp" x1="287.0" y1="210.7" x2="352.0" y2="211.3"/><text class="st" x="319.5" y="208.0">«include»</text><line class="dp" x1="261.8" y1="230.2" x2="381.5" y2="272.8"/><text class="st" x="321.7" y="262.5">«include»</text><line class="dp" x1="422.5" y1="366.0" x2="427.8" y2="312.0"/><text class="st" x="393.2" y="342.0">«extend»</text><line class="dp" x1="200.8" y1="328.0" x2="204.0" y2="238.0"/><text class="st" x="172.4" y="286.0">«extend»</text></svg></div>
+        <div class="legend"><span class="sw main"></span>use case &nbsp; <span class="sw auth"></span>shared authentication &nbsp; <span class="sw ext"></span>optional extension · dashed arrow = «include» (always done) or «extend» (only in some cases), pointing to the use case it adds to</div>
+      </div>
+      <div class="text">
+        <table class="spec">
+          <tr><th>ID / Name</th><td>UC-A – Plan a collection</td></tr>
+          <tr><th>Primary actor</th><td>Manager (role <code>manager</code> in <code>app_user</code>)</td></tr>
+          <tr><th>Goal</th><td>Schedule the pickup of a collection point on a date, linked to a treatment center, with a driver and a vehicle.</td></tr>
+          <tr><th>Preconditions</th><td>The manager is logged in. At least one collection point and one open treatment center exist.</td></tr>
+          <tr><th>Postconditions</th><td>A new row is stored in <code>collection</code> with status <code>planned</code>. It appears in the collections list and on the driver’s <i>My round</i> page.</td></tr>
+          <tr><th>Trigger</th><td>A bin is full, or the manager prepares the rounds of the week.</td></tr>
+        </table>
+        <div>
+          <h3>Main success scenario</h3>
+          <ol>
+            <li>The manager opens <i>Collections</i> and clicks <b>New collection</b>.</li>
+            <li>The system shows the form: date, status, vehicle plate, collection point, treatment center, driver, and optional waste lines.</li>
+            <li>The manager selects a collection point.</li>
+            <li>The system fills the treatment center with the point’s own center (<code>collection_point.center_id</code>). Only open centers are offered.</li>
+            <li>The manager sets the date, the driver and the vehicle plate.</li>
+            <li>The manager clicks <b>Save</b>.</li>
+            <li>The server checks the data, saves the collection and its waste lines in one transaction, and the list shows the new collection.</li>
+          </ol>
+        </div>
+        <div>
+          <h3>Alternative and error flows</h3>
+          <ul class="alt">
+            <li><b>4a.</b> The point has no center (its center was deleted, <code>ON DELETE SET NULL</code>): the form says “This point has no treatment center: choose one” and the manager picks one.</li>
+            <li><b>5a.</b> The date is in the past: the server answers 400 “The date cannot be in the past”.</li>
+            <li><b>5b.</b> The driver already has a round that day (not cancelled): the server answers 409. The form shows <b>Save anyway</b> (the request is sent again with <code>force</code>) or <b>Choose another driver</b>.</li>
+            <li><b>7a.</b> The chosen center is closed (<code>is_active = false</code>): the form does not offer it. <span class="tag">to do</span> the server must also refuse it (task J8).</li>
+            <li><b>7b.</b> A required field is missing or a waste line is wrong (no type, kg ≤ 0, same type twice): 400 with the message.</li>
+            <li><b>Extension.</b> Later, the manager edits the collection (new date, other driver) or sets it to <code>cancelled</code>. He can also delete it: its waste lines go too (<code>ON DELETE CASCADE</code>).</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>Source: docs/diagrams/src/use_cases.html · code: webapp_serverside/controllers/collectionController.js, src/views/CollectionFormView.vue</span><span>ESSCA × EFREI Budapest — Fall 2026</span></div>
+</section>
+
+<!-- ======================= PAGE 3 — UC-B ======================= -->
+<section class="page">
+  <div class="top"><span>Waste &amp; Recycling Management · Shared diagrams</span><span>Use cases · 3 / 3</span></div>
+  <h1>UC-B — Carry out a collection round</h1>
+  <p class="sub">Actor: Collection driver · Screen: <code>/my-round</code> (login required) · API <code>GET /api/collections/mine</code>, <code>PATCH /api/collections/:id/status</code> · Tables: <code>collection</code>, <code>collection_waste</code>, <code>waste_type</code></p>
+  <div class="body">
+    <div class="grid uc">
+      <div class="left">
+        <div class="mm uc-svg"><svg viewBox="0 0 540 470" role="img" aria-label="Use case diagram of UC-B Carry out a collection round" xmlns="http://www.w3.org/2000/svg"><defs><marker id="open" viewBox="0 0 10 10" refX="9.5" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10" fill="none" stroke="#1f2a24" stroke-width="1.4"/></marker><marker id="tri" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="12" markerHeight="12" orient="auto"><path d="M0,0 L11,6 L0,12 Z" fill="#fff" stroke="#1f2a24" stroke-width="1.2"/></marker></defs><rect class="sys" x="92" y="12" width="438" height="448" rx="6"/><text class="sy" x="104" y="450">Waste &amp; Recycling web application</text><g class="actor"><circle cx="42" cy="183" r="9"/><line x1="42" y1="192" x2="42" y2="218"/><line x1="27" y1="202" x2="57" y2="202"/><line x1="42" y1="218" x2="31" y2="236"/><line x1="42" y1="218" x2="53" y2="236"/></g><text class="a"><tspan x="42" y="250">Collection</tspan><tspan x="42" y="263">driver</tspan></text><ellipse cx="200" cy="210" rx="84" ry="28" fill="#dfe9f5" stroke="#2c4a6e" stroke-width="1.6"/><text class="u" font-weight="bold"><tspan x="200" y="207.3">UC-B Carry out</tspan><tspan x="200" y="220.3">a collection round</tspan></text><ellipse cx="425" cy="52" rx="58" ry="20" fill="#e3efe7" stroke="#2e5a40" stroke-width="1.2"/><text class="u"><tspan x="425" y="55.8">Log in</tspan></text><ellipse cx="430" cy="122" rx="70" ry="20" fill="#ffffff" stroke="#1f2a24" stroke-width="1.2"/><text class="u"><tspan x="430" y="125.8">View my round</tspan></text><ellipse cx="425" cy="200" rx="90" ry="24" fill="#ffffff" stroke="#1f2a24" stroke-width="1.2"/><text class="u"><tspan x="425" y="197.3">Record the weighed waste</tspan><tspan x="425" y="210.3">(type, kg, sorted)</tspan></text><ellipse cx="425" cy="290" rx="76" ry="22" fill="#ffffff" stroke="#1f2a24" stroke-width="1.2"/><text class="u"><tspan x="425" y="287.3">Update the</tspan><tspan x="425" y="300.3">round status</tspan></text><ellipse cx="390" cy="395" rx="108" ry="28" fill="#fff4d6" stroke="#9a7b1c" stroke-width="1.2"/><text class="u"><tspan x="390" y="392.3">Report a problem</tspan><tspan x="390" y="405.3">(round cancelled with a note)</tspan></text><line class="as" x1="60" y1="204" x2="116.7" y2="206.4"/><line class="dp" x1="236.0" y1="184.7" x2="399.4" y2="70.0"/><text class="st" x="305.9" y="124.6">«include»</text><line class="dp" x1="255.2" y1="188.9" x2="388.1" y2="138.0"/><text class="st" x="321.6" y="160.5">«include»</text><line class="dp" x1="283.3" y1="206.3" x2="336.2" y2="203.9"/><text class="st" x="307.1" y="201.2">«include»</text><line class="dp" x1="257.5" y1="230.4" x2="377.0" y2="272.9"/><text class="st" x="317.2" y="264.7">«include»</text><line class="dp" x1="399.3" y1="367.1" x2="417.7" y2="311.9"/><text class="st" x="374.5" y="342.5">«extend»</text></svg></div>
+        <div class="legend"><span class="sw main"></span>use case &nbsp; <span class="sw auth"></span>shared authentication &nbsp; <span class="sw ext"></span>optional extension · status changes allowed (<code>NEXT_STATUS</code> in <code>logic/roundLogic.js</code>): planned → in_progress or cancelled, in_progress → completed or cancelled</div>
+      </div>
+      <div class="text">
+        <table class="spec">
+          <tr><th>ID / Name</th><td>UC-B – Carry out a collection round</td></tr>
+          <tr><th>Primary actor</th><td>Collection driver (role <code>driver</code> in <code>app_user</code>)</td></tr>
+          <tr><th>Goal</th><td>Follow the rounds assigned to him, change their status, and record the weight of each waste type collected.</td></tr>
+          <tr><th>Preconditions</th><td>The driver is logged in. At least one collection with his name (<code>driver_name = full_name</code>) is <code>planned</code>.</td></tr>
+          <tr><th>Postconditions</th><td>The round is <code>completed</code> and one <code>collection_waste</code> row per waste type is stored, so the statistics include it. Or the round is <code>cancelled</code> with a <code>problem_note</code>.</td></tr>
+          <tr><th>Trigger</th><td>The driver starts his day.</td></tr>
+        </table>
+        <div>
+          <h3>Main success scenario</h3>
+          <ol>
+            <li>The driver opens <b>My round</b>. The system lists his rounds: <i>To do</i> (planned, in progress) and <i>Done</i>.</li>
+            <li>At the collection point he clicks <b>Start the round</b>: the status goes from <code>planned</code> to <code>in_progress</code>.</li>
+            <li>He clicks <b>Complete the round</b> and adds one line per waste type: type, kg, sorted yes/no.</li>
+            <li>He confirms. <code>roundLogic</code> checks the lines, then the repository saves the status <code>completed</code> and the lines in one transaction.</li>
+            <li>The round moves to <i>Done</i> with its total weight.</li>
+            <li>Steps 2 to 5 are repeated for each round.</li>
+          </ol>
+        </div>
+        <div>
+          <h3>Alternative and error flows</h3>
+          <ul class="alt">
+            <li><b>2a.</b> The round belongs to another driver: 403 “This round is not assigned to you”. A status change that is not allowed (for example completed → planned): 400.</li>
+            <li><b>3a.</b> The same waste type is entered twice: 400 “The same waste type is listed twice”.</li>
+            <li><b>3b.</b> A quantity is empty, 0 or negative: 400 “Each waste quantity must be more than 0 kg”.</li>
+            <li><b>5a.</b> No waste line: the page asks “No waste recorded: complete the round anyway?” before sending.</li>
+            <li><b>Extension: Report a problem.</b> The point cannot be reached (road works, blocked bin). The driver clicks <b>Report a problem</b>, writes what happened (required, 255 characters max) and clicks <b>Cancel the round</b>. The round becomes <code>cancelled</code> with its <code>problem_note</code>. The note is shown in <i>Done</i> and on the collection datasheet, so the manager can plan the pickup again (UC-A). <span class="tag new">implemented</span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>Source: docs/diagrams/src/use_cases.html · code: webapp_serverside/logic/roundLogic.js, src/views/MyRoundView.vue</span><span>ESSCA × EFREI Budapest — Fall 2026</span></div>
+</section>
+
+</body>
+</html>
