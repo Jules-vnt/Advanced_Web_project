@@ -1,37 +1,20 @@
 // Routes mounted on /api/collections (see server.js)
+// HTTP only: the rules are in logic/collectionLogic.js (manager form) and
+// logic/roundLogic.js (driver round), the SQL in repositories/.
 const express = require('express')
-const collectionRepository = require('../repositories/collectionRepository')
-const { sendDbError } = require('../utils/sqlErrors')
 const { requireLogin, requireRole } = require('../middleware/auth')
-// Status list and waste line check are business rules: they live in the logic layer
-const { STATUSES, validateWastes } = require('../logic/collectionLogic')
+const collectionLogic = require('../logic/collectionLogic')
 const roundLogic = require('../logic/roundLogic')
 const { sendError } = require('../utils/businessError')
 
 const router = express.Router()
 
-// Returns an error message, or null if the body is valid
-function validate(c) {
-  if (!c) return 'The body is missing'
-  if (!c.point_id) return 'The collection point is required'
-  if (!c.center_id) return 'The treatment center is required'
-  // Date sent by <input type="date">: YYYY-MM-DD
-  if (!c.collection_date || !/^\d{4}-\d{2}-\d{2}$/.test(c.collection_date) ||
-      isNaN(new Date(c.collection_date))) {
-    return 'The date is required (YYYY-MM-DD)'
-  }
-  if (c.status && !STATUSES.includes(c.status)) {
-    return 'The status must be one of: ' + STATUSES.join(', ')
-  }
-  return validateWastes(c.wastes)
-}
-
 // GET /api/collections
 router.get('/', async (req, res) => {
   try {
-    res.json(await collectionRepository.findAll())
+    res.json(await collectionLogic.list())
   } catch (err) {
-    sendDbError(res, err, 'collections')
+    sendError(res, err, 'collections')
   }
 })
 
@@ -48,13 +31,9 @@ router.get('/mine', requireLogin, async (req, res) => {
 // GET /api/collections/:id
 router.get('/:id', async (req, res) => {
   try {
-    const collection = await collectionRepository.findById(req.params.id)
-    if (!collection) {
-      return res.status(404).json({ error: 'Collection not found' })
-    }
-    res.json(collection)
+    res.json(await collectionLogic.get(req.params.id))
   } catch (err) {
-    sendDbError(res, err, 'collection')
+    sendError(res, err, 'collection')
   }
 })
 
@@ -62,44 +41,20 @@ router.get('/:id', async (req, res) => {
 // Body: the collection fields + wastes: [{ waste_type_id, quantity_kg, is_sorted }]
 // + force: true when the manager confirmed a driver who already has a round that day
 router.post('/', requireRole('manager'), async (req, res) => {
-  const error = validate(req.body)
-  if (error) {
-    return res.status(400).json({ error })
-  }
-  // Rule 5a: a new round cannot be planned in the past (an old one can still be edited with PUT).
-  // Both dates are 'YYYY-MM-DD' strings, so comparing the strings compares the dates.
-  if (req.body.collection_date < new Date().toISOString().slice(0, 10)) {
-    return res.status(400).json({ error: 'The date cannot be in the past' })
-  }
   try {
-    // Rule 5b: warn when the driver is already busy that day, unless the manager confirmed (force)
-    const { driver_name, collection_date, force } = req.body
-    if (driver_name && force !== true &&
-        await collectionRepository.isDriverBooked(driver_name, collection_date)) {
-      return res.status(409).json({ error: 'This driver already has a round that day' })
-    }
-    const id = await collectionRepository.create(req.body)
-    res.status(201).json(await collectionRepository.findById(id))
+    res.status(201).json(await collectionLogic.create(req.body))
   } catch (err) {
     // A point, center or waste type id that does not exist gives a 400 (see utils/sqlErrors.js)
-    sendDbError(res, err, 'collection')
+    sendError(res, err, 'collection')
   }
 })
 
 // PUT /api/collections/:id
 router.put('/:id', requireRole('manager'), async (req, res) => {
-  const error = validate(req.body)
-  if (error) {
-    return res.status(400).json({ error })
-  }
   try {
-    const updated = await collectionRepository.update(req.params.id, req.body)
-    if (!updated) {
-      return res.status(404).json({ error: 'Collection not found' })
-    }
-    res.json(await collectionRepository.findById(req.params.id))
+    res.json(await collectionLogic.update(req.params.id, req.body))
   } catch (err) {
-    sendDbError(res, err, 'collection')
+    sendError(res, err, 'collection')
   }
 })
 
@@ -118,13 +73,10 @@ router.patch('/:id/status', requireLogin, async (req, res) => {
 // DELETE /api/collections/:id (its waste lines are deleted too, ON DELETE CASCADE)
 router.delete('/:id', requireRole('manager'), async (req, res) => {
   try {
-    const deleted = await collectionRepository.remove(req.params.id)
-    if (!deleted) {
-      return res.status(404).json({ error: 'Collection not found' })
-    }
+    await collectionLogic.remove(req.params.id)
     res.status(204).end()
   } catch (err) {
-    sendDbError(res, err, 'collection')
+    sendError(res, err, 'collection')
   }
 })
 

@@ -29,7 +29,8 @@ sequenceDiagram
   participant V as CollectionFormView<br/>+ collectionsApi (api.js)
   participant MW as requireRole<br/>('manager')
   participant C as collection<br/>Controller
-  participant Repo as collection<br/>Repository
+  participant L as collection<br/>Logic
+  participant Repo as collection / treatmentCenter<br/>Repository
   participant DB as MySQL<br/>(recycling)
 
   M->>+V: fill date, point, center, driver,<br/>waste lines and click "Submit"
@@ -39,26 +40,36 @@ sequenceDiagram
   else req.user is a manager
     MW->>+C: next()
     deactivate MW
-    C->>C: validate() → validateWastes(),<br/>then date ≥ today (5a)
+    C->>+L: create(req.body)
+    L->>L: validate() → validateWastes(),<br/>then date ≥ today (5a)
     opt invalid data
-      C-->>V: 400 { error } e.g. "The date cannot be in the past"
+      L-->>C: throw BusinessError(400, "The date cannot be in the past")
+      C-->>V: sendError() → 400 { error }
     end
-    C->>+Repo: isDriverBooked(driver_name, collection_date)
+    L->>+Repo: isDriverBooked(driver_name, collection_date)
     Repo->>+DB: SELECT COUNT(*) FROM collection WHERE driver_name = ?<br/>AND collection_date = ? AND status <> 'cancelled'
     DB-->>-Repo: n
-    Repo-->>-C: true / false
+    Repo-->>-L: true / false
     alt booked and force !== true (5b)
-      C-->>V: 409 "This driver already has a round that day"
+      L-->>C: throw BusinessError(409, "This driver already has a round that day")
+      C-->>V: sendError() → 409 { error }
       V-->>M: yellow warning: "Save anyway" (POST again with force: true)<br/>or "Choose another driver"
     else driver free, or force: true
-      C->>+Repo: create(req.body)
+      L->>+Repo: checkCenter(): treatmentCenterRepository.getById(center_id)
+      Repo-->>-L: center (is_active)
+      opt unknown or closed center (7a)
+        L-->>C: throw BusinessError(400, "This treatment center is closed")
+        C-->>V: sendError() → 400 { error }
+      end
+      L->>+Repo: create(body)
       Repo->>+DB: getConnection · BEGIN · INSERT INTO collection<br/>insertWastes(): INSERT INTO collection_waste per line · COMMIT
       DB-->>-Repo: insertId = 25
-      Repo-->>-C: 25
-      C->>+Repo: findById(25)
+      Repo-->>-L: 25
+      L->>+Repo: findById(25)
       Repo->>+DB: SELECT … JOIN collection_point, treatment_center<br/>+ wastes JOIN waste_type
       DB-->>-Repo: collection + wastes
-      Repo-->>-C: collection
+      Repo-->>-L: collection
+      L-->>-C: collection
       C-->>V: 201 Created + collection (JSON)
       V-->>M: redirect to /collections/25 (datasheet)
     end
@@ -66,4 +77,4 @@ sequenceDiagram
   end
   deactivate V
 
-  Note over Repo,DB: Unknown point / center / waste type (FK) → ROLLBACK, sendDbError():<br/>400 "Invalid collection: a linked record does not exist" – nothing is saved
+  Note over Repo,DB: Unknown point / waste type (FK) → ROLLBACK, sendError():<br/>400 "Invalid collection: a linked record does not exist" – nothing is saved
