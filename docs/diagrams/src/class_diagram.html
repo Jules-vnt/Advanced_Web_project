@@ -234,14 +234,12 @@ classDiagram
     &lt;&lt;controller&gt;&gt;
     GET / and /:id
     POST / · PUT /:id · DELETE /:id  manager
-    CATEGORIES · validate(w)
   }
   class collectionController {
     &lt;&lt;controller&gt;&gt;
     GET / · /:id · /mine
     POST / · PUT /:id · DELETE /:id  manager
     PATCH /:id/status  logged in
-    validate(c)
   }
 
   class treatmentCenterLogic {
@@ -278,6 +276,18 @@ classDiagram
     &lt;&lt;logic&gt;&gt;
     STATUSES
     validateWastes(wastes)
+    validate(c)
+    checkCenter(centerId, keptCenterId)
+    list() · get(id) · remove(id)
+    create(body) 5a past date · 5b 409
+    update(id, body)
+  }
+  class wasteTypeLogic {
+    &lt;&lt;logic&gt;&gt;
+    CATEGORIES
+    validate(w)
+    list() · get(id) · remove(id) 409
+    create(body) · update(id, body)
   }
 
   class userRepository {
@@ -341,8 +351,7 @@ classDiagram
   statsController ..&gt; statsLogic
   collectionController ..&gt; roundLogic : GET mine, PATCH status
   collectionController ..&gt; collectionLogic
-  collectionController ..&gt; collectionRepository : until J7
-  wasteTypeController ..&gt; wasteTypeRepository : until J7
+  wasteTypeController ..&gt; wasteTypeLogic
 
   treatmentCenterLogic ..&gt; treatmentCenterRepository
   treatmentCenterLogic ..&gt; collectionPointRepository : getByCenter
@@ -351,12 +360,17 @@ classDiagram
   statsLogic ..&gt; statsRepository
   roundLogic ..&gt; collectionRepository
   roundLogic ..&gt; collectionLogic : STATUSES, validateWastes
+  collectionLogic ..&gt; collectionRepository
+  collectionLogic ..&gt; treatmentCenterRepository : checkCenter
+  wasteTypeLogic ..&gt; wasteTypeRepository
   authController ..&gt; userRepository : via passport
 
   treatmentCenterLogic ..&gt; utils_businessError : throw
   collectionPointLogic ..&gt; utils_businessError : throw
   statsLogic ..&gt; utils_businessError : throw
   roundLogic ..&gt; utils_businessError : throw
+  collectionLogic ..&gt; utils_businessError : throw
+  wasteTypeLogic ..&gt; utils_businessError : throw
   utils_businessError ..&gt; utils_sqlErrors : not a BusinessError
 
   userRepository ..&gt; utils_db
@@ -384,14 +398,15 @@ classDiagram
   style authController fill:#fde7cf,stroke:#9a5b1c
   style userRepository fill:#fde7cf,stroke:#9a5b1c
   style roundLogic fill:#fde7cf,stroke:#9a5b1c
-  style collectionLogic fill:#fde7cf,stroke:#9a5b1c
+  style collectionLogic fill:#dbe7f6,stroke:#2c4a6e
+  style wasteTypeLogic fill:#dbe7f6,stroke:#2c4a6e
   style middleware_auth fill:#fde7cf,stroke:#9a5b1c
   style utils_businessError fill:#fde7cf,stroke:#9a5b1c
 </pre></div>
   <div class="notes">
     <div>
       <p><b>Three layers</b> (slide 46 of <code>oo_01</code>: no logic and no SQL in the controllers). A <b>controller</b> only reads the request, calls one logic function and sends the HTTP answer. The <b>logic</b> checks the data and the business rules and throws a <code>BusinessError(status, message)</code> when one is broken. A <b>repository</b> only runs parameterised SQL (<code>?</code> placeholders). In the <code>catch</code>, <code>sendError</code> answers with the status of a <code>BusinessError</code>, or hands a MySQL error to <code>sendDbError</code> (foreign key → 400 or 409).</p>
-      <p>All the arrows are dependencies (<code>require</code>). The waste type routes and the collection form routes still call their repository directly; they move to the logic layer in task J7.</p>
+      <p>All the arrows are dependencies (<code>require</code>). Every controller now goes through the logic layer: <code>collectionLogic</code> and <code>wasteTypeLogic</code> (Jules, task J7) hold the rules of the manager forms; <code>STATUSES</code> and <code>validateWastes()</code> of <code>collectionLogic</code> are shared with <code>roundLogic</code> (Amadeo).</p>
     </div>
     <div class="legend"><b>Who made what</b><br><span class="sw hadi"></span>Hadi Daccache · <span class="sw jules"></span>Jules Venot<br><span class="sw amadeo"></span>Amadeo Berthelot · <span class="sw shared"></span>shared</div>
   </div>

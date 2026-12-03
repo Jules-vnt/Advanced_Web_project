@@ -42,14 +42,12 @@ classDiagram
     <<controller>>
     GET / and /:id
     POST / · PUT /:id · DELETE /:id  manager
-    CATEGORIES · validate(w)
   }
   class collectionController {
     <<controller>>
     GET / · /:id · /mine
     POST / · PUT /:id · DELETE /:id  manager
     PATCH /:id/status  logged in
-    validate(c)
   }
 
   class treatmentCenterLogic {
@@ -86,6 +84,18 @@ classDiagram
     <<logic>>
     STATUSES
     validateWastes(wastes)
+    validate(c)
+    checkCenter(centerId, keptCenterId)
+    list() · get(id) · remove(id)
+    create(body) 5a past date · 5b 409
+    update(id, body)
+  }
+  class wasteTypeLogic {
+    <<logic>>
+    CATEGORIES
+    validate(w)
+    list() · get(id) · remove(id) 409
+    create(body) · update(id, body)
   }
 
   class userRepository {
@@ -149,8 +159,7 @@ classDiagram
   statsController ..> statsLogic
   collectionController ..> roundLogic : GET mine, PATCH status
   collectionController ..> collectionLogic
-  collectionController ..> collectionRepository : until J7
-  wasteTypeController ..> wasteTypeRepository : until J7
+  wasteTypeController ..> wasteTypeLogic
 
   treatmentCenterLogic ..> treatmentCenterRepository
   treatmentCenterLogic ..> collectionPointRepository : getByCenter
@@ -159,12 +168,17 @@ classDiagram
   statsLogic ..> statsRepository
   roundLogic ..> collectionRepository
   roundLogic ..> collectionLogic : STATUSES, validateWastes
+  collectionLogic ..> collectionRepository
+  collectionLogic ..> treatmentCenterRepository : checkCenter
+  wasteTypeLogic ..> wasteTypeRepository
   authController ..> userRepository : via passport
 
   treatmentCenterLogic ..> utils_businessError : throw
   collectionPointLogic ..> utils_businessError : throw
   statsLogic ..> utils_businessError : throw
   roundLogic ..> utils_businessError : throw
+  collectionLogic ..> utils_businessError : throw
+  wasteTypeLogic ..> utils_businessError : throw
   utils_businessError ..> utils_sqlErrors : not a BusinessError
 
   userRepository ..> utils_db
@@ -192,6 +206,7 @@ classDiagram
   style authController fill:#fde7cf,stroke:#9a5b1c
   style userRepository fill:#fde7cf,stroke:#9a5b1c
   style roundLogic fill:#fde7cf,stroke:#9a5b1c
-  style collectionLogic fill:#fde7cf,stroke:#9a5b1c
+  style collectionLogic fill:#dbe7f6,stroke:#2c4a6e
+  style wasteTypeLogic fill:#dbe7f6,stroke:#2c4a6e
   style middleware_auth fill:#fde7cf,stroke:#9a5b1c
   style utils_businessError fill:#fde7cf,stroke:#9a5b1c

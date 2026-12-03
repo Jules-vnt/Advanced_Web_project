@@ -131,7 +131,7 @@
             <li><b>4a.</b> The point has no center (its center was deleted, <code>ON DELETE SET NULL</code>): the form says “This point has no treatment center: choose one” and the manager picks one.</li>
             <li><b>5a.</b> The date is in the past: the server answers 400 “The date cannot be in the past”.</li>
             <li><b>5b.</b> The driver already has a round that day (not cancelled): the server answers 409. The form shows <b>Save anyway</b> (the request is sent again with <code>force</code>) or <b>Choose another driver</b>.</li>
-            <li><b>7a.</b> The chosen center is closed (<code>is_active = false</code>): the form does not offer it. <span class="tag">to do</span> the server must also refuse it (task J8).</li>
+            <li><b>7a.</b> The chosen center is closed (<code>is_active = false</code>): the form does not offer it. The server refuses it too: 400 “This treatment center is closed”.</li>
             <li><b>7b.</b> A required field is missing or a waste line is wrong (no type, kg ≤ 0, same type twice): 400 with the message.</li>
             <li><b>Extension.</b> Later, the manager edits the collection (new date, other driver) or sets it to <code>cancelled</code>. He can also delete it: its waste lines go too (<code>ON DELETE CASCADE</code>).</li>
           </ul>
@@ -139,7 +139,7 @@
       </div>
     </div>
   </div>
-  <div class="foot"><span>Source: docs/diagrams/src/use_cases.html · code: webapp_serverside/controllers/collectionController.js, src/views/CollectionFormView.vue</span><span>ESSCA × EFREI Budapest — Fall 2026</span></div>
+  <div class="foot"><span>Source: docs/diagrams/src/use_cases.html · code: webapp_serverside/controllers/collectionController.js, logic/collectionLogic.js, src/views/CollectionFormView.vue</span><span>ESSCA × EFREI Budapest — Fall 2026</span></div>
 </section>
 
 <!-- ======================= PAGE 3 — UC-B ======================= -->
