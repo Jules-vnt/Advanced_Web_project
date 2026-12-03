@@ -135,12 +135,12 @@ Le prof veut dans le diagramme de classes *« ALL js objects too »*. Hadi a fai
 - [x] Exporter vers `docs/diagrams/class_diagram_client.pdf` (règle 7), le relire, commiter (`docs: client side class diagram (Vue components, router, services)`), merger. Le script du PDF global le prend déjà en compte.
 
 ### J10 – Transitions du wireframe · branche `docs/wireframe-transitions-jules` · avant le 09/12
-- [ ] Dans la page wireframe de `docs/diagrams/src/member_jules_venot.html`, ajouter un encadré « → Transitions » (modèle : la note « → Transitions » du wireframe d'Amadéo), avec les vrais libellés :
+- [x] Dans la page wireframe de `docs/diagrams/src/member_jules_venot.html`, ajouter un encadré « → Transitions » (modèle : la note « → Transitions » du wireframe d'Amadéo), avec les vrais libellés :
   - « New collection » (liste `/collections`) → formulaire `/collections/new` ;
   - Submit → 201 → fiche `/collections/:id` ; 400 → message en haut du formulaire ;
   - 409 → avertissement jaune → « Save anyway » (renvoie avec `force: true`) ou « Choose another driver » ;
   - Cancel → retour à la liste.
-- [ ] Réexporter `member_jules_venot.pdf`, le relire, commiter, merger.
+- [x] Réexporter `member_jules_venot.pdf`, le relire, commiter, merger.
 
 ### J7 – Couche logique pour les types de déchets et les collectes · branche `feature/collection-logic` · avant le 14/12
 Le prof interdit la logique dans les controllers. Aujourd'hui, `wasteTypeController.js` contient `CATEGORIES` et `validate()`, et `collectionController.js` contient `validate()` et les règles 5a (date passée) et 5b (`isDriverBooked`, `force`). **Modèle : `logic/roundLogic.js`.**
@@ -296,7 +296,7 @@ Sources : planning `ESSCA_EFREI_Budapest_SzaboZs_2026Fall-v6.pdf`, slides `oo_04
 | Git : `main` ne contient que des merges `--no-ff`, `main` + `develop` | ✅ depuis le 03/12 | règles 1 à 3 |
 | 1 use case par membre | ⚠️ UC-A (Jules), UC-B (Amadéo) ; rien pour Hadi | H11 |
 | Wireframe, activité, séquence, composants par membre | ✅ | – |
-| Wireframes avec leurs transitions | ⚠️ Amadéo ✅ ; Jules et Hadi à compléter | J10, H12 |
+| Wireframes avec leurs transitions | ✅ Amadéo, Jules et Hadi | J10, H12 |
 | Diagramme de classes : tous les objets JS, classes futures, chaque type de relation | ✅ modèle, serveur, objets centraux et classes futures (H9b) ; front en 3 pages (`class_diagram_client.pdf`) | J9, H9b |
 | Diagrammes à jour par rapport au code (09/12) | ✅ use cases, BD, diagrammes membres ; ⚠️ 7a côté serveur, couche logique dans les séquences | J8, J7, H10 |
 | PDF unique avec du texte | ✅ 22 pages ; à régénérer après les merges | Amadéo |
