@@ -6,7 +6,8 @@
     "collection_date": "2026-09-01",
     "vehicle_plate": "AB-123-CD",
     "driver_name": "Marc Dupont",
-    "status": "completed"
+    "status": "completed",
+    "problem_note": null
   },
   {
     "collection_id": 2,
@@ -15,7 +16,8 @@
     "collection_date": "2026-09-02",
     "vehicle_plate": "AB-123-CD",
     "driver_name": "Marc Dupont",
-    "status": "completed"
+    "status": "completed",
+    "problem_note": null
   },
   {
     "collection_id": 3,
@@ -24,7 +26,8 @@
     "collection_date": "2026-09-03",
     "vehicle_plate": "EF-456-GH",
     "driver_name": "Claire Vasseur",
-    "status": "completed"
+    "status": "completed",
+    "problem_note": null
   },
   {
     "collection_id": 4,
@@ -33,7 +36,8 @@
     "collection_date": "2026-09-04",
     "vehicle_plate": "IJ-789-KL",
     "driver_name": "Karim Benali",
-    "status": "completed"
+    "status": "completed",
+    "problem_note": null
   },
   {
     "collection_id": 5,
@@ -42,7 +46,8 @@
     "collection_date": "2026-09-05",
     "vehicle_plate": "IJ-789-KL",
     "driver_name": "Karim Benali",
-    "status": "completed"
+    "status": "completed",
+    "problem_note": null
   },
   {
     "collection_id": 6,
@@ -51,7 +56,8 @@
     "collection_date": "2026-09-06",
     "vehicle_plate": "MN-012-OP",
     "driver_name": "Sophie Martin",
-    "status": "completed"
+    "status": "completed",
+    "problem_note": null
   },
   {
     "collection_id": 7,
@@ -60,7 +66,8 @@
     "collection_date": "2026-09-07",
     "vehicle_plate": "QR-345-ST",
     "driver_name": "Lucas Mercier",
-    "status": "completed"
+    "status": "completed",
+    "problem_note": null
   },
   {
     "collection_id": 8,
@@ -69,7 +76,8 @@
     "collection_date": "2026-09-08",
     "vehicle_plate": "UV-678-WX",
     "driver_name": "Julien Moreau",
-    "status": "in_progress"
+    "status": "in_progress",
+    "problem_note": null
   },
   {
     "collection_id": 9,
@@ -78,7 +86,8 @@
     "collection_date": "2026-09-09",
     "vehicle_plate": "YZ-901-AB",
     "driver_name": "Thomas Leroux",
-    "status": "planned"
+    "status": "planned",
+    "problem_note": null
   },
   {
     "collection_id": 10,
@@ -87,6 +96,7 @@
     "collection_date": "2026-09-10",
     "vehicle_plate": "CD-234-EF",
     "driver_name": "Nicolas Petit",
-    "status": "planned"
+    "status": "planned",
+    "problem_note": null
   }
 ]
