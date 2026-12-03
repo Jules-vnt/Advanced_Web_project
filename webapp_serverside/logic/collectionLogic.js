@@ -3,6 +3,7 @@
 // A broken rule throws a BusinessError with the HTTP status the controller must answer.
 // STATUSES and validateWastes are also used by the driver round (logic/roundLogic.js).
 const collectionRepository = require('../repositories/collectionRepository')
+const treatmentCenterRepository = require('../repositories/treatmentCenterRepository')
 const { BusinessError } = require('../utils/businessError')
 
 // Same values as the collection.status ENUM (and src/enums/collectionStatuses.js on the front)
@@ -58,6 +59,18 @@ async function get(id) {
 // Returns the new collection.
 // body: the collection fields + wastes: [{ waste_type_id, quantity_kg, is_sorted }]
 // + force: true when the manager confirmed a driver who already has a round that day
+// A collection is sent to an existing and active treatment center.
+// keptCenterId: on update, the collection can keep its current center even if it was closed since.
+async function checkCenter(centerId, keptCenterId = null) {
+  const center = await treatmentCenterRepository.getById(centerId)
+  if (!center) {
+    throw new BusinessError(400, 'Unknown treatment center')
+  }
+  if (!center.is_active && Number(centerId) !== keptCenterId) {
+    throw new BusinessError(400, 'This treatment center is closed')
+  }
+}
+
 async function create(body) {
   validate(body)
   // Rule 5a: a new round cannot be planned in the past (an old one can still be edited).
@@ -71,6 +84,7 @@ async function create(body) {
       await collectionRepository.isDriverBooked(driver_name, collection_date)) {
     throw new BusinessError(409, 'This driver already has a round that day')
   }
+  await checkCenter(body.center_id)
   const id = await collectionRepository.create(body)
   return collectionRepository.findById(id)
 }
@@ -78,6 +92,8 @@ async function create(body) {
 // Returns the updated collection
 async function update(id, body) {
   validate(body)
+  const current = await get(id)
+  await checkCenter(body.center_id, current.center_id)
   const updated = await collectionRepository.update(id, body)
   if (!updated) {
     throw new BusinessError(404, 'Collection not found')
