@@ -1,155 +1,344 @@
-# TASKS – Fin du projet (répartition au 3 décembre 2026)
+# TASKS – Fin du projet (mis à jour le 3 décembre 2026 au soir)
 
 > **À l'agent Claude qui lit ce fichier :** ton humain est l'un des trois membres ci-dessous.
-> Demande-lui son prénom s'il ne l'a pas dit, puis travaille **uniquement sur sa section**.
-> Lis d'abord les « Règles communes ». Ne touche pas aux tâches des autres : si une tâche
-> dépend d'un autre membre, utilise le contrat d'interface décrit ici et passe à la suite.
+> Demande-lui son prénom s'il ne l'a pas dit. Ensuite :
+> 1. fais avec lui la section **0. Démarrage** si ce n'est pas déjà fait ;
+> 2. fais **sa** section, tâche par tâche et dans l'ordre. Chaque tâche dit quoi lire, quoi changer, comment vérifier et comment commiter ;
+> 3. quand une tâche contient une **Décision**, pose la question une seule fois à ton humain et propose l'option recommandée ;
+> 4. après chaque tâche, **explique le code ou le diagramme à ton humain** (il sera interrogé seul à l'examen), coche la case dans ce fichier et commite ce fichier avec la tâche ;
+> 5. ne touche pas aux tâches des autres membres.
+>
+> Le code est décrit dans `README.md` (toutes les routes, qui a le droit, comment lancer).
 
-## Échéances (cours Adv WebProg + OO UML)
+## Échéances
 
 | Date | Ce qui est attendu |
 |---|---|
-| **03/12** (aujourd'hui) | Mail au prof : TODO list par développeur (= ce fichier). Diagramme de composants **par membre** + diagramme de classes (fait). |
-| **07/12** lun. | Consultation Teams (si besoin). **Objectif interne : tout le CRUD branché sur la BD.** |
-| **09/12** mer. | Démo : « ready as much as possible ». Diagrammes **mis à jour pour coller au code réel**. |
-| **14/12** lun. | Consultation Teams. **Objectif interne : auth, autorisation et page stats terminées, mergées sur `main`.** |
-| **17/12** jeu. | **Examen** : PDF final avec tous les diagrammes + Gantt réel ; chacun explique ses routes et son code, et doit savoir étendre le projet en direct. |
+| ~~03/12~~ | Mail au prof avec la TODO par développeur ; diagramme de composants par membre ; diagramme de classes. |
+| **07/12** lun. | Consultation Teams (si besoin). |
+| **09/12** mer. | Démo « ready as much as possible ». **Diagrammes mis à jour pour coller au code réel.** |
+| **14/12** lun. | Consultation Teams. Objectif interne : tout est mergé sur `main`, PDF final régénéré. |
+| **17/12** jeu. | **Examen** : PDF final avec tous les diagrammes et le Gantt réel. Chacun explique ses routes et son code, et doit savoir étendre le projet en direct. |
 
-Pour une bonne note, le prof veut de la **logique métier au-delà du CRUD** (pages avec VIEW / GROUP BY / JOIN) et de l'**authentification et de l'autorisation**.
+Le prof veut de la **logique métier au-delà du CRUD** et de l'**authentification avec autorisation**.
+
+## État au 03/12 au soir
+
+- **Tout le code est sur `main` et testé** :
+  - CRUD des 4 entités sur MySQL : Hadi (centres de traitement et points de collecte), Jules (types de déchets et collectes, avec les lignes de déchets en transaction) ;
+  - authentification et rôles, tournée du chauffeur `/my-round` (Amadéo) ;
+  - page Statistiques sur 4 VIEW SQL (Hadi).
+- **Documentation** :
+  - diagrammes de composants des 3 membres ;
+  - diagrammes membres d'Amadéo à jour ;
+  - Gantt réel ;
+  - PDF global `docs/project_documents.pdf` (21 pages) ;
+  - README complet.
+- **Reste à faire** : les diagrammes de Jules et Hadi (pour le 09/12), le diagramme de classes, deux petites règles métier à décider, le PDF final et la préparation de l'examen. Tout est détaillé ci-dessous.
 
 ---
 
-## État actuel (03/12, soir)
+## 0. Démarrage, à faire une fois par chacun après ce `git pull`
 
-- **Tout le code est sur `main`** : CRUD des 4 entités sur MySQL (Hadi : centres + points, Jules : types de déchets + collectes), authentification et rôles, tournée du chauffeur (Amadéo), page Statistiques sur 4 VIEW SQL (Hadi).
-- Documentation : diagrammes de composants des 3 membres, diagrammes membres d'Amadéo à jour, Gantt réel, PDF global régénéré (`docs/project_documents.pdf`, 21 pages), README avec toutes les routes et leur rôle.
-- **Reste à faire** : les cases non cochées ci-dessous (surtout les diagrammes de Jules et Hadi pour le 09/12 et le diagramme de classes), puis la préparation de l'examen.
-- Après un `git pull`, rechargez la base : `mysql -u root -p < data/recycling.sql` (nouvelles collectes d'octobre à décembre + VIEW).
-
----
+- [ ] **Code** : `git checkout main && git pull`.
+- [ ] **Dépendances serveur** : `cd webapp_serverside && npm install`. L'auth utilise `passport-local`, `express-session` et `bcrypt` : elles sont dans `package.json` depuis le début, mais peut-être pas encore installées chez toi.
+- [ ] **`webapp_serverside/.env`** : ajouter deux lignes. Sans `SESSION_SECRET`, le serveur refuse de démarrer. Voir `.env.example`.
+  ```
+  SESSION_SECRET=<texte aléatoire : node -e "console.log(require('crypto').randomBytes(32).toString('hex'))">
+  CLIENT_URL=http://localhost:8080
+  ```
+- [ ] **Front** : `cd webapp_clientside && npm install`.
+- [ ] **Base** : recharger avec `mysql -u root -p < data/recycling.sql`. Le script contient 14 nouvelles collectes d'octobre à décembre, les comptes utilisateurs et les 4 VIEW.
+- [ ] **Vérifier** : `npm start` (serveur, port 9000), `npm run serve` (front, port 8080). Le mot de passe de tous les comptes est `password123`.
+  - En `jvenot` (manager) : les boutons New/Edit/Delete apparaissent.
+  - En `mdupont` (chauffeur) : la page « My round » montre 2 tournées prévues le 03/12.
+  - Déconnecté : tout est visible en lecture seule.
+- [ ] **Outils pour les diagrammes** : Python 3, Google Chrome, puis `pip install playwright pypdf`. Si `uv` est installé, on peut aussi préfixer les commandes par `uv run --no-project --with playwright --with pypdf`.
 
 ## Règles communes (pour tous les agents)
 
-1. **Étape 0 (faite)** : `feature/hadi-crud` est mergé dans `main`. Partez **toujours** du `main` à jour : `git checkout main && git pull`, puis créez votre branche.
-2. **Une branche par tâche**, nommée comme indiqué ci-dessous. Faites des petits commits au format `feat: ...` / `fix: ...` / `docs: ...`. Le commit doit être **fait par le membre** (son nom git), pas par « Claude », car la note est individuelle. Fusionnez `main` dans votre branche souvent.
-3. **Copiez le modèle existant** (`treatmentCenterRepository.js` + `treatmentCenterController.js` + `sqlErrors.js` de la branche hadi-crud) :
-   - `repositories/xxxRepository.js` : uniquement du SQL avec `pool.query` et des requêtes **paramétrées** (`?`), jamais de concaténation de chaînes.
-   - `controllers/xxxController.js` : un `express.Router()`, la validation des entrées, les codes HTTP (200/201/204/400/404/409) et `sendDbError` dans les `catch`.
-   - Une seule ligne ajoutée dans `server.js` : `app.use('/api/xxx', xxxController)`.
-4. **Code simple et commenté en anglais.** Le membre doit pouvoir l'expliquer seul à l'examen. Pas de nouvelle librairie (ORM, Vuex/Pinia, lib de graphes...) sans accord de l'équipe. Après chaque tâche, **explique le code à ton humain** : le parcours d'une requête, de la vue au controller, au repository puis à MySQL.
-5. **Fichiers partagés, risque de conflit** : `server.js`, `router/index.js`, `AppNavbar.vue`, `api.js`, `data/recycling.sql`. N'y ajoutez que vos lignes, sans reformater le reste. Seul Hadi modifie `recycling.sql`, et uniquement en ajoutant ses VIEW **à la fin**.
-6. **Tester avant de pousser** : `mysql -u root -p < data/recycling.sql`, `npm start` côté serveur, `npm run serve` côté front, puis cliquer sur chaque bouton (liste, détail, création, modification, suppression, y compris la suppression bloquée par une FK).
-7. **Contrat d'autorisation** (codé par Amadéo, à utiliser par tous) :
-   ```js
-   const { requireLogin, requireRole } = require('../middleware/auth')
-   router.post('/', requireRole('manager'), ...)      // manager only
-   router.patch('/:id/status', requireLogin, ...)     // any logged-in user
+1. **Une branche par tâche**, créée depuis `main` à jour, avec le nom indiqué dans la tâche.
+2. **Commits** :
+   - Faits **au nom du membre** : vérifier avec `git config user.name`.
+   - **Sans** ligne `Co-Authored-By: Claude`, et jamais au nom de Claude ou d'un autre membre. C'est une décision d'équipe, car la note est individuelle.
+   - Format : `feat: ...`, `fix: ...` ou `docs: ...`.
+3. **Merge**, une fois la tâche testée :
    ```
-   Règle : **GET public** (les visiteurs n'ont pas de compte), **POST/PUT/DELETE réservés au `manager`**, changement de statut d'une collecte possible pour un `driver` ou un `manager`. `middleware/auth.js` est sur `main` : mettez-le directement sur vos routes d'écriture. Côté front, les boutons New/Edit/Delete et les pages `/new` `/edit` sont déjà réservés aux managers (`ItemActions.vue`, `router/index.js`), et chaque nouveau bouton « New » doit avoir `v-if="canEdit"` comme dans `TreatmentCentersView.vue`.
-8. À la fin de chaque tâche, cochez-la dans ce fichier (dans la même PR/branche).
+   git checkout main && git pull && git merge --no-ff <branche> && git push
+   ```
+   En cas de conflit sur un fichier d'un autre membre, garder les deux versions et lui demander.
+4. **Code** :
+   - Simple et commenté en anglais : le membre doit pouvoir l'expliquer seul.
+   - Pas de nouvelle librairie.
+   - Requêtes SQL **paramétrées** (`?`) uniquement.
+   - Copier le style existant :
+     - repository : uniquement du SQL ;
+     - controller : `express.Router`, `validate()`, codes HTTP, `sendDbError` dans les `catch` ;
+     - vue : `data` / `methods` / `created`, erreurs dans `<div class="alert alert-danger">`.
+5. **Fichiers partagés** (`server.js`, `router/index.js`, `AppNavbar.vue`, `api.js`, `data/recycling.sql`, `ItemActions.vue`) : n'y ajouter que vos lignes, sans reformater le reste.
+6. **Autorisation** (`middleware/auth.js`) :
+   - toute nouvelle route d'écriture prend `requireRole('manager')` ;
+   - non connecté → 401, mauvais rôle → 403 ;
+   - côté front, tout nouveau bouton d'écriture a `v-if="canEdit"`.
+7. **Tester avant de merger** :
+   - serveur : `npm start`, sans erreur ;
+   - front : `npm run lint` et `npm run build`, sans erreur ;
+   - cliquer sur chaque bouton concerné ;
+   - pour une route protégée, en ligne de commande :
+     ```
+     curl -s -c /tmp/c.txt -H 'Content-Type: application/json' -d '{"username":"jvenot","password":"password123"}' http://localhost:9000/api/auth/login
+     curl -s -b /tmp/c.txt -H 'Content-Type: application/json' -d '{ ... }' http://localhost:9000/api/collections
+     ```
+8. **Diagrammes membres** :
+   - **Fichiers** :
+     - `docs/diagrams/src/member_<prenom_nom>.html` contient 3 pages : le wireframe (HTML), puis l'activité et la séquence (Mermaid). **Le PDF est généré à partir des blocs `<pre class="mermaid">` de ce fichier.**
+     - `docs/diagrams/src/<prenom>_activity.mmd` et `<prenom>_sequence.mmd` sont les sources lisibles. Y appliquer les mêmes changements, pour que les deux restent identiques.
+   - **Modèle à copier** : ceux d'Amadéo (`member_amadeo_berthelot.html`, `amadeo_*.mmd`), déjà alignés sur le code.
+   - **Exporter** :
+     ```
+     python3 docs/diagrams/src/export_pdf.py docs/diagrams/src/member_<prenom_nom>.html docs/diagrams/member_<prenom_nom>.pdf
+     ```
+   - **Ouvrir le PDF et le regarder** : pas de texte coupé ni de page qui déborde. Si un libellé est coupé, le raccourcir ou ajouter un `<br/>`.
+   - **Ne pas commiter `docs/project_documents.pdf`** : Amadéo le régénère à la fin. Sinon, conflits binaires garantis.
+   - Un diagramme doit utiliser les **vrais noms** du code : fonctions, routes, codes HTTP, messages d'erreur.
 
 ---
 
-## 👤 Jules Venot – CRUD Waste types + Collections (use case UC-A « Plan a collection », manager)
+## 👤 Jules Venot
 
-### J1 – API `waste-types` · branche `feature/waste-types-api` · avant le 07/12
-- [x] `repositories/wasteTypeRepository.js` : `findAll`, `findById`, `create`, `update`, `remove` sur `waste_type`.
-- [x] `controllers/wasteTypeController.js` : `GET /`, `GET /:id`, `POST /`, `PUT /:id`, `DELETE /:id`. Validation : `label` obligatoire, `category` dans l'ENUM (voir `src/enums/wasteCategories.js`), `price_per_ton` ≥ 0, `color_code` au format `#RRGGBB`. Une suppression bloquée par `collection_waste` (RESTRICT) doit renvoyer 409.
-- [x] Ligne `app.use('/api/waste-types', ...)` dans `server.js`.
-- [x] Front : `WasteTypesView`, `WasteTypeView` et `WasteTypeFormView` utilisent `wasteTypesApi` au lieu du JSON (copier `TreatmentCenter*View.vue`).
+### J4 – Règles métier du formulaire de collecte · branche `feature/collection-rules` · avant le 09/12
+Les diagrammes de Jules (UC-A « Plan a collection ») décrivent 3 règles que le code ne fait pas encore :
+- **4a** : le centre est pré-sélectionné à partir du point choisi ; si le point n'a pas de centre, un message s'affiche ;
+- **5a** : une date dans le passé est refusée ;
+- **5b** : si le chauffeur a déjà une tournée ce jour-là, un avertissement s'affiche et le manager confirme ou change de chauffeur.
 
-### J2 – API `collections` + quantités de déchets · branche `feature/collections-api` · avant le 07/12
-- [x] `repositories/collectionRepository.js` :
-  - `findAll` avec **JOIN** sur `collection_point` et `treatment_center` pour renvoyer `point_name` et `center_name`, plus le total en kg (`LEFT JOIN collection_waste ... GROUP BY collection_id`).
-  - `findById` : la collecte **et** un tableau `wastes` (lignes de `collection_waste` jointes à `waste_type` : `waste_type_id`, `label`, `quantity_kg`, `is_sorted`).
-  - `create` / `update` : la collecte et ses lignes `wastes` dans **une transaction** (`pool.getConnection()`, `beginTransaction`, suppression puis réinsertion des lignes de `collection_waste`, `commit` / `rollback`).
-  - `remove` : les lignes de `collection_waste` partent en cascade.
-- [x] `controllers/collectionController.js` : `GET /`, `GET /:id`, `POST /`, `PUT /:id`, `DELETE /:id`. Validation : `point_id` et `center_id` obligatoires, `collection_date` est une date, `status` dans l'ENUM (`src/enums/collectionStatuses.js`), `quantity_kg` > 0. Une FK inexistante renvoie 400.
-- [x] Front : `CollectionsView`, `CollectionView` et `CollectionFormView` utilisent `collectionsApi`. Le formulaire charge les listes déroulantes points / centres / types de déchets depuis l'API et permet d'ajouter ou retirer des lignes de déchets.
-- [x] **Ne pas coder** `PATCH /:id/status` : c'est la tâche A3 d'Amadéo, qui l'ajoutera dans ton controller.
+- [ ] **Décision** (Claude : demande à Jules) :
+  - **A, recommandée** : coder les 3 règles. C'est de la logique métier en plus pour la note de Jules (environ 40 lignes), et ses diagrammes changent peu.
+  - **B** : ne rien coder et retirer ces flux des diagrammes en J5. Dans ce cas, cocher J4 avec la mention « option B ».
+- [ ] *(Option A)* **5b, serveur**, dans `repositories/collectionRepository.js` : ajouter
+  ```js
+  // true if this driver already has a (not cancelled) round that day
+  async isDriverBooked(driverName, date) {
+    const [rows] = await pool.query(
+      `SELECT COUNT(*) AS n FROM collection
+       WHERE driver_name = ? AND collection_date = ? AND status <> 'cancelled'`,
+      [driverName, date]
+    )
+    return rows[0].n > 0
+  },
+  ```
+  Puis dans `controllers/collectionController.js`, route `POST /` uniquement, après `validate()` : si `req.body.driver_name` est rempli, que `req.body.force` n'est pas `true` et que `isDriverBooked` renvoie `true`, répondre `409 { error: 'This driver already has a round that day' }`.
+  > Données de test : `mdupont` a 2 tournées le 2026-12-03. C'est le cas « le manager a confirmé », donc c'est normal. Pour tester le 409, créer une collecte `Marc Dupont` le 2026-12-03.
+- [ ] *(Option A)* **5b, front**, dans `views/CollectionFormView.vue` :
+  - Si l'enregistrement renvoie une erreur avec `err.status === 409` (`api.js` met le code HTTP dans `err.status`), afficher à la place de l'erreur un avertissement jaune (`alert alert-warning`) avec deux boutons :
+    - « Save anyway » renvoie le même formulaire avec `force: true` ;
+    - « Choose another driver » ferme l'avertissement.
+  - Le tester dans le navigateur.
+- [ ] *(Option A)* **5a** :
+  - **Serveur** : dans `POST /` uniquement (on peut modifier une ancienne collecte), refuser une date passée avec `400 { error: 'The date cannot be in the past' }`. La comparaison se fait sur les chaînes `YYYY-MM-DD` : `c.collection_date < new Date().toISOString().slice(0, 10)`.
+  - **Front** : ajouter `:min="today"` sur le champ date, seulement en création.
+- [ ] *(Option A)* **4a, front**, dans `views/CollectionFormView.vue` :
+  - Quand le point change et que le centre est vide, pré-sélectionner `point.center_id`.
+  - Si le point n'a pas de centre, afficher sous le champ « This point has no treatment center: choose one ».
+  - La liste des centres n'affiche que les centres actifs (`is_active`), plus le centre déjà choisi en modification.
+- [ ] *(Option A)* **README** : ajouter le 409 « driver already booked » dans le paragraphe des erreurs.
+- [ ] *(Option A)* **Tester et merger** :
+  - créer une collecte normale ;
+  - créer une collecte à une date passée : 400 ;
+  - créer une collecte pour un chauffeur déjà pris : 409, puis « Save anyway » : 201 ;
+  - choisir un point sans centre : le message s'affiche ;
+  - `npm run lint` et `npm run build`, puis merger.
 
-### J3 – Diagrammes · branche `docs/diagrams-jules`
-- [x] **03/12** : diagramme de composants de Jules (vue `Collection*View` → `api.js` → `collectionController` → `collectionRepository` → MySQL), en PDF dans `docs/diagrams/component_jules_venot.pdf`.
-- [ ] **09/12** : mettre à jour ses wireframe / activité / séquence (`docs/diagrams/src/jules_*.mmd`) pour qu'ils collent aux vraies routes et vues. À corriger :
-  - `jules_sequence.mmd` appelle `isDriverBooked(driver, date)` et renvoie un **409 « driver already booked »** (flux 5b) : ce n'est pas dans le code. Soit on l'enlève, soit Jules le code.
-  - `jules_activity.mmd` a la branche « yes (5b) → driver already booked » : même chose.
-  - Ajouter ce que fait vraiment le serveur : validation (`validate` + `validateWastes`), `requireRole('manager')`, transaction `create`/`update` avec les lignes `wastes`.
-  - Régénérer `member_jules_venot.pdf` (`docs/diagrams/src/export_pdf.py`).
-- [ ] **Avant le 17/12** : relire ce qu'Amadéo a ajouté dans **tes** fichiers, car on peut t'interroger dessus :
-  - `wasteTypeController.js` et `collectionController.js` : `requireRole('manager')` sur POST / PUT / DELETE (ta branche partait d'avant `middleware/auth.js`).
-  - `collectionController.js` : `validateWastes()` extrait de ton `validate()`, `GET /mine` (placé avant `/:id`), `PATCH /:id/status` avec la table `NEXT_STATUS` des transitions.
-  - `collectionRepository.js` : `findByDriver(driverName)` et `setStatus(id, status, wastes)` (statut + lignes de déchets dans une transaction).
+### J5 – Diagrammes membres à jour · branche `docs/diagrams-jules` · **avant le 09/12**
+Fichiers : `docs/diagrams/src/member_jules_venot.html`, `jules_activity.mmd`, `jules_sequence.mmd`. Voir la règle 8.
 
----
+- [ ] **Séquence** « Save a new collection ». À corriger :
+  - `isDriverBooked(driver, date)` : à garder seulement avec l'option A, au nouvel emplacement ;
+  - `insertCollection` → le vrai nom est `create` ;
+  - « date ≥ today » : seulement avec l'option A.
 
-## 👤 Hadi Daccache – Logique métier : VIEW SQL + page Statistiques
+  Le vrai parcours à dessiner :
+  1. `CollectionFormView` appelle `collectionsApi.create(form)` dans `api.js` (fetch `POST /api/collections`, cookie de session envoyé).
+  2. `requireRole('manager')` : 401 si non connecté, 403 si chauffeur.
+  3. `collectionController` : `validate()`, qui appelle `validateWastes()`. En cas d'erreur : 400 `{ error }`.
+  4. *(Option A)* `isDriverBooked`, puis 409 si `force` n'est pas `true`.
+  5. `collectionRepository.create(c)`, en **une transaction** :
+     - `pool.getConnection()`, puis `beginTransaction` ;
+     - `INSERT INTO collection` ;
+     - `insertWastes`, qui insère une ligne `collection_waste` par déchet ;
+     - `commit`, ou `rollback` en cas d'erreur.
+  6. `findById(id)`, puis `201 Created` avec la collecte et ses `wastes`, puis redirection vers la fiche.
+  7. Un point ou un centre inexistant donne une erreur de FK, transformée en 400 par `sendDbError`.
+- [ ] **Activité** « Plan a collection » :
+  - Avec l'option A : garder 4a, 5a et 5b, en vérifiant que les libellés correspondent aux vrais messages.
+  - Avec l'option B : retirer 4a, 5a et 5b.
+  - Dans les deux cas, ajouter le flux « erreur de validation → message en haut du formulaire ».
+- [ ] **Wireframe** : le comparer à la vraie page `/collections/new`, avec la section « Waste collected » et ses lignes ajout/retrait, et le corriger.
+- [ ] **Exporter** `member_jules_venot.pdf`, le relire, commiter `docs: Jules member diagrams updated to the implementation`, merger.
 
-*(Le CRUD treatment centers / collection points est fait et mergé dans `main`.)*
-
-### H1 – VIEW SQL · branche `feature/stats` · avant le 09/12
-Ajouter **à la fin** de `data/recycling.sql` (avec `DROP VIEW IF EXISTS` avant chaque `CREATE VIEW`) :
-- [x] `v_waste_by_type` : pour chaque type de déchet, le nombre de collectes et le total en kg et en tonnes (JOIN `collection_waste` + `waste_type`, collectes `completed` uniquement, `GROUP BY`).
-- [x] `v_center_load` : pour chaque centre, les tonnes reçues, la `capacity_tons` et le % d'utilisation (JOIN `collection` + `collection_waste`, `GROUP BY center_id`).
-- [x] `v_recycling_rate` : pour chaque centre (ou ville), le % de kg recyclables et triés par rapport au total (`SUM(CASE WHEN wt.is_recyclable AND cw.is_sorted THEN cw.quantity_kg ELSE 0 END) / SUM(cw.quantity_kg)`).
-- [x] `v_monthly_collections` : le nombre de collectes et les kg par mois (`DATE_FORMAT(collection_date,'%Y-%m')`).
-- [x] Bonus métier : estimation du revenu par type (`kg/1000 * price_per_ton`).
-
-### H2 – API stats · même branche
-- [x] `repositories/statsRepository.js` : un `SELECT * FROM v_...` par vue, avec un filtre optionnel `?city=` ou `?from=&to=` (paramétré).
-- [x] `controllers/statsController.js` : `GET /api/stats/waste-by-type`, `/center-load`, `/recycling-rate`, `/monthly`. Lecture seule et publique.
-- [x] Ajouter dans `api.js` : `export const statsApi = { wasteByType: () => request('/api/stats/waste-by-type'), ... }`.
-
-### H3 – Page Statistiques (front) · même branche
-- [x] `src/views/StatsView.vue` + route `/stats` + lien « Statistics » dans `AppNavbar.vue`.
-- [x] Afficher des cartes de chiffres clés (tonnes totales, taux de recyclage global, nombre de collectes), puis un tableau par vue. Barres de progression Bootstrap pour le % d'utilisation des centres (pas de lib de graphes).
-- [x] Bonus : dans `TreatmentCenterView`, afficher la charge et le taux de recyclage du centre (`/api/stats/center-load?center_id=`).
-
-### H4 – Diagrammes · branche `docs/diagrams-hadi`
-- [ ] Après `git pull`, recharger `data/recycling.sql` : les 14 nouvelles collectes (oct. à déc.) **changent les chiffres** de la page Statistiques et de `TreatmentCenterView`. Vérifier que tout s'affiche bien.
-- [ ] **09/12** : ajouter la partie stats au diagramme de composants de Hadi (`StatsView` → `statsApi` → `statsController` → `statsRepository` → les 4 VIEW).
-- [ ] **09/12** : mettre à jour ses wireframe / activité / séquence (`hadi_*.mmd`) pour qu'ils collent au code. Par exemple, l'activité vérifie « Chosen center is_active? », alors que `collectionPointController` ne le vérifie pas : soit on l'enlève, soit Hadi le code. Régénérer `member_hadi_daccache.pdf`.
-- [ ] **09/12** : refaire le **diagramme de classes** (`class_diagram_recycling.pdf`) selon le découpage réel du code :
-  - il n'y a **pas** de `collectionWasteController` : les lignes de déchets passent par `collectionController` / `collectionRepository` ;
-  - ajouter `statsController`, `statsRepository` et les 4 VIEW, `authController`, `userRepository`, `utils/passport.js`, `middleware/auth.js` (`requireLogin`, `requireRole`) ;
-  - mettre les vraies méthodes des repositories (`findAll`, `findById`, `create`, `update`, `remove`, `findByDriver`, `setStatus`, ...).
-
----
-
-## 👤 Amadéo Berthelot – Merges, Auth, Autorisation, use case UC-B (driver), documentation finale
-
-### A0 – Aujourd'hui (03/12), avant que les autres commencent
-- [x] Merger `origin/feature/hadi-crud` dans `main` (fait le 03/12).
-- [x] Merger `origin/docs/project-documents-update` et supprimer le doublon `docs/diagrams/Documents de projet.pdf` (garder `docs/project_documents.pdf`, généré par `docs/build_documents.py`).
-- [ ] Envoyer le mail au prof avec la TODO par développeur (ce fichier).
-- [ ] Prévenir Jules et Hadi : `git pull`, puis recharger la base (`mysql -u root -p < data/recycling.sql`), puis lire leur section de ce fichier.
-- [x] Diagramme de composants d'Amadéo → `docs/diagrams/component_amadeo_berthelot.pdf`.
-
-### A1 – Authentification · branche `feature/auth` · avant le 09/12
-- [x] Serveur : `repositories/userRepository.js` (`getByUsername`, `getById`, ne jamais renvoyer `password_hash` au client).
-- [x] `utils/passport.js` : `LocalStrategy` avec `bcrypt.compare` et `serializeUser`/`deserializeUser` sur `user_id` ; refuser si `is_active = false`.
-- [x] `server.js` : `express-session` (secret dans `.env` → `SESSION_SECRET`, à ajouter à `.env.example`), `passport.initialize()`, `passport.session()`, `cors({ origin: <url du front>, credentials: true })`.
-- [x] `controllers/authController.js` : `POST /api/auth/login`, `POST /api/auth/logout`, `GET /api/auth/me` (renvoie `{ user_id, username, full_name, role }` ou 401).
-- [x] Front : `credentials: 'include'` dans `request()` de `api.js` ; `src/services/auth.js` avec un état réactif simple (`Vue.reactive` / `ref`) qui contient `user` ; `LoginView` appelle l'API et affiche l'erreur ; `LogoutView` ; nom et rôle de l'utilisateur dans `AppNavbar`.
-
-### A2 – Autorisation · même branche
-- [x] `middleware/auth.js` : `requireLogin` (401) et `requireRole(...roles)` (403), selon le contrat des Règles communes.
-- [x] Appliqué sur toutes les routes d'écriture (treatment centers, collection points, waste types, collections) ; pour waste types et collections, ajouté par Amadéo au merge, car ces branches partaient d'avant `middleware/auth.js`.
-- [x] Front : `router.beforeEach` : toute route qui finit par `/new` ou `/edit` est réservée au manager, qui redirige vers `/login` ; masquer les boutons Edit/Delete/New pour un visiteur ou un driver (`ItemActions.vue`).
-
-### A3 – UC-B « Carry out a collection round » (driver) · branche `feature/driver-round` · après J2
-- [x] Serveur : `PATCH /api/collections/:id/status` (`requireLogin`) avec transitions autorisées `planned → in_progress → completed`, et `cancelled` pour un manager seulement (sinon 400/403). `GET /api/collections/mine` : collectes dont `driver_name = full_name` de l'utilisateur connecté, triées par date.
-- [x] Front : `MyRoundView.vue` (route `/my-round`, driver) qui liste les collectes du jour avec des boutons « Start » / « Complete » et la saisie des kg par type au moment de terminer. Les lignes s'appellent `wastes`, comme dans l'API de Jules. Données de test : Marc Dupont (`mdupont`) a 2 tournées prévues le 03/12.
-
-### A4 – Documentation finale · branche `docs/final` · avant le 17/12
-- [x] **09/12** : mettre à jour ses wireframe / activité / séquence (`amadeo_*.mmd`) pour l'auth et le driver round.
-- [x] **Gantt réel** (obligatoire pour l'examen) : basé sur les vraies responsabilités et dates de ce fichier et de `git log`.
-- [x] Ajouter tous les nouveaux PDF dans `SECTIONS` de `docs/build_documents.py` (composants ×3, classes, Gantt réel), relancer, vérifier le sommaire.
-- [x] README : routes de l'API (tableau méthode / URL / rôle), comptes de test, comment lancer.
-- [ ] **Entre le 09/12 et le 17/12**, une fois les diagrammes de Jules et Hadi à jour : relancer `docs/build_documents.py`, relire le PDF final en entier (sommaire, pages coupées) et ajouter les dernières tâches (diagrammes du 09/12, préparation) au Gantt réel (`docs/diagrams/src/gantt_actual.html`, écrit à la main à partir de `git log`).
+### J6 – Comprendre ce qu'Amadéo a ajouté dans les fichiers de Jules · avant le 17/12
+Claude : montre chaque point à Jules, puis demande-lui de te le réexpliquer avec ses mots.
+- [ ] `wasteTypeController.js` et `collectionController.js` : `requireRole('manager')` sur POST / PUT / DELETE. La branche de Jules partait d'avant `middleware/auth.js`.
+- [ ] `collectionController.js` :
+  - `validateWastes()` est extrait de `validate()`, car `PATCH /:id/status` l'utilise aussi ;
+  - `GET /mine` est déclaré **avant** `/:id`, sinon Express lirait « mine » comme un id ;
+  - `PATCH /:id/status` utilise la table `NEXT_STATUS` des transitions (`planned → in_progress → completed`), et l'annulation est réservée au manager.
+- [ ] `collectionRepository.js` :
+  - `findByDriver(driverName)` : JOIN point / centre, `SUM` des kg, `GROUP BY` ;
+  - `setStatus(id, status, wastes)` : le statut et les lignes de déchets en une transaction.
 
 ---
 
-## Avant l'examen (17/12) : tout le monde
-- [ ] `main` contient tout ; une install neuve (SQL → serveur → front) fonctionne en suivant le README. *(Vérifié le 03/12 pour le code ; à refaire après les derniers diagrammes.)*
-- [ ] Chacun sait expliquer **ses** routes et le parcours d'une requête, et sait ajouter un champ ou une route en direct (s'entraîner : ajouter une colonne à une table et la faire apparaître jusqu'au formulaire).
-- [ ] Chacun sait expliquer sa VIEW / JOIN / GROUP BY, la session, le hash bcrypt et la différence entre 401 et 403.
+## 👤 Hadi Daccache
+
+### H5 – Vérifier les statistiques avec les nouvelles données · 5 minutes
+- [ ] Après le démarrage (section 0), ouvrir `/stats` et la fiche d'un centre (`/treatment-centers/1`). Les chiffres ont changé, car il y a 14 collectes de plus. Vérifier que tout s'affiche, sans pourcentage absurde ni ligne vide.
+
+### H6 – Règle « centre actif » pour les points de collecte · branche `feature/point-rules` · avant le 09/12
+Le diagramme d'activité de Hadi vérifie « Chosen center is_active? » avant d'enregistrer un point, mais `collectionPointController` ne le vérifie pas.
+- [ ] **Décision** (Claude : demande à Hadi) :
+  - **A, recommandée** : coder la règle (environ 10 lignes, et un peu de logique métier en plus) ;
+  - **B** : la retirer du diagramme en H7.
+- [ ] *(Option A)* **Serveur**, dans `controllers/collectionPointController.js`, routes `POST /` et `PUT /:id` : si `req.body.center_id` est rempli, appeler `treatmentCenterRepository.getById(center_id)`.
+  - Centre introuvable : `400 { error: 'Unknown treatment center' }`.
+  - Centre trouvé mais `!is_active` : `400 { error: 'This treatment center is closed' }`.
+- [ ] *(Option A)* **Front**, dans `views/CollectionPointFormView.vue` : la liste déroulante ne montre que les centres actifs, plus le centre déjà choisi en modification.
+- [ ] *(Option A)* **Tester et merger** :
+  - mettre un centre inactif (`is_active = 0` via son formulaire) ;
+  - essayer d'y rattacher un point en curl : 400 ;
+  - `npm run lint`, puis merger.
+
+### H7 – Diagrammes membres à jour · branche `docs/diagrams-hadi` · **avant le 09/12**
+Fichiers : `docs/diagrams/src/member_hadi_daccache.html`, `hadi_activity.mmd`, `hadi_sequence.mmd`. Voir la règle 8.
+- [ ] **Séquence** « Edit a treatment center ». À corriger :
+  - `updateOne` → le vrai nom est `treatmentCenterRepository.update(id, c)` ;
+  - ajouter l'étape `requireRole('manager')` (401 / 403) avant le controller ;
+  - le 400 renvoie **un seul** message `{ error: 'The name is required' }`, pas une liste. Le front l'affiche dans l'alerte rouge en haut du formulaire, pas sous chaque champ ;
+  - le front n'a pas de fonction `validate()` : il n'y a que les attributs `required` du HTML, la vraie validation est faite par le serveur ;
+  - après l'UPDATE, le controller rappelle `getById` et renvoie le centre (200).
+- [ ] **Activité** « Add or edit a collection point » :
+  - « Chosen center is_active? » : à garder avec l'option A, à retirer avec l'option B ;
+  - les erreurs s'affichent dans l'alerte en haut du formulaire (pas « under the field ») ;
+  - la confirmation de suppression affiche le message générique de `ItemActions.vue` : `Delete <name>? This cannot be undone.` La suppression d'un point supprime bien ses collectes (`ON DELETE CASCADE`), mais la boîte de dialogue ne le dit pas ;
+  - vérifier aussi les autres libellés.
+- [ ] **Wireframe** : le comparer aux vraies pages `/collection-points/new` et `/treatment-centers/:id/edit`, et le corriger.
+- [ ] **Exporter** `member_hadi_daccache.pdf`, le relire, commiter, merger.
+
+### H8 – Diagramme de composants de Hadi, avec les stats · même branche · **avant le 09/12**
+Le PDF actuel `docs/diagrams/component_hadi_daccache.pdf` a été fait hors du dépôt : il n'a pas de source.
+- [ ] Le recréer en `docs/diagrams/src/component_hadi_daccache.html` :
+  - **Point de départ** : copier le générateur de Jules, `docs/diagrams/src/component_jules_venot.html`. Ne changer que le titre et les tableaux `PACKAGES`, `BOXES`, `INTERFACES` et `LINKS`.
+  - **Exemple de diagramme qui contient l'auth** : celui d'Amadéo (`component_amadeo_berthelot.html`).
+  - **Contenu** : celui de l'ancien PDF (ouvre-le d'abord), c'est-à-dire :
+    - `TreatmentCenter*View` et `CollectionPoint*View` ;
+    - `api.js` (`treatmentCentersApi`, `collectionPointsApi`) ;
+    - `treatmentCenterController` et `collectionPointController` ;
+    - les repositories correspondants ;
+    - MySQL.
+  - **Ajouter la partie stats** : `StatsView` et `TreatmentCenterView` (encadré charge / recyclage) → `statsApi` → `statsController` → `statsRepository` → les 4 VIEW (`v_waste_by_type`, `v_center_load`, `v_recycling_rate`, `v_monthly_collections`).
+  - **Montrer la protection** : `middleware/auth.js` sur les routes d'écriture.
+- [ ] L'exporter vers `docs/diagrams/component_hadi_daccache.pdf` (même nom, en remplaçant l'ancien) :
+  ```
+  python3 docs/diagrams/src/export_pdf.py docs/diagrams/src/component_hadi_daccache.html docs/diagrams/component_hadi_daccache.pdf
+  ```
+  Puis le relire, commiter et merger.
+
+### H9 – Diagramme de classes du projet · branche `docs/class-diagram` · **avant le 09/12**
+Le PDF actuel `docs/diagrams/class_diagram_recycling.pdf` a été fait dans Visual Paradigm, n'a pas de source dans le dépôt et ne correspond plus au code. Par exemple, il prévoit un `collectionWasteController` qui n'existe pas, et il n'a ni les stats ni l'auth.
+- [ ] **Décision** (Claude : demande à Hadi) :
+  - **A, recommandée** : le recréer en Mermaid `classDiagram` dans `docs/diagrams/src/class_diagram.html`. Claude peut le faire, il reste modifiable et il est dans le dépôt.
+  - **B** : Hadi le corrige lui-même dans Visual Paradigm avec la liste ci-dessous, puis exporte le PDF.
+- [ ] *(Option A)* **Page HTML** :
+  - Copier l'en-tête, le CSS (A4 paysage) et le `<script type="module">` de `member_amadeo_berthelot.html`. C'est ce script qui fixe `window.__mermaidDone`, dont `export_pdf.py` a besoin.
+  - Mettre le diagramme dans un `<pre class="mermaid">`.
+  - Si c'est trop grand pour une page, faire 2 pages : (1) le modèle de données, (2) les couches serveur et front.
+- [ ] **Contenu** : lire le code pour avoir les noms exacts.
+  - **Modèle** : une classe par table de `data/recycling.sql`, avec ses colonnes : `TreatmentCenter`, `CollectionPoint`, `WasteType`, `Collection`, `CollectionWaste` (classe d'association, PK `(collection_id, waste_type_id)`), `AppUser`. Associations avec multiplicités, d'après les FK :
+
+    | Association | Multiplicité | Règle de suppression |
+    |---|---|---|
+    | `CollectionPoint` → `TreatmentCenter` | 0..1 | `ON DELETE SET NULL` |
+    | `Collection` → `CollectionPoint` | 1 | `CASCADE` |
+    | `Collection` → `TreatmentCenter` | 1 | `RESTRICT`, d'où le 409 |
+    | `CollectionWaste` → `Collection` | 1 | `CASCADE` |
+    | `CollectionWaste` → `WasteType` | 1 | `RESTRICT` |
+
+    Le lien chauffeur ↔ collecte est `collection.driver_name = app_user.full_name`, sans FK : le mettre en note.
+  - **Les 4 VIEW** en classes `<<view>>`, avec leurs colonnes.
+  - **Repositories** et leurs vraies méthodes :
+    - `treatmentCenterRepository` et `collectionPointRepository` : `getAll`, `getById`, `create`, `update`, `remove`. En plus, `getByCenter` et `getCollections` pour les points ;
+    - `wasteTypeRepository` : `findAll`, `findById`, `create`, `update`, `remove` ;
+    - `collectionRepository` : les mêmes, plus `findByDriver` et `setStatus` (et `isDriverBooked` si J4 option A) ;
+    - `userRepository` : `getByUsername`, `getById` ;
+    - `statsRepository` : `wasteByType`, `centerLoad`, `recyclingRate`, `monthly`.
+  - **Controllers** (un `express.Router` chacun) avec leurs routes : `authController`, `treatmentCenterController`, `collectionPointController`, `wasteTypeController`, `collectionController`, `statsController`. **Pas** de `collectionWasteController` : les lignes de déchets passent par `collectionController` et `collectionRepository`.
+  - **Utilitaires** : `middleware/auth` (`requireLogin`, `requireRole`), `utils/passport` (LocalStrategy, `serializeUser`, `deserializeUser`), `utils/db` (pool), `utils/sqlErrors` (`sendDbError`).
+  - **Dépendances** : controller → repository → `db`, controller → `middleware/auth`.
+- [ ] Exporter vers `docs/diagrams/class_diagram_recycling.pdf`. C'est le même nom : `docs/build_documents.py` l'utilise déjà. Puis relire, commiter et merger.
+
+---
+
+## 👤 Amadéo Berthelot
+
+### A5 – Communication · 03/12
+- [ ] Envoyer le mail au prof avec la TODO par développeur (lien vers ce fichier ou copie). Claude peut le rédiger, mais c'est Amadéo qui l'envoie.
+- [ ] Prévenir Jules et Hadi : « faites `git pull` et demandez à votre Claude de lire `TASKS.md` ».
+
+### A6 – PDF final et Gantt · après les merges de Jules et Hadi (entre le 09/12 et le 14/12)
+- [ ] **Gantt réel** : dans `docs/diagrams/src/gantt_actual.html`, ajouter les tâches faites après le 03/12, d'après `git log --format='%ad %an %s' --date=short`. Il est écrit à la main, il ne se met pas à jour tout seul. Ensuite :
+  ```
+  python3 docs/diagrams/src/export_pdf.py docs/diagrams/src/gantt_actual.html docs/diagrams/gantt_actual.pdf
+  ```
+- [ ] **PDF final** :
+  - Lancer `python3 docs/build_documents.py`.
+  - Relire `docs/project_documents.pdf` en entier : le sommaire et les numéros de page, aucune page coupée, les diagrammes de Jules et Hadi à jour, le diagramme de classes refait.
+  - Commiter et pousser.
+- [ ] **Installation neuve** : `git clone` dans un dossier temporaire, puis suivre le README à la lettre (SQL, serveur, front). Tester en manager, en chauffeur et en visiteur.
+
+---
+
+## 🎓 Préparation de l'examen (17/12) : tout le monde
+
+Claude : fais réviser ton humain, en lui posant les questions une par une, sans donner la réponse tout de suite.
+- [ ] **Le parcours d'une de ses requêtes**, de bout en bout : clic → vue Vue → `api.js` (fetch, cookie) → Express (`server.js`) → middleware d'auth → controller (`validate`) → repository (SQL paramétré) → MySQL → réponse JSON → affichage. Avec les codes HTTP possibles et leur origine.
+- [ ] **Questions communes** :
+  - 401 ou 403 : quelle différence ?
+  - Pourquoi bcrypt plutôt que le mot de passe en clair ?
+  - Que contient la session, et où est-elle stockée ?
+  - Pourquoi `credentials: 'include'` et `cors({ credentials: true })` ?
+  - Pourquoi des `?` dans le SQL (injection) ?
+  - Pourquoi une transaction pour une collecte et ses lignes de déchets ?
+  - Pourquoi `/mine` est-il déclaré avant `/:id` ?
+  - Que se passe-t-il quand on supprime un centre qui a des collectes (FK `RESTRICT` → `sendDbError` → 409) ?
+- [ ] **Questions par membre** :
+  - **Jules** : ses routes de collectes, la transaction `create` / `update`, `validateWastes`, la PK composée de `collection_waste` (et ses règles 4a, 5a, 5b si J4 option A).
+  - **Hadi** : chaque VIEW (JOIN, `GROUP BY`, `SUM(CASE ...)`, `DATE_FORMAT`), pourquoi des VIEW plutôt que du SQL dans le repository, les filtres `?city=` et `?from=&to=` et leur validation.
+  - **Amadéo** : Passport (`LocalStrategy`, `serializeUser`, `deserializeUser`), `requireRole`, la machine à états des statuts (`NEXT_STATUS`), le `router.beforeEach` côté front.
+- [ ] **Exercice « étendre en direct »**, sur une branche jetable `exercise/<prenom>`, **jamais poussée**. Ajouter un champ à une de ses entités et le faire apparaître partout. Exemple : `phone` sur `treatment_center`.
+  1. Ajouter la colonne dans le `CREATE TABLE` et dans les `INSERT` de `recycling.sql`, puis recharger la base.
+  2. Repository : ajouter la colonne dans `values()` et dans les `INSERT` / `UPDATE`.
+  3. Controller : ajouter la validation.
+  4. Formulaire : ajouter un champ (`v-model`).
+  5. Fiche et liste : afficher la valeur.
+
+  Refaire l'exercice jusqu'à le faire seul en moins de 15 minutes. Ensuite, s'entraîner à ajouter une route, par exemple `GET /api/waste-types/:id/collections`.
+
+---
+
+## Historique : déjà fait
+
+- **03/12, Amadéo** :
+  - merges de `feature/hadi-crud`, de la doc, des branches de Jules (J1, J2, J3) et de Hadi (H1 à H3) ;
+  - suppression du doublon `docs/diagrams/Documents de projet.pdf` ;
+  - authentification et autorisation (A1, A2), avec `requireRole` ajouté aux routes de Jules au merge ;
+  - tournée du chauffeur (A3 : `GET /api/collections/mine`, `PATCH /api/collections/:id/status`, `MyRoundView.vue`, 14 collectes de test) ;
+  - documentation (A4 : diagramme de composants, diagrammes membres à jour, Gantt réel, PDF global de 21 pages, README).
+- **03/12, Jules** :
+  - J1 : API et pages des types de déchets ;
+  - J2 : API et pages des collectes, avec les lignes `wastes` en transaction ;
+  - J3 : diagramme de composants.
+- **03/12, Hadi** :
+  - H1 : les 4 VIEW, plus le revenu estimé ;
+  - H2 : API `/api/stats` avec filtres ;
+  - H3 : page `/stats` et encadré charge / recyclage sur la fiche d'un centre.
+- **26/11, Hadi** : CRUD des centres de traitement et des points de collecte, sur lequel le reste du code a été calqué.
