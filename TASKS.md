@@ -54,10 +54,10 @@ Pour une bonne note, le prof veut de la **logique métier au-delà du CRUD** (pa
 ## 👤 Jules Venot – CRUD Waste types + Collections (use case UC-A « Plan a collection », manager)
 
 ### J1 – API `waste-types` · branche `feature/waste-types-api` · avant le 07/12
-- [ ] `repositories/wasteTypeRepository.js` : `findAll`, `findById`, `create`, `update`, `remove` sur `waste_type`.
-- [ ] `controllers/wasteTypeController.js` : `GET /`, `GET /:id`, `POST /`, `PUT /:id`, `DELETE /:id`. Validation : `label` obligatoire, `category` dans l'ENUM (voir `src/enums/wasteCategories.js`), `price_per_ton` ≥ 0, `color_code` au format `#RRGGBB`. Une suppression bloquée par `collection_waste` (RESTRICT) doit renvoyer 409.
-- [ ] Ligne `app.use('/api/waste-types', ...)` dans `server.js`.
-- [ ] Front : `WasteTypesView`, `WasteTypeView` et `WasteTypeFormView` utilisent `wasteTypesApi` au lieu du JSON (copier `TreatmentCenter*View.vue`).
+- [x] `repositories/wasteTypeRepository.js` : `findAll`, `findById`, `create`, `update`, `remove` sur `waste_type`.
+- [x] `controllers/wasteTypeController.js` : `GET /`, `GET /:id`, `POST /`, `PUT /:id`, `DELETE /:id`. Validation : `label` obligatoire, `category` dans l'ENUM (voir `src/enums/wasteCategories.js`), `price_per_ton` ≥ 0, `color_code` au format `#RRGGBB`. Une suppression bloquée par `collection_waste` (RESTRICT) doit renvoyer 409.
+- [x] Ligne `app.use('/api/waste-types', ...)` dans `server.js`.
+- [x] Front : `WasteTypesView`, `WasteTypeView` et `WasteTypeFormView` utilisent `wasteTypesApi` au lieu du JSON (copier `TreatmentCenter*View.vue`).
 
 ### J2 – API `collections` + quantités de déchets · branche `feature/collections-api` · avant le 07/12
 - [ ] `repositories/collectionRepository.js` :
