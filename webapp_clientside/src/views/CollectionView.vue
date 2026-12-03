@@ -1,7 +1,7 @@
 <template>
   <div>
     <PageHeader
-      :title="collection ? 'Collection #' + collection.collection_id : 'Collection not found'"
+      :title="collection ? 'Collection #' + collection.collection_id : loading ? 'Collection' : 'Collection not found'"
       description="Datasheet of a collection round."
       :image="section.image"
       :image-alt="section.imageAlt"
@@ -12,7 +12,17 @@
         <i class="bi bi-arrow-left" aria-hidden="true"></i> All collections
       </router-link>
 
-      <div v-if="collection" class="sheet">
+      <div v-if="loading" class="text-center text-muted py-5">
+        <div class="spinner-border" role="status" aria-hidden="true"></div>
+        <p class="mt-2 mb-0">Loading the collection...</p>
+      </div>
+
+      <div v-else-if="error" class="alert alert-danger" role="alert">
+        <i class="bi bi-exclamation-triangle" aria-hidden="true"></i>
+        Could not load the collection: {{ error }}
+      </div>
+
+      <div v-else-if="collection" class="sheet">
         <dl class="sheet-facts">
           <dt>Date</dt>
           <dd>{{ formatDate(collection.collection_date) }}</dd>
@@ -23,13 +33,13 @@
           <dt>Collection point</dt>
           <dd>
             <router-link :to="'/collection-points/' + collection.point_id">
-              {{ pointName(collection.point_id) }}
+              {{ collection.point_name }}
             </router-link>
           </dd>
           <dt>Treatment center</dt>
           <dd>
             <router-link :to="'/treatment-centers/' + collection.center_id">
-              {{ centerName(collection.center_id) }}
+              {{ collection.center_name }}
             </router-link>
           </dd>
           <dt>Driver</dt>
@@ -47,7 +57,7 @@
 
         <section class="sheet-section">
           <h2>Waste collected</h2>
-          <table v-if="lines.length" class="table align-middle mb-0">
+          <table v-if="collection.wastes.length" class="table align-middle mb-0">
             <thead>
               <tr>
                 <th scope="col">Waste type</th>
@@ -56,11 +66,11 @@
               </tr>
             </thead>
             <tbody>
-              <tr v-for="line in lines" :key="line.waste_type_id">
+              <tr v-for="line in collection.wastes" :key="line.waste_type_id">
                 <td>
-                  <span class="dot" :style="{ background: wasteType(line.waste_type_id).color_code }"></span>
+                  <span class="dot" :style="{ background: line.color_code || '#999999' }"></span>
                   <router-link :to="'/waste-types/' + line.waste_type_id">
-                    {{ wasteType(line.waste_type_id).label }}
+                    {{ line.label }}
                   </router-link>
                 </td>
                 <td>{{ line.is_sorted ? 'Yes' : 'No' }}</td>
@@ -88,13 +98,10 @@ import sections from '@/sections'
 import PageHeader from '@/components/PageHeader.vue'
 import ItemActions from '@/components/ItemActions.vue'
 import collectionStatuses from '@/enums/collectionStatuses'
-// Fake JSON data: same field names as the collection, collection_waste,
-// collection_point, treatment_center and waste_type tables
-import collectionsData from '../../../data/collections.json'
-import wasteLinesData from '../../../data/waste_collection.json'
-import pointsData from '../../../data/collection_points.json'
-import centersData from '../../../data/treatment_centers.json'
-import wasteTypesData from '../../../data/waste_types.json'
+// Data comes from MySQL through the server (GET /api/collections/:id).
+// The answer already contains point_name, center_name and the wastes list
+// (collection_waste JOIN waste_type).
+import { collectionsApi } from '@/services/api'
 
 export default {
   name: 'CollectionView',
@@ -103,32 +110,31 @@ export default {
     return {
       section: sections.find((s) => s.name === 'collections'),
       collection: null,
-      lines: [],
-      statuses: collectionStatuses
+      statuses: collectionStatuses,
+      loading: true,
+      error: null
     }
   },
   computed: {
     totalKg() {
-      return this.lines.reduce((sum, l) => sum + l.quantity_kg, 0)
+      return this.collection.wastes.reduce((sum, l) => sum + l.quantity_kg, 0)
     }
   },
   methods: {
-    getData() {
-      // Later: replaced by fetch() calls to the server
-      const id = Number(this.$route.params.id)
-      this.collection = collectionsData.find((c) => c.collection_id === id) || null
-      this.lines = wasteLinesData.filter((l) => l.collection_id === id)
-    },
-    wasteType(id) {
-      return wasteTypesData.find((w) => w.waste_type_id === id) || { label: '—', color_code: '#999999' }
-    },
-    pointName(id) {
-      const point = pointsData.find((p) => p.point_id === id)
-      return point ? point.name : '—'
-    },
-    centerName(id) {
-      const center = centersData.find((c) => c.center_id === id)
-      return center ? center.name : '—'
+    async getData() {
+      this.loading = true
+      this.error = null
+      try {
+        this.collection = await collectionsApi.getById(this.$route.params.id)
+      } catch (err) {
+        // 404: the "no collection" message is shown instead of an error
+        if (err.status !== 404) {
+          this.error = err.message
+        }
+        this.collection = null
+      } finally {
+        this.loading = false
+      }
     },
     formatKg(kg) {
       return kg.toLocaleString('en-GB', { maximumFractionDigits: 1 }) + ' kg'
