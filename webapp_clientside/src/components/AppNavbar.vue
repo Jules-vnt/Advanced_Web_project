@@ -22,6 +22,9 @@
           <li v-for="item in sections" :key="item.to" class="nav-item">
             <router-link class="nav-link" :to="item.to">{{ item.label }}</router-link>
           </li>
+          <li class="nav-item">
+            <router-link class="nav-link" to="/stats">Statistics</router-link>
+          </li>
         </ul>
         <ul class="navbar-nav">
           <template v-if="auth.user">
