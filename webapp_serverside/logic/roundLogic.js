@@ -22,10 +22,18 @@ function findMine(user) {
 
 // Moves round <id> to <status> for <user> (req.user).
 // wastes: the weighed waste lines, only when the round is completed.
+// problemNote: what went wrong, only when the round is cancelled ("Report a problem").
 // Returns the updated collection, or throws a BusinessError.
-async function changeStatus(user, id, status, wastes) {
+async function changeStatus(user, id, status, wastes, problemNote) {
   if (!STATUSES.includes(status)) {
     throw new BusinessError(400, 'The status must be one of: ' + STATUSES.join(', '))
+  }
+  const note = typeof problemNote === 'string' ? problemNote.trim() : ''
+  if (problemNote != null && typeof problemNote !== 'string') {
+    throw new BusinessError(400, 'The problem note must be a text')
+  }
+  if (note.length > 255) {
+    throw new BusinessError(400, 'The problem note is limited to 255 characters')
   }
   const wastesError = validateWastes(wastes)
   if (wastesError) {
@@ -40,8 +48,13 @@ async function changeStatus(user, id, status, wastes) {
   if (!isManager && collection.driver_name !== user.full_name) {
     throw new BusinessError(403, 'This round is not assigned to you')
   }
-  if (status === 'cancelled' && !isManager) {
-    throw new BusinessError(403, 'Only a manager can cancel a round')
+  // A manager can cancel any round. A driver can cancel his own round only by
+  // reporting the problem that stops him (road works, blocked access...).
+  if (status === 'cancelled' && !isManager && !note) {
+    throw new BusinessError(400, 'Describe the problem to cancel the round')
+  }
+  if (note && status !== 'cancelled') {
+    throw new BusinessError(400, 'A problem is only reported when the round is cancelled')
   }
   if (!NEXT_STATUS[collection.status].includes(status)) {
     throw new BusinessError(400, `A round that is "${collection.status}" cannot become "${status}"`)
@@ -49,8 +62,8 @@ async function changeStatus(user, id, status, wastes) {
   if (wastes && status !== 'completed') {
     throw new BusinessError(400, 'The weights are entered when the round is completed')
   }
-  // Status + waste lines are saved in one transaction (see collectionRepository.setStatus)
-  await collectionRepository.setStatus(id, status, wastes)
+  // Status + waste lines (+ note) are saved in one transaction (see collectionRepository.setStatus)
+  await collectionRepository.setStatus(id, status, wastes, note || null)
   return collectionRepository.findById(id)
 }
 
