@@ -1,0 +1,141 @@
+# TASKS – Fin du projet (répartition au 3 décembre 2026)
+
+> **À l'agent Claude qui lit ce fichier :** ton humain est l'un des trois membres ci-dessous.
+> Demande-lui son prénom s'il ne l'a pas dit, puis travaille **uniquement sur sa section**.
+> Lis d'abord les « Règles communes ». Ne touche pas aux tâches des autres : si une tâche
+> dépend d'un autre membre, utilise le contrat d'interface décrit ici et passe à la suite.
+
+## Échéances (cours Adv WebProg + OO UML)
+
+| Date | Ce qui est attendu |
+|---|---|
+| **03/12** (aujourd'hui) | Mail au prof : TODO list par développeur (= ce fichier). Diagramme de composants **par membre** + diagramme de classes (fait). |
+| **07/12** lun. | Consultation Teams (si besoin). **Objectif interne : tout le CRUD branché sur la BD.** |
+| **09/12** mer. | Démo : « ready as much as possible ». Diagrammes **mis à jour pour coller au code réel**. |
+| **14/12** lun. | Consultation Teams. **Objectif interne : auth, autorisation et page stats terminées, mergées sur `main`.** |
+| **17/12** jeu. | **Examen** : PDF final avec tous les diagrammes + Gantt réel ; chacun explique ses routes et son code, et doit savoir étendre le projet en direct. |
+
+Pour une bonne note, le prof veut de la **logique métier au-delà du CRUD** (pages avec VIEW / GROUP BY / JOIN) et de l'**authentification et de l'autorisation**.
+
+---
+
+## État actuel
+
+- `main` : squelette Express + pool MySQL (`webapp_serverside/utils/db.js`), `GET /api/treatment-centers`.
+- `origin/feature/hadi-crud` (**pas encore mergé**) : CRUD complet serveur + front pour **treatment centers** et **collection points**, `utils/sqlErrors.js` (`sendDbError`), diagramme de classes, diagramme de composants de Hadi. **C'est le modèle à copier.**
+- Front : toutes les vues existent (`webapp_clientside/src/views/`). Celles de waste types et collections lisent encore les JSON de `data/`. `src/services/api.js` expose déjà `wasteTypesApi`, `collectionsApi`, etc.
+- Auth : `bcrypt`, `passport`, `passport-local` et `express-session` sont installés, et la table `app_user` existe (mot de passe `password123` pour tous les comptes). `LoginView.vue` ne fait encore rien.
+- Pas de VIEW SQL, pas de page statistiques.
+
+---
+
+## Règles communes (pour tous les agents)
+
+1. **Étape 0 (Amadéo, avant tout le reste)** : `feature/hadi-crud` est mergé dans `main`. Partez **toujours** du `main` à jour : `git checkout main && git pull`, puis créez votre branche.
+2. **Une branche par tâche**, nommée comme indiqué ci-dessous. Faites des petits commits au format `feat: ...` / `fix: ...` / `docs: ...`. Le commit doit être **fait par le membre** (son nom git), pas par « Claude », car la note est individuelle. Fusionnez `main` dans votre branche souvent.
+3. **Copiez le modèle existant** (`treatmentCenterRepository.js` + `treatmentCenterController.js` + `sqlErrors.js` de la branche hadi-crud) :
+   - `repositories/xxxRepository.js` : uniquement du SQL avec `pool.query` et des requêtes **paramétrées** (`?`), jamais de concaténation de chaînes.
+   - `controllers/xxxController.js` : un `express.Router()`, la validation des entrées, les codes HTTP (200/201/204/400/404/409) et `sendDbError` dans les `catch`.
+   - Une seule ligne ajoutée dans `server.js` : `app.use('/api/xxx', xxxController)`.
+4. **Code simple et commenté en anglais.** Le membre doit pouvoir l'expliquer seul à l'examen. Pas de nouvelle librairie (ORM, Vuex/Pinia, lib de graphes...) sans accord de l'équipe. Après chaque tâche, **explique le code à ton humain** : le parcours d'une requête, de la vue au controller, au repository puis à MySQL.
+5. **Fichiers partagés, risque de conflit** : `server.js`, `router/index.js`, `AppNavbar.vue`, `api.js`, `data/recycling.sql`. N'y ajoutez que vos lignes, sans reformater le reste. Seul Hadi modifie `recycling.sql`, et uniquement en ajoutant ses VIEW **à la fin**.
+6. **Tester avant de pousser** : `mysql -u root -p < data/recycling.sql`, `npm start` côté serveur, `npm run serve` côté front, puis cliquer sur chaque bouton (liste, détail, création, modification, suppression, y compris la suppression bloquée par une FK).
+7. **Contrat d'autorisation** (codé par Amadéo, à utiliser par tous) :
+   ```js
+   const { requireLogin, requireRole } = require('../middleware/auth')
+   router.post('/', requireRole('manager'), ...)      // manager only
+   router.patch('/:id/status', requireLogin, ...)     // any logged-in user
+   ```
+   Règle : **GET public** (les visiteurs n'ont pas de compte), **POST/PUT/DELETE réservés au `manager`**, changement de statut d'une collecte possible pour un `driver` ou un `manager`. Tant que `middleware/auth.js` n'est pas sur `main`, ne mettez pas le middleware : Amadéo l'ajoutera sur toutes les routes.
+8. À la fin de chaque tâche, cochez-la dans ce fichier (dans la même PR/branche).
+
+---
+
+## 👤 Jules Venot – CRUD Waste types + Collections (use case UC-A « Plan a collection », manager)
+
+### J1 – API `waste-types` · branche `feature/waste-types-api` · avant le 07/12
+- [ ] `repositories/wasteTypeRepository.js` : `findAll`, `findById`, `create`, `update`, `remove` sur `waste_type`.
+- [ ] `controllers/wasteTypeController.js` : `GET /`, `GET /:id`, `POST /`, `PUT /:id`, `DELETE /:id`. Validation : `label` obligatoire, `category` dans l'ENUM (voir `src/enums/wasteCategories.js`), `price_per_ton` ≥ 0, `color_code` au format `#RRGGBB`. Une suppression bloquée par `collection_waste` (RESTRICT) doit renvoyer 409.
+- [ ] Ligne `app.use('/api/waste-types', ...)` dans `server.js`.
+- [ ] Front : `WasteTypesView`, `WasteTypeView` et `WasteTypeFormView` utilisent `wasteTypesApi` au lieu du JSON (copier `TreatmentCenter*View.vue`).
+
+### J2 – API `collections` + quantités de déchets · branche `feature/collections-api` · avant le 07/12
+- [ ] `repositories/collectionRepository.js` :
+  - `findAll` avec **JOIN** sur `collection_point` et `treatment_center` pour renvoyer `point_name` et `center_name`, plus le total en kg (`LEFT JOIN collection_waste ... GROUP BY collection_id`).
+  - `findById` : la collecte **et** un tableau `wastes` (lignes de `collection_waste` jointes à `waste_type` : `waste_type_id`, `label`, `quantity_kg`, `is_sorted`).
+  - `create` / `update` : la collecte et ses lignes `wastes` dans **une transaction** (`pool.getConnection()`, `beginTransaction`, suppression puis réinsertion des lignes de `collection_waste`, `commit` / `rollback`).
+  - `remove` : les lignes de `collection_waste` partent en cascade.
+- [ ] `controllers/collectionController.js` : `GET /`, `GET /:id`, `POST /`, `PUT /:id`, `DELETE /:id`. Validation : `point_id` et `center_id` obligatoires, `collection_date` est une date, `status` dans l'ENUM (`src/enums/collectionStatuses.js`), `quantity_kg` > 0. Une FK inexistante renvoie 400.
+- [ ] Front : `CollectionsView`, `CollectionView` et `CollectionFormView` utilisent `collectionsApi`. Le formulaire charge les listes déroulantes points / centres / types de déchets depuis l'API et permet d'ajouter ou retirer des lignes de déchets.
+- [ ] **Ne pas coder** `PATCH /:id/status` : c'est la tâche A3 d'Amadéo, qui l'ajoutera dans ton controller.
+
+### J3 – Diagrammes · branche `docs/diagrams-jules`
+- [ ] **03/12** : diagramme de composants de Jules (vue `Collection*View` → `api.js` → `collectionController` → `collectionRepository` → MySQL), en PDF dans `docs/diagrams/component_jules_venot.pdf`.
+- [ ] **09/12** : mettre à jour ses wireframe / activité / séquence (`docs/diagrams/src/jules_*.mmd`) pour qu'ils collent aux vraies routes et vues.
+
+---
+
+## 👤 Hadi Daccache – Logique métier : VIEW SQL + page Statistiques
+
+*(Le CRUD treatment centers / collection points est fait sur `feature/hadi-crud` ; Amadéo le merge.)*
+
+### H1 – VIEW SQL · branche `feature/stats` · avant le 09/12
+Ajouter **à la fin** de `data/recycling.sql` (avec `DROP VIEW IF EXISTS` avant chaque `CREATE VIEW`) :
+- [ ] `v_waste_by_type` : pour chaque type de déchet, le nombre de collectes et le total en kg et en tonnes (JOIN `collection_waste` + `waste_type`, collectes `completed` uniquement, `GROUP BY`).
+- [ ] `v_center_load` : pour chaque centre, les tonnes reçues, la `capacity_tons` et le % d'utilisation (JOIN `collection` + `collection_waste`, `GROUP BY center_id`).
+- [ ] `v_recycling_rate` : pour chaque centre (ou ville), le % de kg recyclables et triés par rapport au total (`SUM(CASE WHEN wt.is_recyclable AND cw.is_sorted THEN cw.quantity_kg ELSE 0 END) / SUM(cw.quantity_kg)`).
+- [ ] `v_monthly_collections` : le nombre de collectes et les kg par mois (`DATE_FORMAT(collection_date,'%Y-%m')`).
+- [ ] Bonus métier : estimation du revenu par type (`kg/1000 * price_per_ton`).
+
+### H2 – API stats · même branche
+- [ ] `repositories/statsRepository.js` : un `SELECT * FROM v_...` par vue, avec un filtre optionnel `?city=` ou `?from=&to=` (paramétré).
+- [ ] `controllers/statsController.js` : `GET /api/stats/waste-by-type`, `/center-load`, `/recycling-rate`, `/monthly`. Lecture seule et publique.
+- [ ] Ajouter dans `api.js` : `export const statsApi = { wasteByType: () => request('/api/stats/waste-by-type'), ... }`.
+
+### H3 – Page Statistiques (front) · même branche
+- [ ] `src/views/StatsView.vue` + route `/stats` + lien « Statistics » dans `AppNavbar.vue`.
+- [ ] Afficher des cartes de chiffres clés (tonnes totales, taux de recyclage global, nombre de collectes), puis un tableau par vue. Barres de progression Bootstrap pour le % d'utilisation des centres (pas de lib de graphes).
+- [ ] Bonus : dans `TreatmentCenterView`, afficher la charge et le taux de recyclage du centre (`/api/stats/center-load?center_id=`).
+
+### H4 – Diagrammes · branche `docs/diagrams-hadi`
+- [ ] Le diagramme de composants de Hadi est déjà fait. L'ajouter dans la section stats au 09/12.
+- [ ] **09/12** : mettre à jour ses wireframe / activité / séquence et le **diagramme de classes** du projet (ajouter `statsController`, `statsRepository` et les VIEW).
+
+---
+
+## 👤 Amadéo Berthelot – Merges, Auth, Autorisation, use case UC-B (driver), documentation finale
+
+### A0 – Aujourd'hui (03/12), avant que les autres commencent
+- [ ] Merger `origin/feature/hadi-crud` dans `main` et tester.
+- [ ] Merger `origin/docs/project-documents-update` et supprimer le doublon `docs/diagrams/Documents de projet.pdf` (garder `docs/project_documents.pdf`, généré par `docs/build_documents.py`).
+- [ ] Envoyer le mail au prof avec la TODO par développeur (ce fichier).
+- [ ] Diagramme de composants d'Amadéo → `docs/diagrams/component_amadeo_berthelot.pdf`.
+
+### A1 – Authentification · branche `feature/auth` · avant le 09/12
+- [ ] Serveur : `repositories/userRepository.js` (`findByUsername`, `findById`, ne jamais renvoyer `password_hash` au client).
+- [ ] `utils/passport.js` : `LocalStrategy` avec `bcrypt.compare` et `serializeUser`/`deserializeUser` sur `user_id` ; refuser si `is_active = false`.
+- [ ] `server.js` : `express-session` (secret dans `.env` → `SESSION_SECRET`, à ajouter à `.env.example`), `passport.initialize()`, `passport.session()`, `cors({ origin: <url du front>, credentials: true })`.
+- [ ] `controllers/authController.js` : `POST /api/auth/login`, `POST /api/auth/logout`, `GET /api/auth/me` (renvoie `{ user_id, username, full_name, role }` ou 401).
+- [ ] Front : `credentials: 'include'` dans `request()` de `api.js` ; `src/services/auth.js` avec un état réactif simple (`Vue.reactive` / `ref`) qui contient `user` ; `LoginView` appelle l'API et affiche l'erreur ; `LogoutView` ; nom et rôle de l'utilisateur dans `AppNavbar`.
+
+### A2 – Autorisation · même branche
+- [ ] `middleware/auth.js` : `requireLogin` (401) et `requireRole(...roles)` (403), selon le contrat des Règles communes.
+- [ ] Les appliquer sur **toutes** les routes d'écriture (treatment centers, collection points, waste types, collections) une fois que J1/J2 sont mergés.
+- [ ] Front : `meta: { requiresRole: 'manager' }` sur les routes `/.../new` et `/.../edit` + `router.beforeEach` qui redirige vers `/login` ; masquer les boutons Edit/Delete/New pour un visiteur ou un driver (`ItemActions.vue`).
+
+### A3 – UC-B « Carry out a collection round » (driver) · branche `feature/driver-round` · après J2
+- [ ] Serveur : `PATCH /api/collections/:id/status` (`requireLogin`) avec transitions autorisées `planned → in_progress → completed`, et `cancelled` pour un manager seulement (sinon 400/403). `GET /api/collections/mine` : collectes dont `driver_name = full_name` de l'utilisateur connecté, triées par date.
+- [ ] Front : `MyRoundView.vue` (route `/my-round`, driver) qui liste les collectes du jour avec des boutons « Start » / « Complete » et la saisie des kg par type au moment de terminer.
+
+### A4 – Documentation finale · branche `docs/final` · avant le 17/12
+- [ ] **09/12** : mettre à jour ses wireframe / activité / séquence (`amadeo_*.mmd`) pour l'auth et le driver round.
+- [ ] **Gantt réel** (obligatoire pour l'examen) : basé sur les vraies responsabilités et dates de ce fichier et de `git log`.
+- [ ] Ajouter tous les nouveaux PDF dans `SECTIONS` de `docs/build_documents.py` (composants ×3, classes, Gantt réel), relancer, vérifier le sommaire.
+- [ ] README : routes de l'API (tableau méthode / URL / rôle), comptes de test, comment lancer.
+
+---
+
+## Avant l'examen (17/12) : tout le monde
+- [ ] `main` contient tout ; une install neuve (SQL → serveur → front) fonctionne en suivant le README.
+- [ ] Chacun sait expliquer **ses** routes et le parcours d'une requête, et sait ajouter un champ ou une route en direct (s'entraîner : ajouter une colonne à une table et la faire apparaître jusqu'au formulaire).
+- [ ] Chacun sait expliquer sa VIEW / JOIN / GROUP BY, la session, le hash bcrypt et la différence entre 401 et 403.
