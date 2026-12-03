@@ -9,14 +9,14 @@
   To change the diagram, edit the BOXES / LINKS lists in the script below.
 -->
 <style>
-  @page { size: 1540px 900px; margin: 0; }
+  @page { size: 1840px 900px; margin: 0; }
   body { margin: 0; font-family: Helvetica, Arial, sans-serif; color: #1f2a24; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   svg { display: block; }
   .mono { font-family: Consolas, 'Courier New', monospace; }
 </style>
 </head>
 <body>
-<svg id="diagram" width="1540" height="900" xmlns="http://www.w3.org/2000/svg"></svg>
+<svg id="diagram" width="1840" height="900" xmlns="http://www.w3.org/2000/svg"></svg>
 
 <script>
 // Colours, same meaning as Hadi's component diagram
@@ -28,8 +28,8 @@ const BLUE = '#2a6fb5'    // REST interface
 // Packages (big frames): x, y, width, height, title
 const PACKAGES = [
   [20, 50, 600, 830, 'webapp_clientside  (Vue 3 SPA, port 8080)'],
-  [720, 50, 800, 640, 'webapp_serverside  (Node.js / Express, port 9000)'],
-  [1080, 715, 440, 165, 'database']
+  [720, 50, 1100, 640, 'webapp_serverside  (Node.js / Express, port 9000)'],
+  [1380, 715, 440, 165, 'database']
 ]
 
 // Components: id, x, y, width, height, colour, stereotype, name, text lines
@@ -71,16 +71,25 @@ const BOXES = [
     "app.use('/api/collections', collectionController)",
     "app.use('/api/waste-types', wasteTypeController)"
   ]],
-  ['ctrl', 740, 210, 310, 160, GREEN, 'controller', 'collectionController', [
+  ['ctrl', 740, 210, 280, 160, GREEN, 'controller', 'collectionController', [
     'GET    /api/collections',
     'GET    /api/collections/:id',
     'POST   /api/collections',
     'PUT    /api/collections/:id',
     'DELETE /api/collections/:id',
-    'validate(): point, center, date,',
-    '            status ENUM, kg > 0'
+    'HTTP only: sendError(res, err)'
   ]],
-  ['repo', 1110, 210, 390, 160, GREEN, 'repository', 'collectionRepository', [
+  ['logic', 1060, 210, 320, 160, GREEN, 'logic', 'collectionLogic', [
+    'validate(): point, center, date,',
+    '  status ENUM, waste lines kg > 0',
+    'create: date >= today (5a), 400',
+    '  driver booked, no force: 409 (5b)',
+    'checkCenter(): unknown / closed: 400',
+    '  (an edit may keep a closed center)',
+    'not found: 404',
+    'throw new BusinessError(status, msg)'
+  ]],
+  ['repo', 1420, 210, 390, 160, GREEN, 'repository', 'collectionRepository', [
     'findAll()      JOIN point + center, SUM(kg)',
     'findById(id)   + wastes (JOIN waste_type)',
     'create(c)      transaction: collection',
@@ -89,29 +98,41 @@ const BOXES = [
     '               re-insert the waste rows',
     'remove(id)     waste rows: ON DELETE CASCADE'
   ]],
-  ['wctrl', 740, 400, 310, 125, GREEN, 'controller', 'wasteTypeController', [
+  ['wctrl', 740, 400, 280, 125, GREEN, 'controller', 'wasteTypeController', [
     'GET  /api/waste-types , /:id',
     'POST /api/waste-types',
     'PUT  /api/waste-types/:id',
-    'DELETE /:id  (409 if still used)'
+    'DELETE /:id',
+    'HTTP only: sendError(res, err)'
   ]],
-  ['wrepo', 1110, 400, 390, 125, GREEN, 'repository', 'wasteTypeRepository', [
+  ['wlogic', 1060, 400, 320, 125, GREEN, 'logic', 'wasteTypeLogic', [
+    'validate(): label, category ENUM,',
+    '  price >= 0, colour #RRGGBB: 400',
+    'remove: still used: 409',
+    'not found: 404'
+  ]],
+  ['wrepo', 1420, 400, 390, 125, GREEN, 'repository', 'wasteTypeRepository', [
     'findAll() / findById(id)',
     '   + collection_count, total_kg, sorted_kg',
     'create(w) / update(id, w) / remove(id)'
   ]],
-  ['hadi', 740, 555, 310, 110, WHITE, 'controllers (Hadi)', 'collectionPoint / treatmentCenter', [
+  ['hadi', 740, 555, 280, 110, WHITE, 'controllers (Hadi)', 'collectionPoint / treatmentCenter', [
     'GET /api/collection-points',
     'GET /api/treatment-centers',
     '(only the lists are used here)'
   ]],
-  ['utils', 1110, 555, 390, 110, GREY, 'shared', 'utils/', [
+  ['tcrepo', 1060, 555, 320, 110, WHITE, 'repository (Hadi)', 'treatmentCenterRepository', [
+    'getById(id)  is_active of the center',
+    '(used by checkCenter())'
+  ]],
+  ['utils', 1420, 555, 390, 110, GREY, 'shared', 'utils/', [
     'db.js        mysql2/promise pool (.env)',
     'sqlErrors.js sendDbError(): FK -> 400,',
-    '             RESTRICT -> 409, else 500'
+    '             RESTRICT -> 409, else 500',
+    'businessError.js  BusinessError, sendError()'
   ]],
 
-  ['db', 1100, 755, 400, 110, WHITE, 'database', 'MySQL : recycling', [
+  ['db', 1400, 755, 400, 110, WHITE, 'database', 'MySQL : recycling', [
     'collection        CRUD',
     'collection_waste  CRUD (lines of a collection)',
     'waste_type        CRUD',
@@ -143,8 +164,9 @@ const LINKS = [
   ['api', 'iColl', 'require'], ['api', 'iWaste', 'require'], ['api', 'iHadi', 'require'],
   ['iColl', 'ctrl', 'provide'], ['iWaste', 'wctrl', 'provide'], ['iHadi', 'hadi', 'provide'],
   ['server', 'ctrl', 'use', 'mounts'],
-  ['ctrl', 'repo', 'use'], ['wctrl', 'wrepo', 'use'],
-  ['repo', 'utils', 'use', '', [[1518, 290], [1518, 610]]], ['wrepo', 'utils', 'use'],
+  ['ctrl', 'logic', 'use'], ['wctrl', 'wlogic', 'use'],
+  ['logic', 'repo', 'use'], ['wlogic', 'wrepo', 'use'], ['logic', 'tcrepo', 'use', '', [[1400, 360], [1400, 610]]],
+  ['repo', 'utils', 'use', '', [[1818, 290], [1818, 610]]], ['wrepo', 'utils', 'use'],
   ['utils', 'db', 'use', 'SQL']
 ]
 
@@ -168,8 +190,8 @@ defs.innerHTML =
 
 // Title
 el('text', { x: 20, y: 30, 'font-size': 20, 'font-weight': 'bold' }, 'Component diagram - Jules Venot (collections and waste types)')
-el('text', { x: 1520, y: 30, 'font-size': 12, 'text-anchor': 'end', fill: '#6b746e' },
-  'Request path: Vue page -> api.js -> controller -> repository -> MySQL')
+el('text', { x: 1820, y: 30, 'font-size': 12, 'text-anchor': 'end', fill: '#6b746e' },
+  'Request path: Vue page -> api.js -> controller -> logic -> repository -> MySQL')
 
 for (const [x, y, w, h, title] of PACKAGES) {
   el('rect', { x, y, width: w, height: h, fill: '#fafafa', stroke: '#777', 'stroke-width': 1.2 })

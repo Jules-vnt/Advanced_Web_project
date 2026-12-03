@@ -65,6 +65,8 @@ Errors come back as `{ "error": "..." }`: 400 invalid data, 401 not logged in, 4
 409 on `POST /api/collections` when the driver already has a round that day (sent again with `"force": true` to save anyway).
 A collection point can only be linked to an existing, active treatment center (400 `Unknown treatment center` /
 `This treatment center is closed`); when editing, a point may keep the center it already has even if it closed since.
+Same rule for a collection: it is only sent to an existing, active treatment center (400 `Unknown treatment center` /
+`This treatment center is closed`); when editing, it may keep its current center even if it closed since.
 
 ### Authentication and roles
 - Login with Passport (`passport-local`): the password is checked with `bcrypt.compare` against `app_user.password_hash`.

@@ -276,7 +276,7 @@ flowchart TD
 <section class="page">
   <div class="top"><span>Waste &amp; Recycling Management · Member diagrams</span><span>Jules Venot · 3 / 3</span></div>
   <h1>Sequence diagram — Save a new collection</h1>
-  <p class="sub">UC-A steps 6–7 · implemented flow (middleware → controller → repository) · <code>POST /api/collections</code> → one transaction on <code>collection</code> + <code>collection_waste</code></p>
+  <p class="sub">UC-A steps 6–7 · implemented flow (middleware → controller → logic → repository) · <code>POST /api/collections</code> → one transaction on <code>collection</code> + <code>collection_waste</code></p>
   <div class="body mm"><pre class="mermaid">---
 config:
   theme: base
@@ -307,7 +307,8 @@ sequenceDiagram
   participant V as CollectionFormView&lt;br/&gt;+ collectionsApi (api.js)
   participant MW as requireRole&lt;br/&gt;(&#x27;manager&#x27;)
   participant C as collection&lt;br/&gt;Controller
-  participant Repo as collection&lt;br/&gt;Repository
+  participant L as collection&lt;br/&gt;Logic
+  participant Repo as collection / treatmentCenter&lt;br/&gt;Repository
   participant DB as MySQL&lt;br/&gt;(recycling)
 
   M-&gt;&gt;+V: fill date, point, center, driver,&lt;br/&gt;waste lines and click &quot;Submit&quot;
@@ -317,26 +318,36 @@ sequenceDiagram
   else req.user is a manager
     MW-&gt;&gt;+C: next()
     deactivate MW
-    C-&gt;&gt;C: validate() → validateWastes(),&lt;br/&gt;then date ≥ today (5a)
+    C-&gt;&gt;+L: create(req.body)
+    L-&gt;&gt;L: validate() → validateWastes(),&lt;br/&gt;then date ≥ today (5a)
     opt invalid data
-      C--&gt;&gt;V: 400 { error } e.g. &quot;The date cannot be in the past&quot;
+      L--&gt;&gt;C: throw BusinessError(400, &quot;The date cannot be in the past&quot;)
+      C--&gt;&gt;V: sendError() → 400 { error }
     end
-    C-&gt;&gt;+Repo: isDriverBooked(driver_name, collection_date)
+    L-&gt;&gt;+Repo: isDriverBooked(driver_name, collection_date)
     Repo-&gt;&gt;+DB: SELECT COUNT(*) FROM collection WHERE driver_name = ?&lt;br/&gt;AND collection_date = ? AND status &lt;&gt; &#x27;cancelled&#x27;
     DB--&gt;&gt;-Repo: n
-    Repo--&gt;&gt;-C: true / false
+    Repo--&gt;&gt;-L: true / false
     alt booked and force !== true (5b)
-      C--&gt;&gt;V: 409 &quot;This driver already has a round that day&quot;
+      L--&gt;&gt;C: throw BusinessError(409, &quot;This driver already has a round that day&quot;)
+      C--&gt;&gt;V: sendError() → 409 { error }
       V--&gt;&gt;M: yellow warning: &quot;Save anyway&quot; (POST again with force: true)&lt;br/&gt;or &quot;Choose another driver&quot;
     else driver free, or force: true
-      C-&gt;&gt;+Repo: create(req.body)
+      L-&gt;&gt;+Repo: checkCenter(): treatmentCenterRepository.getById(center_id)
+      Repo--&gt;&gt;-L: center (is_active)
+      opt unknown or closed center (7a)
+        L--&gt;&gt;C: throw BusinessError(400, &quot;This treatment center is closed&quot;)
+        C--&gt;&gt;V: sendError() → 400 { error }
+      end
+      L-&gt;&gt;+Repo: create(body)
       Repo-&gt;&gt;+DB: getConnection · BEGIN · INSERT INTO collection&lt;br/&gt;insertWastes(): INSERT INTO collection_waste per line · COMMIT
       DB--&gt;&gt;-Repo: insertId = 25
-      Repo--&gt;&gt;-C: 25
-      C-&gt;&gt;+Repo: findById(25)
+      Repo--&gt;&gt;-L: 25
+      L-&gt;&gt;+Repo: findById(25)
       Repo-&gt;&gt;+DB: SELECT … JOIN collection_point, treatment_center&lt;br/&gt;+ wastes JOIN waste_type
       DB--&gt;&gt;-Repo: collection + wastes
-      Repo--&gt;&gt;-C: collection
+      Repo--&gt;&gt;-L: collection
+      L--&gt;&gt;-C: collection
       C--&gt;&gt;V: 201 Created + collection (JSON)
       V--&gt;&gt;M: redirect to /collections/25 (datasheet)
     end
@@ -344,7 +355,7 @@ sequenceDiagram
   end
   deactivate V
 
-  Note over Repo,DB: Unknown point / center / waste type (FK) → ROLLBACK, sendDbError():&lt;br/&gt;400 &quot;Invalid collection: a linked record does not exist&quot; – nothing is saved
+  Note over Repo,DB: Unknown point / waste type (FK) → ROLLBACK, sendError():&lt;br/&gt;400 &quot;Invalid collection: a linked record does not exist&quot; – nothing is saved
 </pre></div>
   <div class="foot"><span>Source: docs/diagrams/src/jules_sequence.mmd (Mermaid, editable on mermaid.live) · solid arrow = call, dashed = return</span><span>ESSCA × EFREI Budapest — Fall 2026</span></div>
 </section>
