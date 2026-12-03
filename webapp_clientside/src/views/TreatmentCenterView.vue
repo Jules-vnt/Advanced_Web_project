@@ -43,6 +43,17 @@
           <dd>{{ formatDate(center.opening_date) }}</dd>
           <dt>Collections</dt>
           <dd>{{ center.collection_count }}</dd>
+          <template v-if="load">
+            <dt>Received</dt>
+            <dd>
+              {{ load.received_tons.toLocaleString('en-GB') }} t
+              ({{ load.usage_percent === null ? '-' : load.usage_percent + ' %' }} of the capacity)
+            </dd>
+          </template>
+          <template v-if="recycling">
+            <dt>Recycling rate</dt>
+            <dd>{{ recycling.recycling_rate === null ? 'No waste received yet' : recycling.recycling_rate + ' %' }}</dd>
+          </template>
         </dl>
 
         <ItemActions
@@ -75,7 +86,7 @@ import PageHeader from '@/components/PageHeader.vue'
 import ItemActions from '@/components/ItemActions.vue'
 // Data comes from MySQL through the server:
 // GET /api/treatment-centers/:id and GET /api/treatment-centers/:id/collection-points
-import { treatmentCentersApi } from '@/services/api'
+import { treatmentCentersApi, statsApi } from '@/services/api'
 
 export default {
   name: 'TreatmentCenterView',
@@ -85,6 +96,8 @@ export default {
       section: sections.find((s) => s.name === 'treatment-centers'),
       center: null,
       points: [],
+      load: null, // row of v_center_load for this center
+      recycling: null, // row of v_recycling_rate for this center
       loading: true,
       error: null
     }
@@ -111,6 +124,22 @@ export default {
         this.loading = false
       }
     },
+    // Statistics of this center (GET /api/stats/center-load?center_id= and /recycling-rate?center_id=).
+    // Kept apart from getData: if the stats fail, the datasheet is still shown.
+    async getStats() {
+      const filters = { center_id: this.$route.params.id }
+      try {
+        const [load, recycling] = await Promise.all([
+          statsApi.centerLoad(filters),
+          statsApi.recyclingRate(filters)
+        ])
+        this.load = load[0] || null
+        this.recycling = recycling[0] || null
+      } catch (err) {
+        this.load = null
+        this.recycling = null
+      }
+    },
     formatDate(iso) {
       if (!iso) {
         return '-'
@@ -125,6 +154,7 @@ export default {
   },
   created() {
     this.getData()
+    this.getStats()
   }
 }
 </script>

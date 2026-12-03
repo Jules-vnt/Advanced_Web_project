@@ -52,6 +52,19 @@ export const collectionPointsApi = {
 export const wasteTypesApi = crud('waste-types')
 export const collectionsApi = crud('collections')
 
+// Read-only statistics (SQL VIEWs on the server).
+// filters is an optional object, e.g. { center_id: 2 } or { from: '2026-09', to: '2026-12' }
+function withQuery(path, filters = {}) {
+  const query = new URLSearchParams(filters).toString()
+  return query ? `${path}?${query}` : path
+}
+export const statsApi = {
+  wasteByType: () => request('/api/stats/waste-by-type'),
+  centerLoad: (filters) => request(withQuery('/api/stats/center-load', filters)),
+  recyclingRate: (filters) => request(withQuery('/api/stats/recycling-rate', filters)),
+  monthly: (filters) => request(withQuery('/api/stats/monthly', filters))
+}
+
 // Used by ItemActions: list path of a page ('/treatment-centers') -> its API
 export const apiByBase = {
   '/treatment-centers': treatmentCentersApi,
