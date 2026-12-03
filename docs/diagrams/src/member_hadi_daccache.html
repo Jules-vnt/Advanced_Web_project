@@ -171,6 +171,7 @@
         <div class="note"><span class="n">5</span><span>Separate form page with the table columns. Treatment center: “None” + <b>active</b> centers only (plus the point's current center when editing).</span></div>
         <div class="note"><span class="n">6</span><span>“Submit”: the browser checks <code>required</code> (name, city) and lat / lon <code>min</code>–<code>max</code>; then <code>POST</code> / <code>PUT</code>, the server checks again. On success → the point's datasheet.</span></div>
         <div class="note"><span class="n">7</span><span>A server error (400) is shown as <b>one</b> message in the red alert at the top of the form, e.g. “Unknown treatment center” or “This treatment center is closed”.</span></div>
+        <div class="note"><span class="n">→</span><span><b>Transitions:</b> “+ New collection point” → form <code>/collection-points/new</code> · Edit → <code>/collection-points/:id/edit</code> · Show → datasheet <code>/collection-points/:id</code> · Submit → 201 / 200 → datasheet; 400 → message at the top of the form · Delete → confirm → OK → 204, the list reloads (Cancel → nothing) · Cancel / ← Back → the list (new) or the datasheet (edit) · ⌖ → OpenStreetMap, new tab · visitor or driver on <code>/new</code> or <code>/edit</code> → <code>/login</code>.</span></div>
         <div class="legend">
           <b>Legend</b><br>
           Dark button = main action · dashed border = destructive action / invalid field · ▾ = drop-down · ⌖ = map link · hatched area = header picture.
