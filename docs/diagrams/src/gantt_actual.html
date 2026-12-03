@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Actual Gantt chart</title>
+<!--
+  Actual Gantt chart: who did what and when, taken from the git history (git log --all --date=short).
+  Export:  python docs/diagrams/src/export_pdf.py docs/diagrams/src/gantt_actual.html docs/diagrams/gantt_actual.pdf
+-->
+<style>
+  @page { size: A4 landscape; margin: 0; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: Helvetica, Arial, sans-serif; color: #1f2a24; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .page { width: 297mm; height: 210mm; padding: 10mm 12mm; display: flex; flex-direction: column; overflow: hidden; }
+  .top { display: flex; justify-content: space-between; font-size: 9px; letter-spacing: .06em; text-transform: uppercase; color: #6b746e; border-bottom: 1px solid #d5d9d6; padding-bottom: 4px; }
+  h1 { margin: 8px 0 2px; font-size: 20px; }
+  .sub { margin: 0 0 6px; font-size: 11px; color: #4d5650; }
+  .body { flex: 1; min-height: 0; overflow: hidden; }
+  .body pre { margin: 0; width: 100%; height: 100%; font-family: Helvetica, Arial, sans-serif; }
+  .foot { font-size: 9px; color: #6b746e; border-top: 1px solid #d5d9d6; padding-top: 4px; display: flex; justify-content: space-between; }
+</style>
+</head>
+<body>
+<section class="page">
+  <div class="top"><span>Waste &amp; Recycling Management · Project management</span><span>Whole team</span></div>
+  <h1>Actual Gantt chart — what was really done, by whom</h1>
+  <p class="sub">Built from the git history (commit dates and authors) and the course deadlines · grey = done, red = still to do · ◆ = course deadline</p>
+  <div class="body"><pre class="mermaid">
+---
+config:
+  theme: base
+  themeVariables:
+    fontFamily: Helvetica, Arial, sans-serif
+    fontSize: 12px
+    sectionBkgColor: "#f3f5f3"
+    altSectionBkgColor: "#ffffff"
+    taskBkgColor: "#9fc5ae"
+    taskBorderColor: "#2e5a40"
+    doneTaskBkgColor: "#c9d3cc"
+    doneTaskBorderColor: "#6b746e"
+    critBkgColor: "#e8a598"
+    critBorderColor: "#a33b2a"
+    activeTaskBkgColor: "#9fc5ae"
+    activeTaskBorderColor: "#2e5a40"
+    gridColor: "#e1e5e2"
+    todayLineColor: "#2a6fb5"
+  gantt:
+    barHeight: 14
+    barGap: 3
+    topPadding: 50
+    leftPadding: 250
+    fontSize: 12
+    sectionFontSize: 13
+    numberSectionStyles: 4
+    topAxis: true
+---
+gantt
+  dateFormat YYYY-MM-DD
+  axisFormat %d %b
+  tickInterval 1week
+  todayMarker off
+
+  section Course deadlines
+  Topic, entities, ER + table diagrams     :milestone, 2026-09-10, 0d
+  Full SQL + JSON + README                 :milestone, 2026-09-17, 0d
+  Use case + planned Gantt, 3 list pages   :milestone, 2026-10-15, 0d
+  Full frontend + member diagrams          :milestone, 2026-10-29, 0d
+  Server skeleton, 1 list from MySQL       :milestone, 2026-11-16, 0d
+  All CRUD + component and class diagrams  :milestone, 2026-12-03, 0d
+  Diagrams match the implementation        :milestone, 2026-12-09, 0d
+  Exam                                     :milestone, 2026-12-17, 0d
+
+  section Jules Venot
+  Repository, README, topic                :done, 2026-09-10, 2026-09-15
+  Waste types data (SQL + JSON)            :done, 2026-09-15, 2026-09-16
+  Treatment centers list page              :done, 2026-10-01, 2026-10-14
+  CRUD pages waste types + collections     :done, 2026-10-15, 2026-10-29
+  Member diagrams (UC-A)                   :done, 2026-10-22, 2026-10-29
+  Express server init, ping test           :done, 2026-10-29, 2026-10-30
+  Server skeleton, MySQL pool (.env)       :done, 2026-11-05, 2026-11-16
+  API waste types + collections            :done, 2026-11-26, 2026-12-03
+  Component diagram                        :done, 2026-12-02, 2026-12-03
+  Update member diagrams                   :crit, 2026-12-03, 2026-12-09
+
+  section Amadeo Berthelot
+  JSON files, data folder                  :done, 2026-09-15, 2026-09-16
+  Vue client init + router                 :done, 2026-09-16, 2026-09-17
+  Collection points + collections lists    :done, 2026-10-01, 2026-10-14
+  Use case + planned Gantt, app_user table :done, 2026-10-08, 2026-10-14
+  Member diagrams (UC-B), project PDF      :done, 2026-10-22, 2026-10-29
+  api.js service, list from the API        :done, 2026-11-10, 2026-11-16
+  Auth (passport, bcrypt, session), roles  :done, 2026-11-26, 2026-12-03
+  Driver round (UC-B), merges              :done, 2026-12-02, 2026-12-03
+  Component diagram, updated diagrams      :done, 2026-12-02, 2026-12-03
+  Actual Gantt, final PDF, README          :done, 2026-12-03, 2026-12-04
+  Final checks of the documentation        :crit, 2026-12-09, 2026-12-17
+
+  section Hadi Daccache
+  SQL script (create + insert)             :done, 2026-09-15, 2026-09-16
+  Routes for every page                    :done, 2026-09-16, 2026-09-17
+  Menu icons                               :done, 2026-09-24, 2026-10-01
+  CRUD pages points + centers              :done, 2026-10-15, 2026-10-29
+  Member diagrams (points, centers)        :done, 2026-10-22, 2026-10-29
+  GET treatment centers from MySQL         :done, 2026-11-10, 2026-11-16
+  Full CRUD points + centers (server)      :done, 2026-11-17, 2026-11-26
+  Class + component diagrams               :done, 2026-11-20, 2026-11-26
+  SQL views + statistics page              :done, 2026-11-27, 2026-12-03
+  Update member + class diagrams           :crit, 2026-12-03, 2026-12-09
+
+  section Whole team
+  Exam preparation (explain + extend code) :crit, 2026-12-09, 2026-12-17
+</pre></div>
+  <div class="foot"><span>Source: docs/diagrams/src/gantt_actual.html (Mermaid) · compare with the planned Gantt chart</span><span>ESSCA × EFREI Budapest — Fall 2026</span></div>
+</section>
+<script type="module">
+  import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.esm.min.mjs';
+  mermaid.initialize({ startOnLoad: false });
+  await mermaid.run();
+  // Mermaid draws the Gantt chart at the full page width: scale it down so it fits the page height too
+  const svg = document.querySelector('.body svg');
+  if (!svg.getAttribute('viewBox')) {
+    const b = svg.getBBox();
+    svg.setAttribute('viewBox', `${b.x} ${b.y} ${b.width} ${b.height}`);
+  }
+  svg.removeAttribute('width');
+  svg.removeAttribute('height');
+  svg.setAttribute('preserveAspectRatio', 'xMidYMid meet');
+  svg.style.width = '100%';
+  svg.style.height = '100%';
+  svg.style.maxWidth = 'none';
+  window.__mermaidDone = true;
+</script>
+</body>
+</html>
