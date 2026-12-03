@@ -72,6 +72,7 @@ import sections from '@/sections'
 import PageHeader from '@/components/PageHeader.vue'
 import ItemActions from '@/components/ItemActions.vue'
 import wasteCategories from '@/enums/wasteCategories'
+import { formatKg } from '@/utils/format'
 // Data comes from MySQL through the server (GET /api/waste-types/:id).
 // total_kg, sorted_kg and collection_count are computed by the SQL query on collection_waste.
 import { wasteTypesApi } from '@/services/api'
@@ -104,9 +105,7 @@ export default {
         this.loading = false
       }
     },
-    formatKg(kg) {
-      return kg.toLocaleString('en-GB', { maximumFractionDigits: 1 }) + ' kg'
-    }
+    formatKg
   },
   created() {
     this.getData()

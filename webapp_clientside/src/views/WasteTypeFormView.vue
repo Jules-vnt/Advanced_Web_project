@@ -63,6 +63,9 @@ import wasteCategories from '@/enums/wasteCategories'
 // New: POST /api/waste-types - Edit: GET then PUT /api/waste-types/:id
 import { wasteTypesApi } from '@/services/api'
 
+// Colour proposed when the waste type has none yet (the app's green)
+const DEFAULT_COLOR = '#2f5d43'
+
 export default {
   name: 'WasteTypeFormView',
   components: { PageHeader, EntityForm },
@@ -91,7 +94,7 @@ export default {
           category: '',
           is_recyclable: true,
           price_per_ton: 0,
-          color_code: '#2f5d43'
+          color_code: DEFAULT_COLOR
         }
         return
       }
@@ -104,7 +107,7 @@ export default {
           category: wasteType.category,
           is_recyclable: !!wasteType.is_recyclable,
           price_per_ton: wasteType.price_per_ton,
-          color_code: wasteType.color_code || '#2f5d43'
+          color_code: wasteType.color_code || DEFAULT_COLOR
         }
       } catch (err) {
         if (err.status !== 404) {
