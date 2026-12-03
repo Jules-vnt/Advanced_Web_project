@@ -1,5 +1,6 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import HomeView from '../views/HomeView.vue'
+import { auth, loadUser, isManager } from '../services/auth'
 
 const routes = [
   {
@@ -49,6 +50,19 @@ entityRoutes.keys().forEach((file) => {
 const router = createRouter({
   history: createWebHistory(process.env.BASE_URL),
   routes
+})
+
+// Create and edit pages (".../new", ".../:id/edit") are for managers only.
+// Before each page change: ask the server once who is logged in, then send others to /login.
+// (The server checks it again on POST/PUT/DELETE: this guard only avoids showing a useless form.)
+router.beforeEach(async (to) => {
+  if (!auth.checked) {
+    await loadUser()
+  }
+  const managerOnly = to.path.endsWith('/new') || to.path.endsWith('/edit')
+  if (managerOnly && !isManager()) {
+    return { path: '/login', query: { redirect: to.fullPath } }
+  }
 })
 
 export default router

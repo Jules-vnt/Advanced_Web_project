@@ -39,7 +39,7 @@
             </select>
           </label>
 
-          <router-link to="/collections/new" class="btn-brand">
+          <router-link v-if="canEdit" to="/collections/new" class="btn-brand">
             <i class="bi bi-plus-lg" aria-hidden="true"></i> New collection
           </router-link>
         </div>
@@ -109,6 +109,7 @@
 import sections from '@/sections'
 import PageHeader from '@/components/PageHeader.vue'
 import ItemActions from '@/components/ItemActions.vue'
+import { isManager } from '@/services/auth'
 import collectionStatuses from '@/enums/collectionStatuses'
 // Fake JSON data: same field names as the collection, collection_waste,
 // collection_point, treatment_center and waste_type tables
@@ -134,6 +135,10 @@ export default {
     }
   },
   computed: {
+    // "New" button: managers only
+    canEdit() {
+      return isManager()
+    },
     filteredCollections() {
       if (!this.statusFilter) return this.collections
       return this.collections.filter((c) => c.status === this.statusFilter)

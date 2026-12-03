@@ -24,7 +24,7 @@ Pour une bonne note, le prof veut de la **logique métier au-delà du CRUD** (pa
 - `main` : squelette Express + pool MySQL (`webapp_serverside/utils/db.js`), `GET /api/treatment-centers`.
 - `feature/hadi-crud` (**mergé dans `main` le 03/12**) : CRUD complet serveur + front pour **treatment centers** et **collection points**, `utils/sqlErrors.js` (`sendDbError`), diagramme de classes, diagramme de composants de Hadi. **C'est le modèle à copier.**
 - Front : toutes les vues existent (`webapp_clientside/src/views/`). Celles de waste types et collections lisent encore les JSON de `data/`. `src/services/api.js` expose déjà `wasteTypesApi`, `collectionsApi`, etc.
-- Auth : `bcrypt`, `passport`, `passport-local` et `express-session` sont installés, et la table `app_user` existe (mot de passe `password123` pour tous les comptes). `LoginView.vue` ne fait encore rien.
+- Auth : faite (login/logout par session, rôles manager/driver ; voir README). **Ajoutez `SESSION_SECRET` dans votre `webapp_serverside/.env`** (voir `.env.example`), sinon le serveur refuse de démarrer.
 - Pas de VIEW SQL, pas de page statistiques.
 
 ---
@@ -46,7 +46,7 @@ Pour une bonne note, le prof veut de la **logique métier au-delà du CRUD** (pa
    router.post('/', requireRole('manager'), ...)      // manager only
    router.patch('/:id/status', requireLogin, ...)     // any logged-in user
    ```
-   Règle : **GET public** (les visiteurs n'ont pas de compte), **POST/PUT/DELETE réservés au `manager`**, changement de statut d'une collecte possible pour un `driver` ou un `manager`. Tant que `middleware/auth.js` n'est pas sur `main`, ne mettez pas le middleware : Amadéo l'ajoutera sur toutes les routes.
+   Règle : **GET public** (les visiteurs n'ont pas de compte), **POST/PUT/DELETE réservés au `manager`**, changement de statut d'une collecte possible pour un `driver` ou un `manager`. `middleware/auth.js` est sur `main` : mettez-le directement sur vos routes d'écriture. Côté front, les boutons New/Edit/Delete et les pages `/new` `/edit` sont déjà réservés aux managers (`ItemActions.vue`, `router/index.js`), et chaque nouveau bouton « New » doit avoir `v-if="canEdit"` comme dans `TreatmentCentersView.vue`.
 8. À la fin de chaque tâche, cochez-la dans ce fichier (dans la même PR/branche).
 
 ---
@@ -112,16 +112,16 @@ Ajouter **à la fin** de `data/recycling.sql` (avec `DROP VIEW IF EXISTS` avant 
 - [ ] Diagramme de composants d'Amadéo → `docs/diagrams/component_amadeo_berthelot.pdf`.
 
 ### A1 – Authentification · branche `feature/auth` · avant le 09/12
-- [ ] Serveur : `repositories/userRepository.js` (`findByUsername`, `findById`, ne jamais renvoyer `password_hash` au client).
-- [ ] `utils/passport.js` : `LocalStrategy` avec `bcrypt.compare` et `serializeUser`/`deserializeUser` sur `user_id` ; refuser si `is_active = false`.
-- [ ] `server.js` : `express-session` (secret dans `.env` → `SESSION_SECRET`, à ajouter à `.env.example`), `passport.initialize()`, `passport.session()`, `cors({ origin: <url du front>, credentials: true })`.
-- [ ] `controllers/authController.js` : `POST /api/auth/login`, `POST /api/auth/logout`, `GET /api/auth/me` (renvoie `{ user_id, username, full_name, role }` ou 401).
-- [ ] Front : `credentials: 'include'` dans `request()` de `api.js` ; `src/services/auth.js` avec un état réactif simple (`Vue.reactive` / `ref`) qui contient `user` ; `LoginView` appelle l'API et affiche l'erreur ; `LogoutView` ; nom et rôle de l'utilisateur dans `AppNavbar`.
+- [x] Serveur : `repositories/userRepository.js` (`getByUsername`, `getById`, ne jamais renvoyer `password_hash` au client).
+- [x] `utils/passport.js` : `LocalStrategy` avec `bcrypt.compare` et `serializeUser`/`deserializeUser` sur `user_id` ; refuser si `is_active = false`.
+- [x] `server.js` : `express-session` (secret dans `.env` → `SESSION_SECRET`, à ajouter à `.env.example`), `passport.initialize()`, `passport.session()`, `cors({ origin: <url du front>, credentials: true })`.
+- [x] `controllers/authController.js` : `POST /api/auth/login`, `POST /api/auth/logout`, `GET /api/auth/me` (renvoie `{ user_id, username, full_name, role }` ou 401).
+- [x] Front : `credentials: 'include'` dans `request()` de `api.js` ; `src/services/auth.js` avec un état réactif simple (`Vue.reactive` / `ref`) qui contient `user` ; `LoginView` appelle l'API et affiche l'erreur ; `LogoutView` ; nom et rôle de l'utilisateur dans `AppNavbar`.
 
 ### A2 – Autorisation · même branche
-- [ ] `middleware/auth.js` : `requireLogin` (401) et `requireRole(...roles)` (403), selon le contrat des Règles communes.
-- [ ] Les appliquer sur **toutes** les routes d'écriture (treatment centers, collection points, waste types, collections) une fois que J1/J2 sont mergés.
-- [ ] Front : `meta: { requiresRole: 'manager' }` sur les routes `/.../new` et `/.../edit` + `router.beforeEach` qui redirige vers `/login` ; masquer les boutons Edit/Delete/New pour un visiteur ou un driver (`ItemActions.vue`).
+- [x] `middleware/auth.js` : `requireLogin` (401) et `requireRole(...roles)` (403), selon le contrat des Règles communes.
+- [x] Appliqué sur treatment centers et collection points. **Jules : ajoute `requireRole('manager')` sur tes POST/PUT/DELETE (waste types, collections)** comme dans `treatmentCenterController.js`.
+- [x] Front : `router.beforeEach` : toute route qui finit par `/new` ou `/edit` est réservée au manager, qui redirige vers `/login` ; masquer les boutons Edit/Delete/New pour un visiteur ou un driver (`ItemActions.vue`).
 
 ### A3 – UC-B « Carry out a collection round » (driver) · branche `feature/driver-round` · après J2
 - [ ] Serveur : `PATCH /api/collections/:id/status` (`requireLogin`) avec transitions autorisées `planned → in_progress → completed`, et `cancelled` pour un manager seulement (sinon 400/403). `GET /api/collections/mine` : collectes dont `driver_name = full_name` de l'utilisateur connecté, triées par date.
