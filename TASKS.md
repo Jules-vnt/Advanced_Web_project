@@ -70,7 +70,15 @@ Pour une bonne note, le prof veut de la **logique métier au-delà du CRUD** (pa
 
 ### J3 – Diagrammes · branche `docs/diagrams-jules`
 - [x] **03/12** : diagramme de composants de Jules (vue `Collection*View` → `api.js` → `collectionController` → `collectionRepository` → MySQL), en PDF dans `docs/diagrams/component_jules_venot.pdf`.
-- [ ] **09/12** : mettre à jour ses wireframe / activité / séquence (`docs/diagrams/src/jules_*.mmd`) pour qu'ils collent aux vraies routes et vues.
+- [ ] **09/12** : mettre à jour ses wireframe / activité / séquence (`docs/diagrams/src/jules_*.mmd`) pour qu'ils collent aux vraies routes et vues. À corriger :
+  - `jules_sequence.mmd` appelle `isDriverBooked(driver, date)` et renvoie un **409 « driver already booked »** (flux 5b) : ce n'est pas dans le code. Soit on l'enlève, soit Jules le code.
+  - `jules_activity.mmd` a la branche « yes (5b) → driver already booked » : même chose.
+  - Ajouter ce que fait vraiment le serveur : validation (`validate` + `validateWastes`), `requireRole('manager')`, transaction `create`/`update` avec les lignes `wastes`.
+  - Régénérer `member_jules_venot.pdf` (`docs/diagrams/src/export_pdf.py`).
+- [ ] **Avant le 17/12** : relire ce qu'Amadéo a ajouté dans **tes** fichiers, car on peut t'interroger dessus :
+  - `wasteTypeController.js` et `collectionController.js` : `requireRole('manager')` sur POST / PUT / DELETE (ta branche partait d'avant `middleware/auth.js`).
+  - `collectionController.js` : `validateWastes()` extrait de ton `validate()`, `GET /mine` (placé avant `/:id`), `PATCH /:id/status` avec la table `NEXT_STATUS` des transitions.
+  - `collectionRepository.js` : `findByDriver(driverName)` et `setStatus(id, status, wastes)` (statut + lignes de déchets dans une transaction).
 
 ---
 
@@ -97,8 +105,13 @@ Ajouter **à la fin** de `data/recycling.sql` (avec `DROP VIEW IF EXISTS` avant 
 - [x] Bonus : dans `TreatmentCenterView`, afficher la charge et le taux de recyclage du centre (`/api/stats/center-load?center_id=`).
 
 ### H4 – Diagrammes · branche `docs/diagrams-hadi`
-- [ ] Le diagramme de composants de Hadi est déjà fait. L'ajouter dans la section stats au 09/12.
-- [ ] **09/12** : mettre à jour ses wireframe / activité / séquence et le **diagramme de classes** du projet (ajouter `statsController`, `statsRepository` et les VIEW).
+- [ ] Après `git pull`, recharger `data/recycling.sql` : les 14 nouvelles collectes (oct. à déc.) **changent les chiffres** de la page Statistiques et de `TreatmentCenterView`. Vérifier que tout s'affiche bien.
+- [ ] **09/12** : ajouter la partie stats au diagramme de composants de Hadi (`StatsView` → `statsApi` → `statsController` → `statsRepository` → les 4 VIEW).
+- [ ] **09/12** : mettre à jour ses wireframe / activité / séquence (`hadi_*.mmd`) pour qu'ils collent au code. Par exemple, l'activité vérifie « Chosen center is_active? », alors que `collectionPointController` ne le vérifie pas : soit on l'enlève, soit Hadi le code. Régénérer `member_hadi_daccache.pdf`.
+- [ ] **09/12** : refaire le **diagramme de classes** (`class_diagram_recycling.pdf`) selon le découpage réel du code :
+  - il n'y a **pas** de `collectionWasteController` : les lignes de déchets passent par `collectionController` / `collectionRepository` ;
+  - ajouter `statsController`, `statsRepository` et les 4 VIEW, `authController`, `userRepository`, `utils/passport.js`, `middleware/auth.js` (`requireLogin`, `requireRole`) ;
+  - mettre les vraies méthodes des repositories (`findAll`, `findById`, `create`, `update`, `remove`, `findByDriver`, `setStatus`, ...).
 
 ---
 
@@ -108,6 +121,7 @@ Ajouter **à la fin** de `data/recycling.sql` (avec `DROP VIEW IF EXISTS` avant 
 - [x] Merger `origin/feature/hadi-crud` dans `main` (fait le 03/12).
 - [x] Merger `origin/docs/project-documents-update` et supprimer le doublon `docs/diagrams/Documents de projet.pdf` (garder `docs/project_documents.pdf`, généré par `docs/build_documents.py`).
 - [ ] Envoyer le mail au prof avec la TODO par développeur (ce fichier).
+- [ ] Prévenir Jules et Hadi : `git pull`, puis recharger la base (`mysql -u root -p < data/recycling.sql`), puis lire leur section de ce fichier.
 - [x] Diagramme de composants d'Amadéo → `docs/diagrams/component_amadeo_berthelot.pdf`.
 
 ### A1 – Authentification · branche `feature/auth` · avant le 09/12
@@ -131,10 +145,11 @@ Ajouter **à la fin** de `data/recycling.sql` (avec `DROP VIEW IF EXISTS` avant 
 - [x] **Gantt réel** (obligatoire pour l'examen) : basé sur les vraies responsabilités et dates de ce fichier et de `git log`.
 - [x] Ajouter tous les nouveaux PDF dans `SECTIONS` de `docs/build_documents.py` (composants ×3, classes, Gantt réel), relancer, vérifier le sommaire.
 - [x] README : routes de l'API (tableau méthode / URL / rôle), comptes de test, comment lancer.
+- [ ] **Entre le 09/12 et le 17/12**, une fois les diagrammes de Jules et Hadi à jour : relancer `docs/build_documents.py`, relire le PDF final en entier (sommaire, pages coupées) et ajouter les dernières tâches (diagrammes du 09/12, préparation) au Gantt réel (`docs/diagrams/src/gantt_actual.html`, écrit à la main à partir de `git log`).
 
 ---
 
 ## Avant l'examen (17/12) : tout le monde
-- [ ] `main` contient tout ; une install neuve (SQL → serveur → front) fonctionne en suivant le README.
+- [ ] `main` contient tout ; une install neuve (SQL → serveur → front) fonctionne en suivant le README. *(Vérifié le 03/12 pour le code ; à refaire après les derniers diagrammes.)*
 - [ ] Chacun sait expliquer **ses** routes et le parcours d'une requête, et sait ajouter un champ ou une route en direct (s'entraîner : ajouter une colonne à une table et la faire apparaître jusqu'au formulaire).
 - [ ] Chacun sait expliquer sa VIEW / JOIN / GROUP BY, la session, le hash bcrypt et la différence entre 401 et 403.
