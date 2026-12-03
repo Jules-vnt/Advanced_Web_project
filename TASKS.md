@@ -204,17 +204,17 @@ Le prof demande **1 use case par membre**. Jules a UC-A, Amadéo a UC-B (pages 2
 
 ### H9b – Compléter le diagramme de classes · branche `docs/class-diagram-relations` · avant le 09/12
 Les deux pages de `docs/diagrams/src/class_diagram.html` (`class_model.mmd`, `class_layers.mmd`) sont justes, mais la slide 50 de `oo_04a_UML` exige plus.
-- [ ] **Au moins un exemple de chaque relation**, avec une phrase de texte qui les nomme. Aujourd'hui il n'y a que des associations `-->` et des dépendances `..>` :
+- [x] **Au moins un exemple de chaque relation**, avec une phrase de texte qui les nomme. Aujourd'hui il n'y a que des associations `-->` et des dépendances `..>` :
   - **agrégation** : `TreatmentCenter "0..1" o-- "0..*" CollectionPoint` (le point survit à la suppression du centre : `SET NULL`) ;
   - **composition** : `Collection "1" *-- "0..*" CollectionWaste` et `CollectionPoint "1" *-- "0..*" Collection` (`CASCADE` : la partie disparaît avec le tout) ;
   - **héritage** : `LocalStrategy --|> Strategy` (passport) et `BusinessError --|> Error` (`utils/businessError.js`) ;
   - **association** (garder) : `Collection --> TreatmentCenter` (`RESTRICT`) ; **dépendance** (garder) : controller `..>` repository.
-- [ ] **Page 2, les objets centraux** : `server.js` (l'`app` express, les `app.use` des 6 routers, session, passport), `bcrypt`, `express-session`, le `pool` mysql2, `utils/businessError` (`BusinessError`, `sendError`), et la couche `logic/` : `roundLogic` (`NEXT_STATUS`, `findMine`, `changeStatus`) et `collectionLogic` (`STATUSES`, `validateWastes`). Les autres classes `logic/*` s'ajouteront après J7 et H10.
-- [ ] **`Collection`** : ajouter l'attribut `problem_note`.
-- [ ] **1 ou 2 classes futures** en stéréotype `<<future>>`, par exemple `NotificationService` (prévenir le manager quand un chauffeur signale un problème) ou `RouteOptimizer`.
-- [ ] Une **légende** (qui a fait quoi, couleur par membre) et quelques lignes de texte sous chaque page. Les composants Vue sont dans le fichier de Jules (J9).
-- [ ] Mettre à jour les `.mmd` et les blocs `<pre class="mermaid">` pareil, réexporter `class_diagram_recycling.pdf` (même nom), le relire, commiter, merger.
-- [ ] **Après H10** : revenir ajouter `treatmentCenterLogic`, `collectionPointLogic` et `statsLogic`, et réexporter.
+- [x] **Page 2, les objets centraux** : `server.js` (l'`app` express, les `app.use` des 6 routers, session, passport), `bcrypt`, `express-session`, le `pool` mysql2, `utils/businessError` (`BusinessError`, `sendError`), et la couche `logic/` : `roundLogic` (`NEXT_STATUS`, `findMine`, `changeStatus`) et `collectionLogic` (`STATUSES`, `validateWastes`). Les autres classes `logic/*` s'ajouteront après J7 et H10.
+- [x] **`Collection`** : ajouter l'attribut `problem_note`.
+- [x] **1 ou 2 classes futures** en stéréotype `<<future>>`, par exemple `NotificationService` (prévenir le manager quand un chauffeur signale un problème) ou `RouteOptimizer`.
+- [x] Une **légende** (qui a fait quoi, couleur par membre) et quelques lignes de texte sous chaque page. Les composants Vue sont dans le fichier de Jules (J9).
+- [x] Mettre à jour les `.mmd` et les blocs `<pre class="mermaid">` pareil, réexporter `class_diagram_recycling.pdf` (même nom), le relire, commiter, merger.
+- [x] **Après H10** : revenir ajouter `treatmentCenterLogic`, `collectionPointLogic` et `statsLogic`, et réexporter.
 
 ### H12 – Transitions du wireframe · branche `docs/wireframe-transitions-hadi` · avant le 09/12
 - [x] Dans la page wireframe de `docs/diagrams/src/member_hadi_daccache.html`, vérifier qu'il y a un encadré « → Transitions » (modèle : celui d'Amadéo) avec les vrais libellés : « New collection point » → formulaire, Save → fiche ou liste, 400 → message en haut du formulaire, Delete → confirmation → liste, Cancel → liste. L'ajouter ou le compléter.
