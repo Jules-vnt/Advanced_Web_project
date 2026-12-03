@@ -223,13 +223,13 @@ Les deux pages de `docs/diagrams/src/class_diagram.html` (`class_model.mmd`, `cl
 ### H10 – Couche logique pour les centres, les points et les stats · branche `feature/point-center-logic` · avant le 14/12
 Même travail que J7. **Modèle : `logic/roundLogic.js`.** Aujourd'hui, la logique est dans les controllers :
 `treatmentCenterController.js` (`validate`), `collectionPointController.js` (`POINT_TYPES`, `validate`, `checkCenter`), `statsController.js` (`validateCenterFilters`, `validateMonthFilters`).
-- [ ] **`logic/treatmentCenterLogic.js`** : déplacer `validate()` ; fonctions `list`, `get`, `create`, `update`, `remove`, `getCollectionPoints(id)`, avec `BusinessError(400 / 404, ...)` (reprendre les messages exacts).
-- [ ] **`logic/collectionPointLogic.js`** : déplacer `POINT_TYPES`, `validate()` et `checkCenter()` (il lance maintenant `BusinessError(400, 'Unknown treatment center')` ou `BusinessError(400, 'This treatment center is closed')`, en gardant la règle « un point garde son centre en modification ») ; fonctions `list`, `get`, `create`, `update`, `remove`, `getCollections(id)`.
-- [ ] **`logic/statsLogic.js`** : déplacer `validateCenterFilters` et `validateMonthFilters` (`BusinessError(400, ...)` si un filtre est invalide), et une fonction par statistique (`wasteByType`, `centerLoad`, `recyclingRate`, `monthly`).
-- [ ] Les 3 controllers deviennent HTTP seulement (exemple dans J7), avec `sendError` dans les `catch`, et n'importent plus de repository.
-- [ ] **Tester** : mêmes réponses qu'avant en curl (400, 404, 409 pour un centre qui a des collectes, 201, 200, 204), `/stats` et ses filtres s'affichent, `npm run lint`.
-- [ ] **Un commit par fichier de logique** (`refactor: treatment center rules moved to logic/treatmentCenterLogic.js`, etc.).
-- [ ] **Diagrammes** : ajouter les `xxxLogic` dans la séquence « Edit a treatment center » de Hadi et dans son diagramme de composants (`component_hadi_daccache.html`), puis dans le diagramme de classes (dernière case de H9b). Réexporter.
+- [x] **`logic/treatmentCenterLogic.js`** : déplacer `validate()` ; fonctions `list`, `get`, `create`, `update`, `remove`, `getCollectionPoints(id)`, avec `BusinessError(400 / 404, ...)` (reprendre les messages exacts).
+- [x] **`logic/collectionPointLogic.js`** : déplacer `POINT_TYPES`, `validate()` et `checkCenter()` (il lance maintenant `BusinessError(400, 'Unknown treatment center')` ou `BusinessError(400, 'This treatment center is closed')`, en gardant la règle « un point garde son centre en modification ») ; fonctions `list`, `get`, `create`, `update`, `remove`, `getCollections(id)`.
+- [x] **`logic/statsLogic.js`** : déplacer `validateCenterFilters` et `validateMonthFilters` (`BusinessError(400, ...)` si un filtre est invalide), et une fonction par statistique (`wasteByType`, `centerLoad`, `recyclingRate`, `monthly`).
+- [x] Les 3 controllers deviennent HTTP seulement (exemple dans J7), avec `sendError` dans les `catch`, et n'importent plus de repository.
+- [x] **Tester** : mêmes réponses qu'avant en curl (400, 404, 409 pour un centre qui a des collectes, 201, 200, 204), `/stats` et ses filtres s'affichent, `npm run lint`.
+- [x] **Un commit par fichier de logique** (`refactor: treatment center rules moved to logic/treatmentCenterLogic.js`, etc.).
+- [x] **Diagrammes** : ajouter les `xxxLogic` dans la séquence « Edit a treatment center » de Hadi et dans son diagramme de composants (`component_hadi_daccache.html`), puis dans le diagramme de classes (dernière case de H9b). Réexporter.
 
 ---
 
