@@ -86,6 +86,58 @@ module.exports = {
     return collection
   },
 
+  // Rounds of one driver (collection.driver_name = app_user.full_name), oldest first,
+  // with the city of the point, the total weight and the waste lines (driver round, UC-B)
+  async findByDriver(driverName) {
+    const [rows] = await pool.query(
+      `SELECT c.collection_id, c.point_id, c.center_id, c.collection_date,
+              c.vehicle_plate, c.driver_name, c.status,
+              p.name AS point_name, p.city AS point_city, t.name AS center_name,
+              COALESCE(SUM(cw.quantity_kg), 0) AS total_kg
+         FROM collection c
+         JOIN collection_point p ON p.point_id = c.point_id
+         JOIN treatment_center t ON t.center_id = c.center_id
+         LEFT JOIN collection_waste cw ON cw.collection_id = c.collection_id
+        WHERE c.driver_name = ?
+        GROUP BY c.collection_id
+        ORDER BY c.collection_date, c.collection_id`,
+      [driverName]
+    )
+    if (rows.length === 0) return rows
+    const [lines] = await pool.query(
+      `SELECT cw.collection_id, cw.waste_type_id, cw.quantity_kg, cw.is_sorted, w.label, w.color_code
+         FROM collection_waste cw
+         JOIN waste_type w ON w.waste_type_id = cw.waste_type_id
+        WHERE cw.collection_id IN (?)
+        ORDER BY w.label`,
+      [rows.map((c) => c.collection_id)]
+    )
+    for (const c of rows) {
+      c.wastes = lines.filter((l) => l.collection_id === c.collection_id).map(toWasteLine)
+    }
+    return rows
+  },
+
+  // Driver round: changes the status and, when `wastes` is given (end of the round),
+  // replaces the weighed waste lines too - all or nothing.
+  async setStatus(id, status, wastes) {
+    const conn = await pool.getConnection()
+    try {
+      await conn.beginTransaction()
+      await conn.query('UPDATE collection SET status = ? WHERE collection_id = ?', [status, id])
+      if (wastes) {
+        await conn.query('DELETE FROM collection_waste WHERE collection_id = ?', [id])
+        await insertWastes(conn, id, wastes)
+      }
+      await conn.commit()
+    } catch (err) {
+      await conn.rollback()
+      throw err
+    } finally {
+      conn.release()
+    }
+  },
+
   // Creates the collection and its waste lines together (all or nothing).
   // Returns the id of the new collection.
   async create(c) {

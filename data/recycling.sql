@@ -165,6 +165,44 @@ INSERT INTO collection_waste (collection_id, waste_type_id, quantity_kg, is_sort
 (7, 9, 115.00, TRUE);   -- Toulouse run 7: Electronics
 
 
+-- 5b. More collection rounds (October - December 2026, ids 11 to 24) and their waste,
+--     so the Statistics page has several months and the drivers have upcoming rounds
+INSERT INTO collection (point_id, center_id, collection_date, vehicle_plate, driver_name, status) VALUES
+(1, 1, '2026-10-06', 'AB-123-CD', 'Marc Dupont', 'completed'),
+(3, 2, '2026-10-08', 'EF-456-GH', 'Claire Vasseur', 'completed'),
+(8, 6, '2026-10-14', 'UV-678-WX', 'Julien Moreau', 'completed'),
+(9, 7, '2026-10-20', 'YZ-901-AB', 'Thomas Leroux', 'cancelled'),
+(4, 3, '2026-10-27', 'IJ-789-KL', 'Karim Benali', 'completed'),
+(2, 1, '2026-11-04', 'AB-123-CD', 'Marc Dupont', 'completed'),
+(10, 8, '2026-11-10', 'CD-234-EF', 'Nicolas Petit', 'completed'),
+(6, 4, '2026-11-17', 'MN-012-OP', 'Sophie Martin', 'completed'),
+(7, 5, '2026-11-24', 'QR-345-ST', 'Lucas Mercier', 'cancelled'),
+(5, 3, '2026-11-30', 'IJ-789-KL', 'Karim Benali', 'completed'),
+(1, 1, '2026-12-03', 'AB-123-CD', 'Marc Dupont', 'planned'),
+(2, 1, '2026-12-03', 'AB-123-CD', 'Marc Dupont', 'planned'),
+(3, 2, '2026-12-07', 'EF-456-GH', 'Claire Vasseur', 'planned'),
+(9, 7, '2026-12-10', 'YZ-901-AB', 'Thomas Leroux', 'planned');
+
+INSERT INTO collection_waste (collection_id, waste_type_id, quantity_kg, is_sorted) VALUES
+(11, 1, 410.00, TRUE),  -- Paris: PET Plastic
+(11, 5, 95.50, TRUE),   -- Paris: Aluminium cans
+(11, 10, 380.00, FALSE),-- Paris: Residual
+(12, 2, 640.00, TRUE),  -- Lyon: Glass
+(12, 4, 260.00, TRUE),  -- Lyon: Paper
+(13, 3, 720.00, TRUE),  -- Nantes: Cardboard
+(13, 8, 140.00, TRUE),  -- Nantes: Textiles
+(15, 6, 980.00, TRUE),  -- Marseille: Organic
+(15, 1, 300.00, FALSE), -- Marseille: PET Plastic, not sorted
+(16, 2, 910.00, TRUE),  -- Paris: Glass
+(16, 7, 35.00, TRUE),   -- Paris: Batteries
+(17, 3, 450.00, TRUE),  -- Strasbourg: Cardboard
+(17, 10, 290.00, FALSE),-- Strasbourg: Residual
+(18, 4, 530.00, TRUE),  -- Bordeaux: Paper
+(18, 9, 160.00, TRUE),  -- Bordeaux: Electronics
+(20, 6, 1150.00, TRUE), -- Marseille: Organic
+(20, 5, 120.00, TRUE);  -- Marseille: Aluminium cans
+
+
 -- 6. Users (11 records) - test password for every account: password123 (bcrypt hash)
 INSERT INTO app_user (username, email, password_hash, full_name, role, is_active, created_at) VALUES
 ('jvenot', 'jvenot@recycling.example', '$2b$10$aRxtoxziK6MoSmEyLWAvk.kra8fZiRB7CIgRYOCIkTWZfNMJ/KBHu', 'Jules Venot', 'manager', TRUE, '2026-09-03'),
