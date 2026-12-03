@@ -29,10 +29,7 @@
 | Jules | **J7** Couche logique : types de déchets et collectes | 14/12 | `feature/collection-logic` |
 | Jules | **J8** Règle 7a : le serveur refuse un centre fermé | 14/12 | `feature/collection-logic` (même branche) |
 | Jules | **J6** Comprendre ce qu'Amadéo a ajouté dans ses fichiers | 17/12 | aucune (lecture) |
-| Hadi | **H11** Son use case (UC-C) | 09/12 | `docs/use-case-points` |
-| Hadi | **H9b** Compléter le diagramme de classes (relations, objets centraux, classes futures) | 09/12 | `docs/class-diagram-relations` |
-| Hadi | **H12** Transitions de son wireframe | 09/12 | `docs/wireframe-transitions-hadi` |
-| Hadi | **H10** Couche logique : centres, points et stats | 14/12 | `feature/point-center-logic` |
+| Hadi | ✅ H9b, H10, H11, H12 faits et mergés le 03/12 (vérifiés par Amadéo : curl, navigateur, PDF) | – | – |
 | Amadéo | Merges des jalons, Gantt final, PDF final, installation neuve | 09/12, 14/12, 17/12 | – |
 | Tous | Préparation de l'examen (fin du fichier) | 17/12 | – |
 
@@ -292,14 +289,14 @@ Sources : planning `ESSCA_EFREI_Budapest_SzaboZs_2026Fall-v6.pdf`, slides `oo_04
 | `.gitignore`, README, au moins 2 commits par membre, plusieurs branches | ✅ | – |
 | Front et back connectés, CRUD complet, authentification (bcrypt) et autorisation | ✅ | – |
 | Logique métier au-delà du CRUD | ✅ stats (Hadi), tournée (Amadéo), règles 4a / 5a / 5b (Jules) | – |
-| *« NO LOGIC, NO SQL IN THE SERVERSIDE CONTROLLERS »* | ⚠️ fait pour la tournée ; reste dans les autres controllers | J7, H10 |
+| *« NO LOGIC, NO SQL IN THE SERVERSIDE CONTROLLERS »* | ⚠️ fait pour la tournée, les centres, les points et les stats ; restent les types de déchets et les collectes | J7 |
 | Git : `main` ne contient que des merges `--no-ff`, `main` + `develop` | ✅ depuis le 03/12 | règles 1 à 3 |
-| 1 use case par membre | ⚠️ UC-A (Jules), UC-B (Amadéo) ; rien pour Hadi | H11 |
+| 1 use case par membre | ✅ UC-A (Jules), UC-B (Amadéo), UC-C (Hadi) | – |
 | Wireframe, activité, séquence, composants par membre | ✅ | – |
-| Wireframes avec leurs transitions | ⚠️ Amadéo ✅ ; Jules et Hadi à compléter | J10, H12 |
-| Diagramme de classes : tous les objets JS, classes futures, chaque type de relation | ⚠️ modèle et serveur faits ; manquent le front, les objets centraux, les relations et les classes futures | J9, H9b |
-| Diagrammes à jour par rapport au code (09/12) | ✅ use cases, BD, diagrammes membres ; ⚠️ 7a côté serveur, couche logique dans les séquences | J8, J7, H10 |
-| PDF unique avec du texte | ✅ 22 pages ; à régénérer après les merges | Amadéo |
+| Wireframes avec leurs transitions | ⚠️ Amadéo et Hadi ✅ ; Jules à compléter | J10 |
+| Diagramme de classes : tous les objets JS, classes futures, chaque type de relation | ⚠️ modèle, serveur, objets centraux, les 5 relations et les classes futures faits (Hadi) ; manque le front | J9 |
+| Diagrammes à jour par rapport au code (09/12) | ✅ use cases, BD, diagrammes membres, couche logique de Hadi et d'Amadéo ; ⚠️ 7a côté serveur, couche logique de Jules | J8, J7 |
+| PDF unique avec du texte | ✅ régénéré le 03/12 avec le travail de Hadi ; à régénérer après J9 | Amadéo |
 | Gantt réel | ✅ à jour au 03/12 ; à compléter avant l'examen | Amadéo |
 
 ---
@@ -322,4 +319,5 @@ Sources : planning `ESSCA_EFREI_Budapest_SzaboZs_2026Fall-v6.pdf`, slides `oo_04
   - les 4 VIEW, l'API `/api/stats` avec filtres, la page `/stats` et l'encadré charge / recyclage d'un centre ;
   - règle « centre actif » pour les points de collecte (`checkCenter`, liste des centres actifs dans le formulaire) ;
   - diagrammes membres, diagramme de composants et diagramme de classes refaits d'après le code.
+- **03/12 au soir, Hadi** : couche logique (`treatmentCenterLogic`, `collectionPointLogic`, `statsLogic`), use case UC-C « Manage collection points », transitions de son wireframe, diagramme de classes complété (5 relations, objets centraux, classes futures, 3 pages).
 - **26/11, Hadi** : CRUD des centres de traitement et des points de collecte, sur lequel le reste du code a été calqué.
