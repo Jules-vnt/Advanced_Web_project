@@ -56,8 +56,8 @@ Sources : planning `ESSCA_EFREI_Budapest_SzaboZs_2026Fall-v6.pdf`, slides `oo_04
 | Wireframe, activité, séquence et composants par membre | ✅ les 3 membres sont à jour avec le code | – |
 | Wireframes : **transitions** entre écrans (quel bouton ouvre quelle page) | ⚠️ partiel | règle 8 |
 | Diagramme de classes : **toutes** les classes, y compris **tous les objets JS** (chaque composant Vue avec ses données et méthodes, router, App, utils, controllers, `server.js`, bcrypt...), des classes futures, et **au moins un exemple de chaque relation** (dépendance, association, agrégation, composition, héritage) | ⚠️ refait par Hadi (modèle, VIEW, serveur, `api.js` et `auth.js`), mais il manque les composants Vue, `server.js`, les objets centraux, les classes futures, et l'agrégation, la composition et l'héritage | H9b, J9 |
-| Diagrammes mis à jour selon le code réel (09/12) | ⚠️ use case global (« Manage users » n'existe pas, stats publiques), UC-B (page « My round », « Report a problem »), tables (`app_user` manque), ER (multiplicités) | A9, A10, J8 |
-| PDF unique avec **du texte, pas seulement des images** | ⚠️ les 2 pages des diagrammes de BD n'ont aucun texte ; `project_documents.pdf` n'est pas encore régénéré avec les nouveaux diagrammes | règle 8, A10, A6 |
+| Diagrammes mis à jour selon le code réel (09/12) | ✅ use case global, UC-A, UC-B, structure des tables et vue ER refaits d'après le code (A10). ⚠️ 7a côté serveur (J8), diagrammes de Jules et Hadi après J7 / H10 | J8, J10, H12 |
+| PDF unique avec **du texte, pas seulement des images** | ✅ use cases et BD avec du texte (A10). ⚠️ `project_documents.pdf` à régénérer après les derniers merges de Jules et Hadi | règle 8, A6 |
 | Gantt réel (*« who worked where »*) | ✅ à compléter en fin de projet | A6 |
 
 ---
@@ -422,17 +422,20 @@ De plus, `collection` n'a que 4 champs non-clé, alors que le prof en demande au
 - [x] **5a** : `window.confirm('No waste recorded: complete the round anyway?')` quand aucune ligne de déchet n'est saisie.
 - [x] README (routes et règles), puis diagrammes membres d'Amadéo (activité, séquence) mis à jour.
 
-### A10 – Diagrammes communs à refaire avec une source · branche `docs/shared-diagrams` · avant le 09/12
-`docs/diagrams/base_documents.pdf` et `data/recycling_diagrams.pdf` n'ont pas de source et ne collent plus au code.
-- [ ] **Use case global** :
-  - retirer « Manage users », qui n'existe pas ;
-  - « View recycling statistics » et la consultation des collectes sont **publiques** (visiteur), sans `«include» Log in`.
-- [ ] **UC-B** : la recréer en HTML avec les changements de A9.
-- [ ] **UC-A** : la recréer telle quelle, puisque la règle 7a est faite en J8.
-- [ ] **Base de données**, en Mermaid `erDiagram` avec du texte :
-  - **schéma des tables** : ajouter `app_user` (et `problem_note`) ; toutes les FK y figurent ;
-  - **ER** : ajouter `AppUser`, avec les attributs et les PK, et corriger les multiplicités. `TreatmentCenter` 0..1 — 0..n `CollectionPoint`, car `center_id` peut être NULL. `Collection` 1 — **0..n** `CollectionWaste`, car une tournée prévue n'a pas encore de déchets.
-- [ ] Mettre ces nouveaux PDF à la place des pages de `base_documents.pdf` dans `SECTIONS`. Régénérer aussi `data/recycling_diagrams.pdf`.
+### A10 – Diagrammes communs à refaire avec une source · branche `docs/shared-diagrams` · ✅ fait le 03/12
+`docs/diagrams/base_documents.pdf` et `data/recycling_diagrams.pdf` n'avaient pas de source et ne collaient plus au code. Ils sont remplacés par deux pages HTML (SVG écrit à la main, sans Mermaid), modifiables dans le dépôt :
+- [x] **Use case global** (`docs/diagrams/src/use_cases.html` → `docs/diagrams/use_cases.pdf`, page 1) :
+  - « Manage users » retiré ;
+  - les pages publiques (dont les collectes et les stats) n'incluent plus Log in ;
+  - acteurs Driver et Manager reliés au Visitor par généralisation ;
+  - les cas qui modifient des données `«include» Log in`.
+- [x] **UC-A** (page 2) : refaite selon le code, avec 4a, 5a, 5b (« Save anyway ») et 7a.
+  > **Jules** : 7a est marqué « to do » dans le PDF tant que J8 n'est pas fait. Après J8, enlever l'étiquette dans `use_cases.html` (ligne « 7a. ») et réexporter.
+- [x] **UC-B** (page 3) : page « My round », 2a, 3a, 3b, 5a (confirmation sans déchet) et l'extension Report a problem (`problem_note`).
+- [x] **Base de données** (`docs/diagrams/src/database.html` → `docs/diagrams/database.pdf`, copié dans `data/recycling_diagrams.pdf`), avec du texte :
+  - **vue conceptuelle** : `AppUser` ajouté, verbes et multiplicités corrigés (`TreatmentCenter` 0..1 — 0..* `CollectionPoint`, `Collection` 0..* — 0..* `WasteType` avec la classe d'association *Collection waste*) ;
+  - **structure des tables** : les 6 tables avec types, PK, FK, UK, NOT NULL, règles ON DELETE, `app_user` et `problem_note`.
+- [x] `SECTIONS` de `docs/build_documents.py` : `use_cases.pdf` et `database.pdf` à la place des pages 0 à 4 de `base_documents.pdf` (on ne garde que le Gantt prévu, page 5). `use_case_hadi_daccache.pdf` (H11) et `class_diagram_client.pdf` (J9) sont déjà dans la liste : ils seront ajoutés au PDF dès qu'ils existent.
 
 ### A6 – PDF final et Gantt · après les merges de Jules et Hadi (entre le 09/12 et le 14/12)
 - [ ] **Gantt réel** : dans `docs/diagrams/src/gantt_actual.html`, ajouter les tâches faites après le 03/12, d'après `git log --format='%ad %an %s' --date=short`. Il est écrit à la main, il ne se met pas à jour tout seul. Ensuite :
@@ -443,7 +446,7 @@ De plus, `collection` n'a que 4 champs non-clé, alors que le prof en demande au
   - Lancer `python3 docs/build_documents.py`.
   - Relire `docs/project_documents.pdf` en entier : le sommaire et les numéros de page, aucune page coupée, les diagrammes de Jules et Hadi à jour, le diagramme de classes refait.
   - Commiter et pousser.
-- [ ] **`SECTIONS`** de `docs/build_documents.py` : ajouter `use_case_hadi_daccache.pdf` (H11), `class_diagram_client.pdf` (J9) et les PDF de A10.
+- [x] **`SECTIONS`** de `docs/build_documents.py` : `use_case_hadi_daccache.pdf` (H11), `class_diagram_client.pdf` (J9) et les PDF de A10 ajoutés (fait en A10).
 - [ ] **Installation neuve** : `git clone` dans un dossier temporaire, puis suivre le README à la lettre (SQL, serveur, front). Tester en manager, en chauffeur et en visiteur, **avec Node 24**, la version du cours (`nvm use 24.20.0`).
 - [ ] Merger `develop` dans `main` (`--no-ff`) pour le jalon.
 
