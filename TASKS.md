@@ -196,11 +196,11 @@ Ordre conseillé : **H11 → H9b → H12** (avant le 09/12), puis **H10** (avant
 
 ### H11 – Use case de Hadi · branche `docs/use-case-points` · avant le 09/12
 Le prof demande **1 use case par membre**. Jules a UC-A, Amadéo a UC-B (pages 2 et 3 de `docs/diagrams/use_cases.pdf`), Hadi n'en a pas.
-- [ ] Créer `docs/diagrams/src/use_case_hadi_daccache.html` en copiant `docs/diagrams/src/use_cases.html` : garder l'en-tête, le CSS et **une seule** page, celle de UC-A (`<section class="page">` qui contient « UC-A »), puis la modifier :
+- [x] Créer `docs/diagrams/src/use_case_hadi_daccache.html` en copiant `docs/diagrams/src/use_cases.html` : garder l'en-tête, le CSS et **une seule** page, celle de UC-A (`<section class="page">` qui contient « UC-A »), puis la modifier :
   - **à gauche**, le diagramme en SVG : bonhomme Manager, cadre du système, ellipse du cas principal, ellipses `«include»` (Log in, saisir l'adresse et les coordonnées, choisir le centre de traitement) et `«extend»` (supprimer un point → ses collectes sont supprimées). Garder les classes CSS existantes ; déplacer les ellipses et les flèches en changeant leurs coordonnées ;
   - **à droite**, le tableau (ID / Name, Primary actor, Goal, Preconditions, Postconditions, Trigger), le scénario principal numéroté et les flux alternatifs (4a, 5a...).
-- [ ] Sujet : **UC-C « Manage collection points »** (manager), avec les **vraies** règles du code (`collectionPointController.js`, `CollectionPointFormView.vue`) : champs obligatoires et leurs messages, `point_type` dans `POINT_TYPES`, latitude / longitude, centre inconnu → 400 `Unknown treatment center`, centre fermé → 400 `This treatment center is closed` (un point garde son centre en modification), suppression → ses collectes partent aussi (`ON DELETE CASCADE`).
-- [ ] Exporter vers `docs/diagrams/use_case_hadi_daccache.pdf` (règle 7 ; même nom, le PDF global l'attend déjà), le relire, commiter (`docs: use case UC-C Manage collection points`), merger.
+- [x] Sujet : **UC-C « Manage collection points »** (manager), avec les **vraies** règles du code (`collectionPointController.js`, `CollectionPointFormView.vue`) : champs obligatoires et leurs messages, `point_type` dans `POINT_TYPES`, latitude / longitude, centre inconnu → 400 `Unknown treatment center`, centre fermé → 400 `This treatment center is closed` (un point garde son centre en modification), suppression → ses collectes partent aussi (`ON DELETE CASCADE`).
+- [x] Exporter vers `docs/diagrams/use_case_hadi_daccache.pdf` (règle 7 ; même nom, le PDF global l'attend déjà), le relire, commiter (`docs: use case UC-C Manage collection points`), merger.
 
 ### H9b – Compléter le diagramme de classes · branche `docs/class-diagram-relations` · avant le 09/12
 Les deux pages de `docs/diagrams/src/class_diagram.html` (`class_model.mmd`, `class_layers.mmd`) sont justes, mais la slide 50 de `oo_04a_UML` exige plus.
