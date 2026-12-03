@@ -30,6 +30,7 @@ sequenceDiagram
   participant A as api.js<br/>treatmentCentersApi
   participant MW as requireRole('manager')<br/>(session + passport)
   participant C as treatmentCenter<br/>Controller
+  participant L as treatmentCenter<br/>Logic
   participant Repo as treatmentCenter<br/>Repository
   participant DB as MySQL<br/>(recycling)
 
@@ -42,24 +43,29 @@ sequenceDiagram
   else req.user.role = 'manager'
     MW->>+C: next()
     deactivate MW
-    C->>C: validate(req.body)
+    C->>+L: update(5, req.body)
+    L->>L: validate(body)
     alt invalid (empty name or city, capacity < 0)
-      C-->>A: 400 { error: 'The name is required' }
+      L-->>C: throw BusinessError(400, 'The name is required')
+      C-->>A: sendError → 400 { error: 'The name is required' }
     else valid
-      C->>+Repo: update(5, req.body)
+      L->>+Repo: update(5, body)
       Repo->>+DB: UPDATE treatment_center SET name = ?, city = ?, …<br/>WHERE center_id = ?
       DB-->>-Repo: affectedRows
-      Repo-->>-C: 1 or 0
+      Repo-->>-L: 1 or 0
       alt 0 rows: no center with this id
-        C-->>A: 404 { error: 'Treatment center not found' }
+        L-->>C: throw BusinessError(404, 'Treatment center not found')
+        C-->>A: sendError → 404 { error }
       else 1 row updated
-        C->>+Repo: getById(5)
+        L->>+Repo: getById(5)
         Repo->>+DB: SELECT tc.*, point_count, collection_count<br/>WHERE center_id = ?
         DB-->>-Repo: row
-        Repo-->>-C: center
+        Repo-->>-L: center
+        L-->>C: center
         C-->>A: 200 OK + updated center (JSON)
       end
     end
+    deactivate L
     deactivate C
   end
   A-->>-V: the center, or throws Error(message) with err.status
@@ -70,4 +76,4 @@ sequenceDiagram
   end
   deactivate V
 
-  Note over C,DB: ? placeholders = parameterised query · a MySQL error<br/>goes through sendDbError (400 / 409 / 500)
+  Note over C,DB: controller = HTTP only · logic = rules, throws BusinessError · repository = SQL with ? placeholders<br/>sendError: a BusinessError keeps its status, a MySQL error goes through sendDbError (400 / 409 / 500)
