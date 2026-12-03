@@ -19,11 +19,9 @@ OUT = DOCS / 'project_documents.pdf'
 
 # (title, pdf file, pages of that file to keep or None for all). Missing files are skipped.
 SECTIONS = [
-    ('Use case diagram (overview)', 'base_documents.pdf', [0]),
-    ('Use case – Plan a collection (Manager)', 'base_documents.pdf', [1]),
-    ('Use case – Carry out a collection round (Driver)', 'base_documents.pdf', [2]),
-    ('Database – Table diagram (physical model)', 'base_documents.pdf', [3]),
-    ('Database – Conceptual view', 'base_documents.pdf', [4]),
+    ('Use case diagram (overview), UC-A Plan a collection, UC-B Carry out a collection round', 'use_cases.pdf', None),
+    ('Use case – Manage collection points (Hadi Daccache)', 'use_case_hadi_daccache.pdf', None),
+    ('Database – Conceptual view (ER) and table structure', 'database.pdf', None),
     ('Planned Gantt chart', 'base_documents.pdf', [5]),
     ('Actual Gantt chart (from the git history)', 'gantt_actual.pdf', None),
     ('Member diagrams – Amadeo Berthelot (wireframe, activity, sequence)', 'member_amadeo_berthelot.pdf', None),
@@ -33,6 +31,7 @@ SECTIONS = [
     ('Component diagram – Jules Venot', 'component_jules_venot.pdf', None),
     ('Component diagram – Hadi Daccache', 'component_hadi_daccache.pdf', None),
     ('Class diagram – whole project (controllers, repositories, model)', 'class_diagram_recycling.pdf', None),
+    ('Class diagram – client side (Vue components, router, services)', 'class_diagram_client.pdf', None),
 ]
 
 
