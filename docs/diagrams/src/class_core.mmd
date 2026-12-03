@@ -1,0 +1,123 @@
+---
+title: Class diagram 3/3 – Central objects, inheritance and future classes
+config:
+  theme: base
+  themeVariables:
+    fontFamily: Arial, sans-serif
+    fontSize: 12px
+    primaryColor: "#f4f4f4"
+    primaryBorderColor: "#3d4a42"
+    primaryTextColor: "#1f2a24"
+    lineColor: "#3d4a42"
+  class:
+    hideEmptyMembersBox: true
+---
+classDiagram
+  direction LR
+
+  class api_js["services/api.js"] {
+    <<front service · facade>>
+    treatmentCentersApi · collectionPointsApi
+    wasteTypesApi · collectionsApi
+    statsApi · authApi
+    request(path, options) credentials include
+  }
+  class auth_js["services/auth.js"] {
+    <<front service · observer>>
+    auth : reactive user, checked
+    loadUser() · login() · logout()
+    isManager() bool
+  }
+
+  class app["server.js : app"] {
+    <<express application>>
+    app.use(cors credentials true)
+    app.use(express.json())
+    app.use(session) · app.use(passport.session())
+    app.use('/api/...', 6 routers)
+    app.listen(PORT 9000)
+  }
+  class Router["express.Router"] {
+    <<library>>
+    get() · post() · put() · patch() · delete()
+  }
+  class expressSession["express-session"] {
+    <<library>>
+    secret : SESSION_SECRET
+    cookie connect.sid, httpOnly, 4 h
+    store : server memory
+  }
+  class passport {
+    <<library>>
+    use(strategy)
+    serializeUser(user_id)
+    deserializeUser(id) → req.user
+    authenticate('local')
+  }
+  class Strategy["passport.Strategy"] {
+    <<library>>
+    authenticate(req)
+  }
+  class LocalStrategy {
+    <<utils/passport.js>>
+    verify(username, password, done)
+  }
+  class bcrypt {
+    <<library>>
+    compare(password, password_hash) bool
+  }
+  class Error {
+    <<JavaScript>>
+    message
+  }
+  class BusinessError {
+    <<utils/businessError.js>>
+    status : 400, 403, 404, 409
+    constructor(status, message)
+  }
+  class Pool["mysql2 Pool"] {
+    <<singleton · utils/db.js>>
+    query(sql, params)
+    getConnection() for transactions
+  }
+
+  class NotificationService {
+    <<future>>
+    notifyManager(collection, problemNote)
+  }
+  class RouteOptimizer {
+    <<future>>
+    orderStops(points) shortest round
+  }
+
+  auth_js ..> api_js : authApi
+  api_js ..> app : fetch over HTTP, JSON
+  app "1" *-- "6" Router : app.use()
+  app ..> expressSession
+  app ..> passport
+  passport "1" o-- "1" LocalStrategy : passport.use()
+  LocalStrategy --|> Strategy
+  LocalStrategy ..> bcrypt : compare
+  BusinessError --|> Error
+  Router ..> BusinessError : sendError in catch
+  Router ..> Pool : through the repositories
+  NotificationService ..> Pool : reads the managers in app_user
+  RouteOptimizer ..> Pool : latitude, longitude of the points
+
+  note for NotificationService "Future: roundLogic.changeStatus() would call it<br>when a driver reports a problem"
+  note for RouteOptimizer "Future: orders the stops of My round<br>from the GPS coordinates of the points"
+
+  style api_js fill:#eeeeee,stroke:#3d4a42
+  style app fill:#eeeeee,stroke:#3d4a42
+  style Pool fill:#eeeeee,stroke:#3d4a42
+  style auth_js fill:#fde7cf,stroke:#9a5b1c
+  style LocalStrategy fill:#fde7cf,stroke:#9a5b1c
+  style BusinessError fill:#fde7cf,stroke:#9a5b1c
+  style Router fill:#ffffff,stroke:#8b958f
+  style expressSession fill:#ffffff,stroke:#8b958f
+  style passport fill:#ffffff,stroke:#8b958f
+  style Strategy fill:#ffffff,stroke:#8b958f
+  style bcrypt fill:#ffffff,stroke:#8b958f
+  style Error fill:#ffffff,stroke:#8b958f
+  style NotificationService fill:#ffffff,stroke:#6b746e,stroke-dasharray:5 4
+  style RouteOptimizer fill:#ffffff,stroke:#6b746e,stroke-dasharray:5 4

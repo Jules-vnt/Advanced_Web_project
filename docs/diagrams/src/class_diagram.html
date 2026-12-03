@@ -4,8 +4,9 @@
 <meta charset="utf-8">
 <title>Class diagram – Waste &amp; Recycling Management</title>
 <!--
-  Class diagram of the whole project, 2 pages (A4 landscape), drawn by Mermaid.
-  Sources: class_model.mmd and class_layers.mmd (same content as the two mermaid blocks below).
+  Class diagram of the server side and of the data model, 3 pages (A4 landscape), drawn by Mermaid.
+  Sources: class_model.mmd, class_layers.mmd and class_core.mmd (same content as the three mermaid blocks below).
+  The Vue components are in class_diagram_client.html (Jules Venot).
   Export:  python docs/diagrams/src/export_pdf.py docs/diagrams/src/class_diagram.html docs/diagrams/class_diagram_recycling.pdf
 -->
 <style>
@@ -24,23 +25,33 @@
   .mm svg { max-width: 100% !important; max-height: 100%; width: auto; height: auto; }
   /* Mermaid measures labels slightly too narrow: let the text overflow instead of being cut */
   .mm svg foreignObject { overflow: visible; }
+  .notes { display: grid; grid-template-columns: 1fr 245px; gap: 12px; margin: 4px 0 6px; font-size: 9.3px; line-height: 1.35; }
+  .notes p { margin: 0 0 2px; }
+  .legend { border: 1px solid #ccc; border-radius: 4px; padding: 4px 7px; font-size: 8.8px; color: #444; line-height: 1.5; }
+  .sw { display: inline-block; width: 14px; height: 9px; vertical-align: -1px; margin-right: 3px; border: 1.2px solid #3d4a42; }
+  .sw.hadi { background: #d6ecd2; border-color: #2e5a40; }
+  .sw.jules { background: #dbe7f6; border-color: #2c4a6e; }
+  .sw.amadeo { background: #fde7cf; border-color: #9a5b1c; }
+  .sw.shared { background: #eeeeee; }
+  .sw.lib { background: #fff; border-color: #8b958f; }
+  .sw.future { background: #fff; border-style: dashed; }
 </style>
 </head>
 <body>
 
 <!-- ======================= PAGE 1 — DATA MODEL ======================= -->
 <section class="page">
-  <div class="top"><span>Waste &amp; Recycling Management · Class diagram</span><span>1 / 2</span></div>
+  <div class="top"><span>Waste &amp; Recycling Management · Class diagram</span><span>1 / 3</span></div>
   <h1>Class diagram — Data model</h1>
-  <p class="sub">One class per table of <code>data/recycling.sql</code>, associations from the foreign keys (multiplicity + delete rule), and the 4 statistics VIEWs (<code>&lt;&lt;view&gt;&gt;</code>) used by <code>/api/stats</code></p>
+  <p class="sub">One class per table of <code>data/recycling.sql</code>, the relations come from the foreign keys (multiplicity + delete rule), and the 4 statistics VIEWs (<code>&lt;&lt;view&gt;&gt;</code>) used by <code>/api/stats</code></p>
   <div class="body mm"><pre class="mermaid">---
 config:
   theme: base
   themeVariables:
     fontFamily: Arial, sans-serif
     fontSize: 13px
-    primaryColor: &quot;#e3efe7&quot;
-    primaryBorderColor: &quot;#2e5a40&quot;
+    primaryColor: &quot;#f4f4f4&quot;
+    primaryBorderColor: &quot;#3d4a42&quot;
     primaryTextColor: &quot;#1f2a24&quot;
     lineColor: &quot;#3d4a42&quot;
   class:
@@ -78,6 +89,7 @@ classDiagram
     vehicle_plate : VARCHAR 15
     driver_name : VARCHAR 100
     status : ENUM planned, in_progress, completed, cancelled
+    problem_note : VARCHAR 255 nullable
   }
   class CollectionWaste {
     &lt;&lt;association class collection_waste&gt;&gt;
@@ -107,11 +119,11 @@ classDiagram
     created_at : DATE
   }
 
-  CollectionPoint &quot;0..*&quot; --&gt; &quot;0..1&quot; TreatmentCenter : center_id · ON DELETE SET NULL
-  Collection &quot;0..*&quot; --&gt; &quot;1&quot; CollectionPoint : point_id · ON DELETE CASCADE
-  Collection &quot;0..*&quot; --&gt; &quot;1&quot; TreatmentCenter : center_id · ON DELETE RESTRICT → 409
-  CollectionWaste &quot;0..*&quot; --&gt; &quot;1&quot; Collection : ON DELETE CASCADE
-  CollectionWaste &quot;0..*&quot; --&gt; &quot;1&quot; WasteType : ON DELETE RESTRICT → 409
+  TreatmentCenter &quot;0..1&quot; o-- &quot;0..*&quot; CollectionPoint : aggregation · ON DELETE SET NULL
+  CollectionPoint &quot;1&quot; *-- &quot;0..*&quot; Collection : composition · ON DELETE CASCADE
+  Collection &quot;1&quot; *-- &quot;0..*&quot; CollectionWaste : composition · ON DELETE CASCADE
+  Collection &quot;0..*&quot; --&gt; &quot;1&quot; TreatmentCenter : association · ON DELETE RESTRICT → 409
+  CollectionWaste &quot;0..*&quot; --&gt; &quot;1&quot; WasteType : association · ON DELETE RESTRICT → 409
   Collection ..&gt; AppUser : driver_name = full_name, no FK
 
   class VWasteByType[&quot;v_waste_by_type&quot;] {
@@ -152,23 +164,41 @@ classDiagram
 
   note for CollectionWaste &quot;Association class Collection–WasteType&lt;br&gt;PK = (collection_id, waste_type_id)&quot;
   note for AppUser &quot;A driver's round:&lt;br&gt;collection.driver_name = app_user.full_name&quot;
+
+  style TreatmentCenter fill:#d6ecd2,stroke:#2e5a40
+  style CollectionPoint fill:#d6ecd2,stroke:#2e5a40
+  style VWasteByType fill:#d6ecd2,stroke:#2e5a40
+  style VCenterLoad fill:#d6ecd2,stroke:#2e5a40
+  style VRecyclingRate fill:#d6ecd2,stroke:#2e5a40
+  style VMonthlyCollections fill:#d6ecd2,stroke:#2e5a40
+  style Collection fill:#dbe7f6,stroke:#2c4a6e
+  style CollectionWaste fill:#dbe7f6,stroke:#2c4a6e
+  style WasteType fill:#dbe7f6,stroke:#2c4a6e
+  style AppUser fill:#fde7cf,stroke:#9a5b1c
 </pre></div>
-  <div class="foot"><span>Source: docs/diagrams/src/class_model.mmd (Mermaid) · solid arrow = FK association · dashed arrow = dependency (view reads the table)</span><span>ESSCA × EFREI Budapest — Fall 2026</span></div>
+  <div class="notes">
+    <div>
+      <p><b>The four kinds of relation</b>, chosen from the <code>ON DELETE</code> rule of each foreign key:</p>
+      <p><b>Aggregation</b> (hollow diamond): a <code>CollectionPoint</code> can live without its <code>TreatmentCenter</code>; deleting the center only sets <code>center_id</code> to NULL. <b>Composition</b> (filled diamond): a <code>Collection</code> belongs to its point, and a <code>CollectionWaste</code> line to its collection; <code>ON DELETE CASCADE</code> deletes the parts with the whole. <b>Association</b> (arrow): a collection and a waste line only refer to a center and a waste type; <code>ON DELETE RESTRICT</code> makes MySQL refuse the delete, answered as 409. <b>Dependency</b> (dashed): each VIEW reads the tables, and a driver is linked by name, without a foreign key.</p>
+    </div>
+    <div class="legend"><b>Who made what</b><br><span class="sw hadi"></span>Hadi Daccache · <span class="sw jules"></span>Jules Venot · <span class="sw amadeo"></span>Amadeo Berthelot<br>The SQL file is shared; the colour shows who built the CRUD or the feature on the table.</div>
+  </div>
+  <div class="foot"><span>Source: docs/diagrams/src/class_model.mmd (Mermaid)</span><span>ESSCA × EFREI Budapest — Fall 2026</span></div>
 </section>
 
-<!-- ======================= PAGE 2 — SERVER AND FRONT LAYERS ======================= -->
+<!-- ======================= PAGE 2 — SERVER LAYERS ======================= -->
 <section class="page">
-  <div class="top"><span>Waste &amp; Recycling Management · Class diagram</span><span>2 / 2</span></div>
-  <h1>Class diagram — Server and front layers</h1>
-  <p class="sub">Request path: Vue page → <code>services/api.js</code> → controller (<code>express.Router</code>, validation, HTTP codes) → repository (parameterised SQL only) → <code>utils/db.js</code> → MySQL</p>
+  <div class="top"><span>Waste &amp; Recycling Management · Class diagram</span><span>2 / 3</span></div>
+  <h1>Class diagram — Server layers</h1>
+  <p class="sub">Each file of <code>webapp_serverside</code> is a module, drawn as a class with its exported functions. Request path: controller (<code>express.Router</code>) → logic → repository → <code>utils/db.js</code> → MySQL</p>
   <div class="body mm"><pre class="mermaid">---
 config:
   theme: base
   themeVariables:
     fontFamily: Arial, sans-serif
     fontSize: 12px
-    primaryColor: &quot;#e3efe7&quot;
-    primaryBorderColor: &quot;#2e5a40&quot;
+    primaryColor: &quot;#f4f4f4&quot;
+    primaryBorderColor: &quot;#3d4a42&quot;
     primaryTextColor: &quot;#1f2a24&quot;
     lineColor: &quot;#3d4a42&quot;
   class:
@@ -176,25 +206,6 @@ config:
 ---
 classDiagram
   direction LR
-
-  class api_js[&quot;services/api.js&quot;] {
-    &lt;&lt;front service&gt;&gt;
-    treatmentCentersApi
-    collectionPointsApi
-    wasteTypesApi
-    collectionsApi
-    statsApi
-    authApi
-    request(path, options) credentials include
-  }
-  class auth_js[&quot;services/auth.js&quot;] {
-    &lt;&lt;front service&gt;&gt;
-    auth : reactive user, checked
-    loadUser()
-    login(username, password)
-    logout()
-    isManager() bool
-  }
 
   class authController {
     &lt;&lt;controller&gt;&gt;
@@ -205,135 +216,324 @@ classDiagram
   }
   class treatmentCenterController {
     &lt;&lt;controller&gt;&gt;
-    GET / and /:id
-    GET /:id/collection-points
+    GET / · /:id · /:id/collection-points
     POST / · PUT /:id · DELETE /:id  manager
-    validate(c) string
   }
   class collectionPointController {
     &lt;&lt;controller&gt;&gt;
-    GET / and /:id
-    GET /:id/collections
+    GET / · /:id · /:id/collections
     POST / · PUT /:id · DELETE /:id  manager
-    validate(p) string
-    checkCenter(centerId, keptCenterId) string
+  }
+  class statsController {
+    &lt;&lt;controller&gt;&gt;
+    GET /waste-by-type
+    GET /center-load · /recycling-rate
+    GET /monthly
   }
   class wasteTypeController {
     &lt;&lt;controller&gt;&gt;
     GET / and /:id
     POST / · PUT /:id · DELETE /:id  manager
-    validate(w) string
+    CATEGORIES · validate(w)
   }
   class collectionController {
     &lt;&lt;controller&gt;&gt;
-    GET / and /:id
-    GET /mine  logged in
+    GET / · /:id · /mine
     POST / · PUT /:id · DELETE /:id  manager
     PATCH /:id/status  logged in
-    NEXT_STATUS transitions
-    validate(c) string
-    validateWastes(wastes) string
+    validate(c)
   }
-  class statsController {
-    &lt;&lt;controller&gt;&gt;
-    GET /waste-by-type
-    GET /center-load ?city= &amp;center_id=
-    GET /recycling-rate ?city= &amp;center_id=
-    GET /monthly ?from= &amp;to=
-    validateCenterFilters(query) string
-    validateMonthFilters(query) string
+
+  class treatmentCenterLogic {
+    &lt;&lt;logic&gt;&gt;
+    validate(c)
+    list() · get(id)
+    getCollectionPoints(id)
+    create(body) · update(id, body)
+    remove(id) 409 if collections
+  }
+  class collectionPointLogic {
+    &lt;&lt;logic&gt;&gt;
+    POINT_TYPES
+    validate(p)
+    checkCenter(centerId, keptCenterId)
+    list() · get(id) · getCollections(id)
+    create(body) · update(id, body)
+    remove(id)
+  }
+  class statsLogic {
+    &lt;&lt;logic&gt;&gt;
+    validateCenterFilters(query)
+    validateMonthFilters(query)
+    wasteByType() · centerLoad(query)
+    recyclingRate(query) · monthly(query)
+  }
+  class roundLogic {
+    &lt;&lt;logic&gt;&gt;
+    NEXT_STATUS : state machine
+    findMine(user)
+    changeStatus(user, id, status, wastes, note)
+  }
+  class collectionLogic {
+    &lt;&lt;logic&gt;&gt;
+    STATUSES
+    validateWastes(wastes)
   }
 
   class userRepository {
     &lt;&lt;repository&gt;&gt;
-    getByUsername(username) row
-    getById(id) public fields
+    getByUsername(username)
+    getById(id)
   }
   class treatmentCenterRepository {
     &lt;&lt;repository&gt;&gt;
-    getAll() / getById(id)
-    create(c) / update(id, c) / remove(id)
+    getAll() · getById(id)
+    create(c) · update(id, c) · remove(id)
   }
   class collectionPointRepository {
     &lt;&lt;repository&gt;&gt;
-    getAll() / getById(id)
+    getAll() · getById(id)
     getByCenter(centerId)
     getCollections(pointId)
-    create(p) / update(id, p) / remove(id)
-  }
-  class wasteTypeRepository {
-    &lt;&lt;repository&gt;&gt;
-    findAll() / findById(id)
-    create(w) / update(id, w) / remove(id)
-  }
-  class collectionRepository {
-    &lt;&lt;repository&gt;&gt;
-    findAll() / findById(id)
-    create(c) / update(id, c) transaction
-    remove(id)
-    findByDriver(driverName)
-    setStatus(id, status, wastes) transaction
-    isDriverBooked(driverName, date)
+    create(p) · update(id, p) · remove(id)
   }
   class statsRepository {
     &lt;&lt;repository&gt;&gt;
     selectFromView(view, conditions, orderBy)
-    wasteByType()
-    centerLoad(city, center_id)
-    recyclingRate(city, center_id)
-    monthly(from, to)
+    wasteByType() · centerLoad(f)
+    recyclingRate(f) · monthly(f)
+  }
+  class wasteTypeRepository {
+    &lt;&lt;repository&gt;&gt;
+    findAll() · findById(id)
+    create(w) · update(id, w) · remove(id)
+  }
+  class collectionRepository {
+    &lt;&lt;repository&gt;&gt;
+    findAll() · findById(id) · remove(id)
+    create(c) · update(id, c)  transaction
+    findByDriver(driverName)
+    setStatus(id, status, wastes, note)  transaction
+    isDriverBooked(driverName, date)
   }
 
   class middleware_auth[&quot;middleware/auth.js&quot;] {
     &lt;&lt;middleware&gt;&gt;
-    requireLogin(req, res, next) 401
+    requireLogin() 401
     requireRole(...roles) 401 / 403
   }
-  class utils_passport[&quot;utils/passport.js&quot;] {
-    &lt;&lt;config&gt;&gt;
-    LocalStrategy bcrypt.compare
-    serializeUser user_id
-    deserializeUser req.user
-  }
-  class utils_db[&quot;utils/db.js&quot;] {
-    &lt;&lt;pool&gt;&gt;
-    pool mysql2/promise, .env
+  class utils_businessError[&quot;utils/businessError.js&quot;] {
+    &lt;&lt;helper&gt;&gt;
+    BusinessError(status, message)
+    sendError(res, err, what)
   }
   class utils_sqlErrors[&quot;utils/sqlErrors.js&quot;] {
     &lt;&lt;helper&gt;&gt;
     sendDbError(res, err, what) 400 / 409 / 500
   }
+  class utils_db[&quot;utils/db.js&quot;] {
+    &lt;&lt;singleton&gt;&gt;
+    pool : mysql2/promise
+  }
 
-  auth_js ..&gt; api_js : authApi
-  api_js ..&gt; authController : HTTP
-  api_js ..&gt; treatmentCenterController : HTTP
-  api_js ..&gt; collectionPointController : HTTP
-  api_js ..&gt; wasteTypeController : HTTP
-  api_js ..&gt; collectionController : HTTP
-  api_js ..&gt; statsController : HTTP
+  treatmentCenterController ..&gt; treatmentCenterLogic
+  collectionPointController ..&gt; collectionPointLogic
+  statsController ..&gt; statsLogic
+  collectionController ..&gt; roundLogic : GET mine, PATCH status
+  collectionController ..&gt; collectionLogic
+  collectionController ..&gt; collectionRepository : until J7
+  wasteTypeController ..&gt; wasteTypeRepository : until J7
 
-  authController ..&gt; utils_passport
-  utils_passport ..&gt; userRepository
-  treatmentCenterController ..&gt; treatmentCenterRepository
-  treatmentCenterController ..&gt; collectionPointRepository : getByCenter
-  collectionPointController ..&gt; collectionPointRepository
-  collectionPointController ..&gt; treatmentCenterRepository : checkCenter
-  wasteTypeController ..&gt; wasteTypeRepository
-  collectionController ..&gt; collectionRepository
-  statsController ..&gt; statsRepository
+  treatmentCenterLogic ..&gt; treatmentCenterRepository
+  treatmentCenterLogic ..&gt; collectionPointRepository : getByCenter
+  collectionPointLogic ..&gt; collectionPointRepository
+  collectionPointLogic ..&gt; treatmentCenterRepository : checkCenter
+  statsLogic ..&gt; statsRepository
+  roundLogic ..&gt; collectionRepository
+  roundLogic ..&gt; collectionLogic : STATUSES, validateWastes
+  authController ..&gt; userRepository : via passport
+
+  treatmentCenterLogic ..&gt; utils_businessError : throw
+  collectionPointLogic ..&gt; utils_businessError : throw
+  statsLogic ..&gt; utils_businessError : throw
+  roundLogic ..&gt; utils_businessError : throw
+  utils_businessError ..&gt; utils_sqlErrors : not a BusinessError
 
   userRepository ..&gt; utils_db
   treatmentCenterRepository ..&gt; utils_db
   collectionPointRepository ..&gt; utils_db
+  statsRepository ..&gt; utils_db
   wasteTypeRepository ..&gt; utils_db
   collectionRepository ..&gt; utils_db
-  statsRepository ..&gt; utils_db
 
-  note for middleware_auth &quot;Used by the controllers: requireRole manager&lt;br&gt;on POST / PUT / DELETE, requireLogin on&lt;br&gt;GET /mine and PATCH status&quot;
-  note for utils_sqlErrors &quot;Called in the catch of every controller route&quot;
-  note for collectionController &quot;No collectionWasteController: waste lines are&lt;br&gt;saved by collectionController + collectionRepository&quot;
+  note for middleware_auth &quot;Placed before the route by the controllers:&lt;br&gt;requireRole('manager') on POST / PUT / DELETE,&lt;br&gt;requireLogin on GET /mine and PATCH status&quot;
+
+  style treatmentCenterController fill:#d6ecd2,stroke:#2e5a40
+  style collectionPointController fill:#d6ecd2,stroke:#2e5a40
+  style statsController fill:#d6ecd2,stroke:#2e5a40
+  style treatmentCenterLogic fill:#d6ecd2,stroke:#2e5a40
+  style collectionPointLogic fill:#d6ecd2,stroke:#2e5a40
+  style statsLogic fill:#d6ecd2,stroke:#2e5a40
+  style treatmentCenterRepository fill:#d6ecd2,stroke:#2e5a40
+  style collectionPointRepository fill:#d6ecd2,stroke:#2e5a40
+  style statsRepository fill:#d6ecd2,stroke:#2e5a40
+  style wasteTypeController fill:#dbe7f6,stroke:#2c4a6e
+  style collectionController fill:#dbe7f6,stroke:#2c4a6e
+  style wasteTypeRepository fill:#dbe7f6,stroke:#2c4a6e
+  style collectionRepository fill:#dbe7f6,stroke:#2c4a6e
+  style authController fill:#fde7cf,stroke:#9a5b1c
+  style userRepository fill:#fde7cf,stroke:#9a5b1c
+  style roundLogic fill:#fde7cf,stroke:#9a5b1c
+  style collectionLogic fill:#fde7cf,stroke:#9a5b1c
+  style middleware_auth fill:#fde7cf,stroke:#9a5b1c
+  style utils_businessError fill:#fde7cf,stroke:#9a5b1c
 </pre></div>
+  <div class="notes">
+    <div>
+      <p><b>Three layers</b> (slide 46 of <code>oo_01</code>: no logic and no SQL in the controllers). A <b>controller</b> only reads the request, calls one logic function and sends the HTTP answer. The <b>logic</b> checks the data and the business rules and throws a <code>BusinessError(status, message)</code> when one is broken. A <b>repository</b> only runs parameterised SQL (<code>?</code> placeholders). In the <code>catch</code>, <code>sendError</code> answers with the status of a <code>BusinessError</code>, or hands a MySQL error to <code>sendDbError</code> (foreign key → 400 or 409).</p>
+      <p>All the arrows are dependencies (<code>require</code>). The waste type routes and the collection form routes still call their repository directly; they move to the logic layer in task J7.</p>
+    </div>
+    <div class="legend"><b>Who made what</b><br><span class="sw hadi"></span>Hadi Daccache · <span class="sw jules"></span>Jules Venot<br><span class="sw amadeo"></span>Amadeo Berthelot · <span class="sw shared"></span>shared</div>
+  </div>
   <div class="foot"><span>Source: docs/diagrams/src/class_layers.mmd (Mermaid) · dashed arrow = &lt;&lt;use&gt;&gt; dependency</span><span>ESSCA × EFREI Budapest — Fall 2026</span></div>
+</section>
+
+<!-- ======================= PAGE 3 — CENTRAL OBJECTS ======================= -->
+<section class="page">
+  <div class="top"><span>Waste &amp; Recycling Management · Class diagram</span><span>3 / 3</span></div>
+  <h1>Class diagram — Central objects, inheritance and future classes</h1>
+  <p class="sub">The objects the whole application is built on: the Express <code>app</code>, the session, Passport, bcrypt, the MySQL pool, the error class, and the two front services. The Vue components are in the client class diagram (Jules Venot).</p>
+  <div class="body mm"><pre class="mermaid">---
+config:
+  theme: base
+  themeVariables:
+    fontFamily: Arial, sans-serif
+    fontSize: 12px
+    primaryColor: &quot;#f4f4f4&quot;
+    primaryBorderColor: &quot;#3d4a42&quot;
+    primaryTextColor: &quot;#1f2a24&quot;
+    lineColor: &quot;#3d4a42&quot;
+  class:
+    hideEmptyMembersBox: true
+---
+classDiagram
+  direction LR
+
+  class api_js[&quot;services/api.js&quot;] {
+    &lt;&lt;front service · facade&gt;&gt;
+    treatmentCentersApi · collectionPointsApi
+    wasteTypesApi · collectionsApi
+    statsApi · authApi
+    request(path, options) credentials include
+  }
+  class auth_js[&quot;services/auth.js&quot;] {
+    &lt;&lt;front service · observer&gt;&gt;
+    auth : reactive user, checked
+    loadUser() · login() · logout()
+    isManager() bool
+  }
+
+  class app[&quot;server.js : app&quot;] {
+    &lt;&lt;express application&gt;&gt;
+    app.use(cors credentials true)
+    app.use(express.json())
+    app.use(session) · app.use(passport.session())
+    app.use('/api/...', 6 routers)
+    app.listen(PORT 9000)
+  }
+  class Router[&quot;express.Router&quot;] {
+    &lt;&lt;library&gt;&gt;
+    get() · post() · put() · patch() · delete()
+  }
+  class expressSession[&quot;express-session&quot;] {
+    &lt;&lt;library&gt;&gt;
+    secret : SESSION_SECRET
+    cookie connect.sid, httpOnly, 4 h
+    store : server memory
+  }
+  class passport {
+    &lt;&lt;library&gt;&gt;
+    use(strategy)
+    serializeUser(user_id)
+    deserializeUser(id) → req.user
+    authenticate('local')
+  }
+  class Strategy[&quot;passport.Strategy&quot;] {
+    &lt;&lt;library&gt;&gt;
+    authenticate(req)
+  }
+  class LocalStrategy {
+    &lt;&lt;utils/passport.js&gt;&gt;
+    verify(username, password, done)
+  }
+  class bcrypt {
+    &lt;&lt;library&gt;&gt;
+    compare(password, password_hash) bool
+  }
+  class Error {
+    &lt;&lt;JavaScript&gt;&gt;
+    message
+  }
+  class BusinessError {
+    &lt;&lt;utils/businessError.js&gt;&gt;
+    status : 400, 403, 404, 409
+    constructor(status, message)
+  }
+  class Pool[&quot;mysql2 Pool&quot;] {
+    &lt;&lt;singleton · utils/db.js&gt;&gt;
+    query(sql, params)
+    getConnection() for transactions
+  }
+
+  class NotificationService {
+    &lt;&lt;future&gt;&gt;
+    notifyManager(collection, problemNote)
+  }
+  class RouteOptimizer {
+    &lt;&lt;future&gt;&gt;
+    orderStops(points) shortest round
+  }
+
+  auth_js ..&gt; api_js : authApi
+  api_js ..&gt; app : fetch over HTTP, JSON
+  app &quot;1&quot; *-- &quot;6&quot; Router : app.use()
+  app ..&gt; expressSession
+  app ..&gt; passport
+  passport &quot;1&quot; o-- &quot;1&quot; LocalStrategy : passport.use()
+  LocalStrategy --|&gt; Strategy
+  LocalStrategy ..&gt; bcrypt : compare
+  BusinessError --|&gt; Error
+  Router ..&gt; BusinessError : sendError in catch
+  Router ..&gt; Pool : through the repositories
+  NotificationService ..&gt; Pool : reads the managers in app_user
+  RouteOptimizer ..&gt; Pool : latitude, longitude of the points
+
+  note for NotificationService &quot;Future: roundLogic.changeStatus() would call it&lt;br&gt;when a driver reports a problem&quot;
+  note for RouteOptimizer &quot;Future: orders the stops of My round&lt;br&gt;from the GPS coordinates of the points&quot;
+
+  style api_js fill:#eeeeee,stroke:#3d4a42
+  style app fill:#eeeeee,stroke:#3d4a42
+  style Pool fill:#eeeeee,stroke:#3d4a42
+  style auth_js fill:#fde7cf,stroke:#9a5b1c
+  style LocalStrategy fill:#fde7cf,stroke:#9a5b1c
+  style BusinessError fill:#fde7cf,stroke:#9a5b1c
+  style Router fill:#ffffff,stroke:#8b958f
+  style expressSession fill:#ffffff,stroke:#8b958f
+  style passport fill:#ffffff,stroke:#8b958f
+  style Strategy fill:#ffffff,stroke:#8b958f
+  style bcrypt fill:#ffffff,stroke:#8b958f
+  style Error fill:#ffffff,stroke:#8b958f
+  style NotificationService fill:#ffffff,stroke:#6b746e,stroke-dasharray:5 4
+  style RouteOptimizer fill:#ffffff,stroke:#6b746e,stroke-dasharray:5 4
+</pre></div>
+  <div class="notes">
+    <div>
+      <p><b>Inheritance</b> (hollow triangle): <code>LocalStrategy</code> extends <code>passport.Strategy</code>, and <code>BusinessError</code> extends the JavaScript <code>Error</code>, so <code>sendError</code> can test <code>err instanceof BusinessError</code>. <b>Composition</b>: the <code>app</code> owns its 6 routers (<code>app.use</code>). <b>Aggregation</b>: Passport keeps the strategy given to <code>passport.use()</code>.</p>
+      <p><b>Patterns of the course</b>: Facade (<code>api.js</code> hides <code>fetch</code>), Observer (the reactive <code>auth</code> object), Singleton (the pool, cached by <code>require</code>), Strategy (<code>LocalStrategy</code>), Chain of Responsibility (the middlewares). <b>Future classes</b> (<code>&lt;&lt;future&gt;&gt;</code>, dashed border) are not coded yet.</p>
+    </div>
+    <div class="legend"><b>Who made what</b><br><span class="sw amadeo"></span>Amadeo Berthelot · <span class="sw shared"></span>shared<br><span class="sw lib"></span>library (npm or JavaScript)<br><span class="sw future"></span>future class, not coded</div>
+  </div>
+  <div class="foot"><span>Source: docs/diagrams/src/class_core.mmd (Mermaid) · solid line = relation · dashed arrow = dependency</span><span>ESSCA × EFREI Budapest — Fall 2026</span></div>
 </section>
 
 <script type="module">
