@@ -12,9 +12,9 @@ export const auth = reactive({
 // Ask the server whether our session cookie belongs to someone (called once, on page load)
 export async function loadUser() {
   try {
-    auth.user = await authApi.me()
+    auth.user = await authApi.me() // null for a visitor (204 No Content)
   } catch (err) {
-    auth.user = null // 401 = visitor, or the server is down
+    auth.user = null // the server is down: behave as a visitor
   }
   auth.checked = true
 }

@@ -29,6 +29,12 @@ const routes = [
     component: () => import('../views/TreatmentCentersView.vue')
   },
   {
+    path: '/my-round',
+    name: 'my-round',
+    component: () => import('../views/MyRoundView.vue'),
+    meta: { requiresLogin: true }
+  },
+  {
     path: '/login',
     name: 'login',
     component: () => import('../views/LoginView.vue')
@@ -61,6 +67,10 @@ router.beforeEach(async (to) => {
   }
   const managerOnly = to.path.endsWith('/new') || to.path.endsWith('/edit')
   if (managerOnly && !isManager()) {
+    return { path: '/login', query: { redirect: to.fullPath } }
+  }
+  // Pages for any logged-in user (e.g. /my-round)
+  if (to.meta.requiresLogin && !auth.user) {
     return { path: '/login', query: { redirect: to.fullPath } }
   }
 })
