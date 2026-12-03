@@ -53,8 +53,8 @@
           <label for="cp-center" class="form-label">Treatment center</label>
           <select id="cp-center" v-model="form.center_id" class="form-select">
             <option :value="null">None</option>
-            <option v-for="c in centers" :key="c.center_id" :value="c.center_id">
-              {{ c.name }}
+            <option v-for="c in centerChoices" :key="c.center_id" :value="c.center_id">
+              {{ c.name }}{{ c.is_active ? '' : ' (closed)' }}
             </option>
           </select>
         </div>
@@ -82,6 +82,7 @@ export default {
       section: sections.find((s) => s.name === 'collection-points'),
       types: pointTypes,
       centers: [],
+      keptCenterId: null, // center of the point when the edit page opened
       form: null,
       loading: false,
       error: null
@@ -93,6 +94,11 @@ export default {
     },
     backTo() {
       return this.isNew ? '/collection-points' : `/collection-points/${this.$route.params.id}`
+    },
+    // Business rule (checked again by the server): only active centers can be chosen,
+    // plus the center the point already has when editing (even if it closed since)
+    centerChoices() {
+      return this.centers.filter((c) => c.is_active || c.center_id === this.keptCenterId)
     }
   },
   methods: {
@@ -114,6 +120,7 @@ export default {
           return
         }
         const point = await collectionPointsApi.getById(this.$route.params.id)
+        this.keptCenterId = point.center_id
         // Only the editable columns (not center_name)
         this.form = {
           name: point.name,
