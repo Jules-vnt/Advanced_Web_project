@@ -4,6 +4,7 @@ const cors = require('cors')
 
 const treatmentCenterController = require('./controllers/treatmentCenterController')
 const collectionPointController = require('./controllers/collectionPointController')
+const statsController = require('./controllers/statsController')
 
 const app = express()
 app.use(cors())
@@ -15,6 +16,7 @@ app.use('/static', express.static(__dirname + '/static'))
 // API routes, e.g. http://localhost:9000/api/treatment-centers
 app.use('/api/treatment-centers', treatmentCenterController)
 app.use('/api/collection-points', collectionPointController)
+app.use('/api/stats', statsController)
 
 app.listen(process.env.PORT, () => {
   console.log(`Server listening on http://localhost:${process.env.PORT}`)
