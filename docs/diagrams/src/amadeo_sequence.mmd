@@ -29,6 +29,7 @@ sequenceDiagram
   participant V as MyRoundView<br/>(Vue page)
   participant MW as requireLogin<br/>(session + passport)
   participant C as collection<br/>Controller
+  participant L as roundLogic<br/>(logic layer)
   participant Repo as collection<br/>Repository
   participant DB as MySQL<br/>(recycling)
 
@@ -39,18 +40,23 @@ sequenceDiagram
   else req.user = Marc Dupont (driver)
     MW->>+C: next()
     deactivate MW
-    C->>C: validateWastes() – type set, kg > 0, no duplicate
-    C->>+Repo: findById(21)
+    C->>+L: changeStatus(req.user, 21, 'completed', wastes)
+    L->>L: validateWastes() – type set, kg > 0, no duplicate
+    L->>+Repo: findById(21)
     Repo->>+DB: SELECT … JOIN collection_point, treatment_center
     DB-->>-Repo: status in_progress, driver Marc Dupont
-    Repo-->>-C: collection
-    alt not his round / cancel by a driver
-      C-->>V: 403 "This round is not assigned to you"
-    else in_progress → completed allowed
-      C->>+Repo: setStatus(21, 'completed', wastes)
+    Repo-->>-L: collection
+    alt not his round / step not allowed
+      L-->>C: throw BusinessError(403 / 400)
+      C-->>V: sendError() → 403 "This round is not assigned to you"
+    else in_progress → completed allowed (NEXT_STATUS)
+      L->>+Repo: setStatus(21, 'completed', wastes)
       Repo->>+DB: BEGIN · UPDATE collection SET status<br/>DELETE + INSERT collection_waste · COMMIT
       DB-->>-Repo: ok
-      Repo-->>-C: done
+      Repo-->>-L: done
+      L->>+Repo: findById(21)
+      Repo-->>-L: updated collection + wastes
+      L-->>-C: updated collection
       C-->>V: 200 + updated collection (JSON)
       V-->>D: round moves to "Done" with its total kg
     end
@@ -58,4 +64,5 @@ sequenceDiagram
   end
   deactivate V
 
+  Note over C,L: The controller only does HTTP, the rules<br/>(own round, NEXT_STATUS, weights) are in roundLogic
   Note over Repo,DB: Any SQL error → ROLLBACK: neither the status<br/>nor the weights are saved (all or nothing)

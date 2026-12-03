@@ -21,14 +21,18 @@ flowchart TD
   S1 --> A2[Pick the next<br/>planned round]:::driver
   A2 --> D1{Point<br/>accessible?}:::decision
 
-  D1 -- "no (extension)" --> A9[Tell the manager]:::driver
-  A9 --> S9[The manager sets<br/>the round to<br/>“Cancelled”]:::system
+  D1 -- "no (extension)" --> A9[Click “Report a problem”<br/>and describe it]:::driver
+  A9 --> S9[PATCH …/status cancelled<br/>+ problem_note: own round?<br/>note given? → “Cancelled”]:::system
 
   D1 -- yes --> A3[Click<br/>“Start the round”]:::driver
   A3 --> S2[PATCH …/status<br/>in_progress: own round?<br/>planned → in_progress?]:::system
   S2 --> A4[Collect and weigh<br/>the waste]:::driver
   A4 --> A5[Click “Complete the round”<br/>enter type · kg · sorted per line]:::driver
-  A5 --> D2{Lines<br/>valid?}:::decision
+  A5 --> D4{At least one<br/>waste line?}:::decision
+  D4 -- "no (5a)" --> D5{“No waste recorded:<br/>complete anyway?”}:::decision
+  D5 -- "no" --> A5
+  D5 -- "yes (empty bin)" --> S4
+  D4 -- yes --> D2{Lines<br/>valid?}:::decision
   D2 -- "no (3a same type twice,<br/>3b kg ≤ 0)" --> S3[Show the error<br/>under the round]:::system
   S3 --> A5
   D2 -- yes --> S4[One transaction:<br/>status completed<br/>+ collection_waste rows]:::system

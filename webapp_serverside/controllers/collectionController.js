@@ -103,13 +103,13 @@ router.put('/:id', requireRole('manager'), async (req, res) => {
   }
 })
 
-// PATCH /api/collections/:id/status   body: { status, wastes? }
+// PATCH /api/collections/:id/status   body: { status, wastes?, problem_note? }
 // The rules of the round (who, which transition, weights) are in logic/roundLogic.js:
 // the controller only reads the request and sends the answer.
 router.patch('/:id/status', requireLogin, async (req, res) => {
-  const { status, wastes } = req.body || {}
+  const { status, wastes, problem_note } = req.body || {}
   try {
-    res.json(await roundLogic.changeStatus(req.user, req.params.id, status, wastes))
+    res.json(await roundLogic.changeStatus(req.user, req.params.id, status, wastes, problem_note))
   } catch (err) {
     sendError(res, err, 'collection')
   }
