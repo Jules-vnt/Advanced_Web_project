@@ -3,28 +3,10 @@ const express = require('express')
 const collectionRepository = require('../repositories/collectionRepository')
 const { sendDbError } = require('../utils/sqlErrors')
 const { requireLogin, requireRole } = require('../middleware/auth')
+// Status list and waste line check are business rules: they live in the logic layer
+const { STATUSES, validateWastes } = require('../logic/collectionLogic')
 
 const router = express.Router()
-
-// Same values as the collection.status ENUM (and src/enums/collectionStatuses.js on the front)
-const STATUSES = ['planned', 'in_progress', 'completed', 'cancelled']
-
-// Checks the waste lines [{ waste_type_id, quantity_kg, is_sorted }], or null if they are valid
-// (also used by PATCH /:id/status when a driver completes a round)
-function validateWastes(wastes) {
-  if (wastes != null && !Array.isArray(wastes)) return 'The wastes must be a list'
-  const seen = []
-  for (const w of wastes || []) {
-    if (!w.waste_type_id) return 'Each waste line needs a waste type'
-    if (isNaN(w.quantity_kg) || Number(w.quantity_kg) <= 0) {
-      return 'Each waste quantity must be more than 0 kg'
-    }
-    // (collection_id, waste_type_id) is the primary key of collection_waste
-    if (seen.includes(Number(w.waste_type_id))) return 'The same waste type is listed twice'
-    seen.push(Number(w.waste_type_id))
-  }
-  return null
-}
 
 // Returns an error message, or null if the body is valid
 function validate(c) {
