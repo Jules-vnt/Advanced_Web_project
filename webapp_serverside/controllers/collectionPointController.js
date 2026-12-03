@@ -2,6 +2,7 @@
 const express = require('express')
 const collectionPointRepository = require('../repositories/collectionPointRepository')
 const { sendDbError } = require('../utils/sqlErrors')
+const { requireRole } = require('../middleware/auth')
 
 const router = express.Router()
 
@@ -53,7 +54,7 @@ router.get('/:id/collections', async (req, res) => {
 })
 
 // POST /api/collection-points
-router.post('/', async (req, res) => {
+router.post('/', requireRole('manager'), async (req, res) => {
   const error = validate(req.body)
   if (error) {
     return res.status(400).json({ error })
@@ -67,7 +68,7 @@ router.post('/', async (req, res) => {
 })
 
 // PUT /api/collection-points/:id
-router.put('/:id', async (req, res) => {
+router.put('/:id', requireRole('manager'), async (req, res) => {
   const error = validate(req.body)
   if (error) {
     return res.status(400).json({ error })
@@ -84,7 +85,7 @@ router.put('/:id', async (req, res) => {
 })
 
 // DELETE /api/collection-points/:id (its collections are deleted too: ON DELETE CASCADE)
-router.delete('/:id', async (req, res) => {
+router.delete('/:id', requireRole('manager'), async (req, res) => {
   try {
     const deleted = await collectionPointRepository.remove(req.params.id)
     if (!deleted) {
