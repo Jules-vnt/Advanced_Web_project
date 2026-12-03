@@ -9,13 +9,29 @@
 
     <div class="container pb-5">
       <div class="list-toolbar">
-        <p class="text-muted mb-0">{{ wasteTypes.length }} waste types in the database.</p>
+        <p v-if="!loading && !error" class="text-muted mb-0">{{ wasteTypes.length }} waste types in the database.</p>
+        <p v-else class="mb-0"></p>
         <router-link to="/waste-types/new" class="btn-brand">
           <i class="bi bi-plus-lg" aria-hidden="true"></i> New waste type
         </router-link>
       </div>
 
-      <ul class="bins">
+      <!-- Waiting for the server -->
+      <div v-if="loading" class="text-center text-muted py-5">
+        <div class="spinner-border" role="status" aria-hidden="true"></div>
+        <p class="mt-2 mb-0">Loading the waste types...</p>
+      </div>
+
+      <!-- The server or the database did not answer -->
+      <div v-else-if="error" class="alert alert-danger" role="alert">
+        <i class="bi bi-exclamation-triangle" aria-hidden="true"></i>
+        Could not load the waste types: {{ error }}
+        <button type="button" class="btn btn-sm btn-outline-danger ms-2" @click="getAllData">
+          Try again
+        </button>
+      </div>
+
+      <ul v-else class="bins">
         <li
           v-for="w in wasteTypes"
           :key="w.waste_type_id"
@@ -48,6 +64,7 @@
               :id="w.waste_type_id"
               :name="w.label"
               class="bin-actions"
+              @deleted="getAllData"
             />
           </div>
         </li>
@@ -61,8 +78,8 @@ import sections from '@/sections'
 import PageHeader from '@/components/PageHeader.vue'
 import ItemActions from '@/components/ItemActions.vue'
 import wasteCategories from '@/enums/wasteCategories'
-// Fake JSON data: same field names as the waste_type table in recycling.sql
-import wasteTypesData from '../../../data/waste_types.json'
+// Data comes from MySQL through the server (GET /api/waste-types)
+import { wasteTypesApi } from '@/services/api'
 
 export default {
   name: 'WasteTypesView',
@@ -71,13 +88,22 @@ export default {
     return {
       section: sections.find((s) => s.name === 'waste-types'),
       wasteTypes: [],
-      icons: wasteCategories
+      icons: wasteCategories,
+      loading: true,
+      error: null
     }
   },
   methods: {
-    getAllData() {
-      // Later: replaced by a fetch() call to the server
-      this.wasteTypes = wasteTypesData
+    async getAllData() {
+      this.loading = true
+      this.error = null
+      try {
+        this.wasteTypes = await wasteTypesApi.getAll()
+      } catch (err) {
+        this.error = err.message
+      } finally {
+        this.loading = false
+      }
     }
   },
   created() {

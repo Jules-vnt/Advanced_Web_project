@@ -12,14 +12,22 @@
         <i class="bi bi-arrow-left" aria-hidden="true"></i> Back
       </router-link>
 
+      <div v-if="loading" class="text-center text-muted py-5">
+        <div class="spinner-border" role="status" aria-hidden="true"></div>
+      </div>
+
+      <div v-if="error" class="alert alert-danger" role="alert">
+        <i class="bi bi-exclamation-triangle" aria-hidden="true"></i> {{ error }}
+      </div>
+
       <EntityForm v-if="form" :cancel-to="backTo" @submit="submitForm">
         <div class="col-md-8">
           <label for="wt-label" class="form-label">Label</label>
-          <input id="wt-label" v-model="form.label" type="text" class="form-control" maxlength="100" />
+          <input id="wt-label" v-model="form.label" type="text" class="form-control" maxlength="80" required />
         </div>
         <div class="col-md-4">
           <label for="wt-category" class="form-label">Category</label>
-          <select id="wt-category" v-model="form.category" class="form-select">
+          <select id="wt-category" v-model="form.category" class="form-select" required>
             <option value="" disabled>Choose…</option>
             <option v-for="(icon, category) in categories" :key="category" :value="category">
               {{ category }}
@@ -42,7 +50,7 @@
         </div>
       </EntityForm>
 
-      <p v-else class="text-muted">There is no waste type with the ID {{ $route.params.id }}.</p>
+      <p v-else-if="!loading && !error" class="text-muted">There is no waste type with the ID {{ $route.params.id }}.</p>
     </div>
   </div>
 </template>
@@ -52,8 +60,8 @@ import sections from '@/sections'
 import PageHeader from '@/components/PageHeader.vue'
 import EntityForm from '@/components/EntityForm.vue'
 import wasteCategories from '@/enums/wasteCategories'
-// Fake JSON data: same field names as the waste_type table
-import wasteTypesData from '../../../data/waste_types.json'
+// New: POST /api/waste-types - Edit: GET then PUT /api/waste-types/:id
+import { wasteTypesApi } from '@/services/api'
 
 export default {
   name: 'WasteTypeFormView',
@@ -62,7 +70,9 @@ export default {
     return {
       section: sections.find((s) => s.name === 'waste-types'),
       categories: wasteCategories,
-      form: null
+      form: null,
+      loading: false,
+      error: null
     }
   },
   computed: {
@@ -74,7 +84,7 @@ export default {
     }
   },
   methods: {
-    getData() {
+    async getData() {
       if (this.isNew) {
         this.form = {
           label: '',
@@ -85,14 +95,37 @@ export default {
         }
         return
       }
-      // Later: replaced by a fetch() call to the server
-      const id = Number(this.$route.params.id)
-      const wasteType = wasteTypesData.find((w) => w.waste_type_id === id)
-      // Copy, so the form never changes the loaded data
-      this.form = wasteType ? { ...wasteType } : null
+      this.loading = true
+      try {
+        const wasteType = await wasteTypesApi.getById(this.$route.params.id)
+        // Only the editable columns (not the totals)
+        this.form = {
+          label: wasteType.label,
+          category: wasteType.category,
+          is_recyclable: !!wasteType.is_recyclable,
+          price_per_ton: wasteType.price_per_ton,
+          color_code: wasteType.color_code || '#2f5d43'
+        }
+      } catch (err) {
+        if (err.status !== 404) {
+          this.error = err.message
+        }
+        this.form = null
+      } finally {
+        this.loading = false
+      }
     },
-    submitForm() {
-      // Later: POST (new) or PUT (edit) request to the server. For now nothing happens.
+    async submitForm() {
+      this.error = null
+      try {
+        const saved = this.isNew
+          ? await wasteTypesApi.create(this.form)
+          : await wasteTypesApi.update(this.$route.params.id, this.form)
+        this.$router.push(`/waste-types/${saved.waste_type_id}`)
+      } catch (err) {
+        // e.g. 400 "The label is required"
+        this.error = err.message
+      }
     }
   },
   created() {
