@@ -210,23 +210,23 @@ Le diagramme d'activité de Hadi vérifie « Chosen center is_active? » avant d
 
 ### H7 – Diagrammes membres à jour · branche `docs/diagrams-hadi` · **avant le 09/12**
 Fichiers : `docs/diagrams/src/member_hadi_daccache.html`, `hadi_activity.mmd`, `hadi_sequence.mmd`. Voir la règle 8.
-- [ ] **Séquence** « Edit a treatment center ». À corriger :
+- [x] **Séquence** « Edit a treatment center ». À corriger :
   - `updateOne` → le vrai nom est `treatmentCenterRepository.update(id, c)` ;
   - ajouter l'étape `requireRole('manager')` (401 / 403) avant le controller ;
   - le 400 renvoie **un seul** message `{ error: 'The name is required' }`, pas une liste. Le front l'affiche dans l'alerte rouge en haut du formulaire, pas sous chaque champ ;
   - le front n'a pas de fonction `validate()` : il n'y a que les attributs `required` du HTML, la vraie validation est faite par le serveur ;
   - après l'UPDATE, le controller rappelle `getById` et renvoie le centre (200).
-- [ ] **Activité** « Add or edit a collection point » :
+- [x] **Activité** « Add or edit a collection point » :
   - « Chosen center is_active? » : à garder avec l'option A, à retirer avec l'option B ;
   - les erreurs s'affichent dans l'alerte en haut du formulaire (pas « under the field ») ;
   - la confirmation de suppression affiche le message générique de `ItemActions.vue` : `Delete <name>? This cannot be undone.` La suppression d'un point supprime bien ses collectes (`ON DELETE CASCADE`), mais la boîte de dialogue ne le dit pas ;
   - vérifier aussi les autres libellés.
-- [ ] **Wireframe** : le comparer aux vraies pages `/collection-points/new` et `/treatment-centers/:id/edit`, et le corriger.
-- [ ] **Exporter** `member_hadi_daccache.pdf`, le relire, commiter, merger.
+- [x] **Wireframe** : le comparer aux vraies pages `/collection-points/new` et `/treatment-centers/:id/edit`, et le corriger.
+- [x] **Exporter** `member_hadi_daccache.pdf`, le relire, commiter, merger.
 
 ### H8 – Diagramme de composants de Hadi, avec les stats · même branche · **avant le 09/12**
 Le PDF actuel `docs/diagrams/component_hadi_daccache.pdf` a été fait hors du dépôt : il n'a pas de source.
-- [ ] Le recréer en `docs/diagrams/src/component_hadi_daccache.html` :
+- [x] Le recréer en `docs/diagrams/src/component_hadi_daccache.html` :
   - **Point de départ** : copier le générateur de Jules, `docs/diagrams/src/component_jules_venot.html`. Ne changer que le titre et les tableaux `PACKAGES`, `BOXES`, `INTERFACES` et `LINKS`.
   - **Exemple de diagramme qui contient l'auth** : celui d'Amadéo (`component_amadeo_berthelot.html`).
   - **Contenu** : celui de l'ancien PDF (ouvre-le d'abord), c'est-à-dire :
@@ -237,7 +237,7 @@ Le PDF actuel `docs/diagrams/component_hadi_daccache.pdf` a été fait hors du d
     - MySQL.
   - **Ajouter la partie stats** : `StatsView` et `TreatmentCenterView` (encadré charge / recyclage) → `statsApi` → `statsController` → `statsRepository` → les 4 VIEW (`v_waste_by_type`, `v_center_load`, `v_recycling_rate`, `v_monthly_collections`).
   - **Montrer la protection** : `middleware/auth.js` sur les routes d'écriture.
-- [ ] L'exporter vers `docs/diagrams/component_hadi_daccache.pdf` (même nom, en remplaçant l'ancien) :
+- [x] L'exporter vers `docs/diagrams/component_hadi_daccache.pdf` (même nom, en remplaçant l'ancien) :
   ```
   python3 docs/diagrams/src/export_pdf.py docs/diagrams/src/component_hadi_daccache.html docs/diagrams/component_hadi_daccache.pdf
   ```
