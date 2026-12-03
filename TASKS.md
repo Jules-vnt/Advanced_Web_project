@@ -24,7 +24,7 @@
 
 | Qui | Tâche | Pour le | Branche |
 |---|---|---|---|
-| Jules | **J9** Diagramme de classes côté client (Vue) | 09/12 | `docs/class-diagram-client` |
+| Jules | ✅ **J9** Diagramme de classes côté client (Vue), fait le 03/12 | – | – |
 | Jules | **J10** Transitions de son wireframe | 09/12 | `docs/wireframe-transitions-jules` |
 | Jules | **J7** Couche logique : types de déchets et collectes | 14/12 | `feature/collection-logic` |
 | Jules | **J8** Règle 7a : le serveur refuse un centre fermé | 14/12 | `feature/collection-logic` (même branche) |
@@ -116,20 +116,20 @@ Ordre conseillé : **J9 → J10** (avant le 09/12), puis **J7 → J8** (avant le
 
 ### J9 – Diagramme de classes, côté client (Vue) · branche `docs/class-diagram-client` · avant le 09/12
 Le prof veut dans le diagramme de classes *« ALL js objects too »*. Hadi a fait le modèle et le serveur (`docs/diagrams/src/class_diagram.html`). Jules fait le front, dans un fichier séparé pour éviter les conflits.
-- [ ] Créer `docs/diagrams/src/class_diagram_client.html` en copiant `class_diagram.html` (même en-tête, CSS A4 paysage, script Mermaid qui fixe `window.__mermaidDone`). Diagramme en Mermaid `classDiagram`. Sur 2 pages si c'est trop grand : (1) les vues, (2) composants, router et services.
-- [ ] **Une classe par fichier**, en lisant le code pour avoir les noms exacts :
+- [x] Créer `docs/diagrams/src/class_diagram_client.html` en copiant `class_diagram.html` (même en-tête, CSS A4 paysage, script Mermaid qui fixe `window.__mermaidDone`). Diagramme en Mermaid `classDiagram`. Sur 2 pages si c'est trop grand : (1) les vues, (2) composants, router et services.
+- [x] **Une classe par fichier**, en lisant le code pour avoir les noms exacts :
   - `src/views/` (17 vues) : `CollectionFormView`, `CollectionPointFormView`, `CollectionPointView`, `CollectionPointsView`, `CollectionView`, `CollectionsView`, `HomeView`, `LoginView`, `LogoutView`, `MyRoundView`, `StatsView`, `TreatmentCenterFormView`, `TreatmentCenterView`, `TreatmentCentersView`, `WasteTypeFormView`, `WasteTypeView`, `WasteTypesView` ;
   - `src/components/` : `AppFooter`, `AppNavbar`, `EntityForm`, `ItemActions`, `PageHeader` ;
   - `App.vue`, `main.js`, `router/index.js`, `services/api.js` (`request`, `crud`, les objets `xxxApi`), `services/auth.js`, `sections.js`, `enums/*` (`collectionStatuses`, `pointTypes`, `wasteCategories`).
   - **Attributs** : les `props`, tout ce que renvoie `data()` et les `computed`. **Méthodes** : les `methods` et les hooks (`created`, `mounted`...).
-- [ ] **Au moins un exemple de chaque relation**, avec une phrase de texte qui les nomme :
+- [x] **Au moins un exemple de chaque relation**, avec une phrase de texte qui les nomme :
   - composition : `App *-- AppNavbar` (la barre n'existe pas sans l'application) ;
   - agrégation : `CollectionView o-- ItemActions` (un composant réutilisable, partagé par plusieurs vues) ;
   - dépendance : chaque vue `..>` `api.js` ;
   - association : vue `-->` `router` ;
   - héritage : chaque composant `--|>` `ComponentOptions` de Vue (une seule classe de base, pour ne pas surcharger le dessin).
-- [ ] Quelques lignes de texte sous chaque page, et une légende qui dit qui a fait quelle vue.
-- [ ] Exporter vers `docs/diagrams/class_diagram_client.pdf` (règle 7), le relire, commiter (`docs: client side class diagram (Vue components, router, services)`), merger. Le script du PDF global le prend déjà en compte.
+- [x] Quelques lignes de texte sous chaque page, et une légende qui dit qui a fait quelle vue.
+- [x] Exporter vers `docs/diagrams/class_diagram_client.pdf` (règle 7), le relire, commiter (`docs: client side class diagram (Vue components, router, services)`), merger. Le script du PDF global le prend déjà en compte.
 
 ### J10 – Transitions du wireframe · branche `docs/wireframe-transitions-jules` · avant le 09/12
 - [ ] Dans la page wireframe de `docs/diagrams/src/member_jules_venot.html`, ajouter un encadré « → Transitions » (modèle : la note « → Transitions » du wireframe d'Amadéo), avec les vrais libellés :
@@ -294,9 +294,9 @@ Sources : planning `ESSCA_EFREI_Budapest_SzaboZs_2026Fall-v6.pdf`, slides `oo_04
 | 1 use case par membre | ✅ UC-A (Jules), UC-B (Amadéo), UC-C (Hadi) | – |
 | Wireframe, activité, séquence, composants par membre | ✅ | – |
 | Wireframes avec leurs transitions | ⚠️ Amadéo et Hadi ✅ ; Jules à compléter | J10 |
-| Diagramme de classes : tous les objets JS, classes futures, chaque type de relation | ⚠️ modèle, serveur, objets centraux, les 5 relations et les classes futures faits (Hadi) ; manque le front | J9 |
+| Diagramme de classes : tous les objets JS, classes futures, chaque type de relation | ✅ modèle, serveur, objets centraux, les 5 relations et les classes futures (Hadi, 3 pages) ; front en 3 pages (Jules, `class_diagram_client.pdf`) | – |
 | Diagrammes à jour par rapport au code (09/12) | ✅ use cases, BD, diagrammes membres, couche logique de Hadi et d'Amadéo ; ⚠️ 7a côté serveur, couche logique de Jules | J8, J7 |
-| PDF unique avec du texte | ✅ régénéré le 03/12 avec le travail de Hadi ; à régénérer après J9 | Amadéo |
+| PDF unique avec du texte | ✅ régénéré le 03/12 avec le travail de Hadi et le diagramme de classes client de Jules | Amadéo |
 | Gantt réel | ✅ à jour au 03/12 ; à compléter avant l'examen | Amadéo |
 
 ---
