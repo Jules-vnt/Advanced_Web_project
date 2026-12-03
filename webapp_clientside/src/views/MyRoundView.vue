@@ -247,6 +247,10 @@ export default {
       this.lines.push({ waste_type_id: null, quantity_kg: null, is_sorted: true })
     },
     async complete(c) {
+      // UC-B 5a: an empty bin is possible, but the driver must confirm it
+      if (!this.lines.length && !window.confirm('No waste recorded: complete the round anyway?')) {
+        return
+      }
       if (await this.changeStatus(c, 'completed', this.lines)) {
         this.completing = null
       }
