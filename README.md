@@ -15,10 +15,12 @@ A database and web application to manage household waste collection and recyclin
 - `webapp_clientside/` – Vue.js frontend (see *Pages* below)
 - `webapp_serverside/` – Node.js / Express server (REST API on top of the MySQL database)
   - `server.js` – entry point, mounts the routes
-  - `utils/db.js` – MySQL connection pool (`mysql2/promise`), `utils/sqlErrors.js` – MySQL errors → 400 / 409
+  - `utils/db.js` – MySQL connection pool (`mysql2/promise`), `utils/sqlErrors.js` – MySQL errors → 400 / 409,
+    `utils/businessError.js` – `BusinessError` (a broken business rule) and `sendError()` for the controllers
   - `utils/passport.js` – login check (bcrypt), `middleware/auth.js` – `requireLogin` / `requireRole`
-  - `repositories/` – SQL queries, one file per table (+ `statsRepository` on the SQL views)
-  - `controllers/` – Express routes, one file per entity
+  - `repositories/` – SQL queries only, one file per table (+ `statsRepository` on the SQL views)
+  - `logic/` – business rules (validation, state of a round, who may do what), no SQL and no HTTP
+  - `controllers/` – Express routes only: read the request, call the logic, send the HTTP answer
 
 ## Database
 ```
@@ -27,6 +29,7 @@ mysql -u root -p < data/recycling.sql
 Test accounts (table `app_user`): every account uses the password `password123` (stored as a bcrypt hash).
 Managers: `jvenot`, `aberthelot`, `hdaccache` – drivers: `mdupont`, `cvasseur`, `kbenali`, ...
 `mdupont` (Marc Dupont) has two planned rounds on 3 December 2026 to try the driver round.
+Collections 14 and 19 were cancelled by their driver with a problem note (`collection.problem_note`).
 
 The end of the script creates 4 views used by the Statistics page (JOIN + GROUP BY):
 `v_waste_by_type`, `v_center_load`, `v_recycling_rate`, `v_monthly_collections`.
@@ -54,7 +57,7 @@ REST API (JSON). *Public* = visitors too, *login* = any logged-in user, *manager
 | `/api/collections` | `GET /`, `GET /:id` (with its waste lines) | public |
 | | `POST /`, `PUT /:id`, `DELETE /:id` (collection + waste lines in one transaction) | manager |
 | | `GET /mine` – rounds of the logged-in driver | login |
-| | `PATCH /:id/status` (body `{ status, wastes? }`) – driver round | login (own rounds; cancel = manager) |
+| | `PATCH /:id/status` (body `{ status, wastes?, problem_note? }`) – driver round | login (own rounds; a driver cancels only by reporting a problem) |
 | `/api/stats` | `GET /waste-by-type`, `/center-load`, `/recycling-rate`, `/monthly` (optional filters) | public |
 
 Errors come back as `{ "error": "..." }`: 400 invalid data, 401 not logged in, 403 wrong role or not your round,
@@ -71,8 +74,9 @@ A collection point can only be linked to an existing, active treatment center (4
   Not logged in → **401**, logged in without the right role → **403**.
 - Frontend: `services/auth.js` keeps the logged-in user; the navbar shows it, New/Edit/Delete buttons
   are hidden for visitors and drivers, and the router sends `.../new` and `.../edit` pages to `/login`.
-- Driver round: a driver starts a planned round (`planned → in_progress`) and completes it with the weighed
-  waste (`→ completed`); only a manager can cancel a round.
+- Driver round (rules in `logic/roundLogic.js`): a driver starts a planned round (`planned → in_progress`) and
+  completes it with the weighed waste (`→ completed`, confirmation asked when no waste is recorded).
+  He can cancel his own round only with "Report a problem" (`problem_note` required); a manager can cancel any round.
 
 ## Run the frontend
 ```
