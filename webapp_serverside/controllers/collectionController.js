@@ -5,6 +5,8 @@ const { sendDbError } = require('../utils/sqlErrors')
 const { requireLogin, requireRole } = require('../middleware/auth')
 // Status list and waste line check are business rules: they live in the logic layer
 const { STATUSES, validateWastes } = require('../logic/collectionLogic')
+const roundLogic = require('../logic/roundLogic')
+const { sendError } = require('../utils/businessError')
 
 const router = express.Router()
 
@@ -37,9 +39,9 @@ router.get('/', async (req, res) => {
 // Declared BEFORE '/:id', otherwise Express would read "mine" as an id.
 router.get('/mine', requireLogin, async (req, res) => {
   try {
-    res.json(await collectionRepository.findByDriver(req.user.full_name))
+    res.json(await roundLogic.findMine(req.user))
   } catch (err) {
-    sendDbError(res, err, 'collections')
+    sendError(res, err, 'collections')
   }
 })
 
@@ -101,49 +103,15 @@ router.put('/:id', requireRole('manager'), async (req, res) => {
   }
 })
 
-// Status changes allowed during a round. completed and cancelled are final.
-// Cancelling is a manager decision; a driver can only start and complete his own rounds.
-const NEXT_STATUS = {
-  planned: ['in_progress', 'cancelled'],
-  in_progress: ['completed', 'cancelled'],
-  completed: [],
-  cancelled: []
-}
-
 // PATCH /api/collections/:id/status   body: { status, wastes? }
-// wastes (the weighed waste) can be sent when the round is completed.
+// The rules of the round (who, which transition, weights) are in logic/roundLogic.js:
+// the controller only reads the request and sends the answer.
 router.patch('/:id/status', requireLogin, async (req, res) => {
   const { status, wastes } = req.body || {}
-  if (!STATUSES.includes(status)) {
-    return res.status(400).json({ error: 'The status must be one of: ' + STATUSES.join(', ') })
-  }
-  const wastesError = validateWastes(wastes)
-  if (wastesError) {
-    return res.status(400).json({ error: wastesError })
-  }
   try {
-    const collection = await collectionRepository.findById(req.params.id)
-    if (!collection) {
-      return res.status(404).json({ error: 'Collection not found' })
-    }
-    const isManager = req.user.role === 'manager'
-    // 403: a driver only works on the rounds assigned to him
-    if (!isManager && collection.driver_name !== req.user.full_name) {
-      return res.status(403).json({ error: 'This round is not assigned to you' })
-    }
-    if (status === 'cancelled' && !isManager) {
-      return res.status(403).json({ error: 'Only a manager can cancel a round' })
-    }
-    if (!NEXT_STATUS[collection.status].includes(status)) {
-      return res.status(400).json({ error: `A round that is "${collection.status}" cannot become "${status}"` })
-    }
-    if (wastes && status !== 'completed') {
-      return res.status(400).json({ error: 'The weights are entered when the round is completed' })
-    }
-    await collectionRepository.setStatus(req.params.id, status, wastes)
-    res.json(await collectionRepository.findById(req.params.id))
+    res.json(await roundLogic.changeStatus(req.user, req.params.id, status, wastes))
   } catch (err) {
-    sendDbError(res, err, 'collection')
+    sendError(res, err, 'collection')
   }
 })
 
