@@ -152,7 +152,7 @@ Les diagrammes de Jules (UC-A « Plan a collection ») décrivent 3 règles que 
 ### J5 – Diagrammes membres à jour · branche `docs/diagrams-jules` · **avant le 09/12**
 Fichiers : `docs/diagrams/src/member_jules_venot.html`, `jules_activity.mmd`, `jules_sequence.mmd`. Voir la règle 8.
 
-- [ ] **Séquence** « Save a new collection ». À corriger :
+- [x] **Séquence** « Save a new collection ». À corriger :
   - `isDriverBooked(driver, date)` : à garder seulement avec l'option A, au nouvel emplacement ;
   - `insertCollection` → le vrai nom est `create` ;
   - « date ≥ today » : seulement avec l'option A.
@@ -169,12 +169,12 @@ Fichiers : `docs/diagrams/src/member_jules_venot.html`, `jules_activity.mmd`, `j
      - `commit`, ou `rollback` en cas d'erreur.
   6. `findById(id)`, puis `201 Created` avec la collecte et ses `wastes`, puis redirection vers la fiche.
   7. Un point ou un centre inexistant donne une erreur de FK, transformée en 400 par `sendDbError`.
-- [ ] **Activité** « Plan a collection » :
+- [x] **Activité** « Plan a collection » :
   - Avec l'option A : garder 4a, 5a et 5b, en vérifiant que les libellés correspondent aux vrais messages.
   - Avec l'option B : retirer 4a, 5a et 5b.
   - Dans les deux cas, ajouter le flux « erreur de validation → message en haut du formulaire ».
-- [ ] **Wireframe** : le comparer à la vraie page `/collections/new`, avec la section « Waste collected » et ses lignes ajout/retrait, et le corriger.
-- [ ] **Exporter** `member_jules_venot.pdf`, le relire, commiter `docs: Jules member diagrams updated to the implementation`, merger.
+- [x] **Wireframe** : le comparer à la vraie page `/collections/new`, avec la section « Waste collected » et ses lignes ajout/retrait, et le corriger.
+- [x] **Exporter** `member_jules_venot.pdf`, le relire, commiter `docs: Jules member diagrams updated to the implementation`, merger.
 
 ### J6 – Comprendre ce qu'Amadéo a ajouté dans les fichiers de Jules · avant le 17/12
 Claude : montre chaque point à Jules, puis demande-lui de te le réexpliquer avec ses mots.
