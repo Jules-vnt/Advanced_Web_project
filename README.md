@@ -60,6 +60,8 @@ REST API (JSON). *Public* = visitors too, *login* = any logged-in user, *manager
 Errors come back as `{ "error": "..." }`: 400 invalid data, 401 not logged in, 403 wrong role or not your round,
 404 unknown id, 409 delete refused by a foreign key (e.g. a treatment center that still has collections),
 409 on `POST /api/collections` when the driver already has a round that day (sent again with `"force": true` to save anyway).
+A collection point can only be linked to an existing, active treatment center (400 `Unknown treatment center` /
+`This treatment center is closed`); when editing, a point may keep the center it already has even if it closed since.
 
 ### Authentication and roles
 - Login with Passport (`passport-local`): the password is checked with `bcrypt.compare` against `app_user.password_hash`.

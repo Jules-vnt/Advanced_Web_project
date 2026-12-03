@@ -1,6 +1,7 @@
 // Routes mounted on /api/collection-points (see server.js)
 const express = require('express')
 const collectionPointRepository = require('../repositories/collectionPointRepository')
+const treatmentCenterRepository = require('../repositories/treatmentCenterRepository')
 const { sendDbError } = require('../utils/sqlErrors')
 const { requireRole } = require('../middleware/auth')
 
@@ -18,6 +19,19 @@ function validate(p) {
   }
   if (p.longitude != null && (isNaN(p.longitude) || p.longitude < -180 || p.longitude > 180)) {
     return 'The longitude must be between -180 and 180'
+  }
+  return null
+}
+
+// Business rule: a point can only be linked to an existing AND active treatment center.
+// keptCenterId: center the point already has (edit) - it may stay linked to it even if closed since.
+// Returns an error message, or null if the center is fine (or no center chosen).
+async function checkCenter(centerId, keptCenterId = null) {
+  if (centerId == null || centerId === '') return null
+  const center = await treatmentCenterRepository.getById(centerId)
+  if (!center) return 'Unknown treatment center'
+  if (!center.is_active && Number(centerId) !== keptCenterId) {
+    return 'This treatment center is closed'
   }
   return null
 }
@@ -60,6 +74,10 @@ router.post('/', requireRole('manager'), async (req, res) => {
     return res.status(400).json({ error })
   }
   try {
+    const centerError = await checkCenter(req.body.center_id)
+    if (centerError) {
+      return res.status(400).json({ error: centerError })
+    }
     const id = await collectionPointRepository.create(req.body)
     res.status(201).json(await collectionPointRepository.getById(id))
   } catch (err) {
@@ -74,6 +92,14 @@ router.put('/:id', requireRole('manager'), async (req, res) => {
     return res.status(400).json({ error })
   }
   try {
+    const current = await collectionPointRepository.getById(req.params.id)
+    if (!current) {
+      return res.status(404).json({ error: 'Collection point not found' })
+    }
+    const centerError = await checkCenter(req.body.center_id, current.center_id)
+    if (centerError) {
+      return res.status(400).json({ error: centerError })
+    }
     const updated = await collectionPointRepository.update(req.params.id, req.body)
     if (!updated) {
       return res.status(404).json({ error: 'Collection point not found' })
