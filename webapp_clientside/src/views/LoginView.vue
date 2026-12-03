@@ -11,7 +11,7 @@
 
     <form v-else class="entity-form login-form" @submit.prevent="submit">
       <div v-if="needsLogin" class="alert alert-warning" role="alert">
-        Please log in as a manager to open this page.
+        Please log in to open this page.
       </div>
       <div class="mb-3">
         <label for="login-username" class="form-label">Username</label>
@@ -55,8 +55,9 @@ export default {
       this.error = null
       try {
         await login(this.username, this.password)
-        // Go back to the page that asked for the login, or to the home page
-        this.$router.push(this.$route.query.redirect || '/')
+        // Go back to the page that asked for the login; otherwise a driver goes to his round
+        const home = auth.user.role === 'driver' ? '/my-round' : '/'
+        this.$router.push(this.$route.query.redirect || home)
       } catch (err) {
         this.error = err.message // e.g. "Wrong username or password"
         this.password = ''

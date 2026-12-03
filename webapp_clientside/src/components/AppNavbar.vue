@@ -1,5 +1,5 @@
 <template>
-  <nav class="navbar navbar-expand-lg navbar-dark app-nav">
+  <nav class="navbar navbar-expand-xl navbar-dark app-nav">
     <div class="container">
       <router-link class="navbar-brand fw-bold" to="/">
         <i class="bi bi-recycle" aria-hidden="true"></i> Waste &amp; Recycling
@@ -28,6 +28,11 @@
         </ul>
         <ul class="navbar-nav">
           <template v-if="auth.user">
+            <li v-if="auth.user.role === 'driver'" class="nav-item">
+              <router-link class="nav-link" to="/my-round">
+                <i class="bi bi-truck" aria-hidden="true"></i> My round
+              </router-link>
+            </li>
             <li class="nav-item">
               <span class="navbar-text me-2">
                 <i class="bi bi-person-circle" aria-hidden="true"></i>
@@ -62,6 +67,12 @@ export default {
 <style scoped>
 .app-nav {
   background: var(--ink);
+}
+
+/* Keep every link on one line (the menu collapses below 1200px) */
+.nav-link,
+.navbar-text {
+  white-space: nowrap;
 }
 
 .nav-link.router-link-active {

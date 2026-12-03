@@ -52,7 +52,13 @@ export const collectionPointsApi = {
   getCollections: (id) => request(`/api/collection-points/${id}/collections`)
 }
 export const wasteTypesApi = crud('waste-types')
-export const collectionsApi = crud('collections')
+export const collectionsApi = {
+  ...crud('collections'),
+  // Driver round: rounds of the logged-in driver, and status changes (+ weighed waste at the end)
+  mine: () => request('/api/collections/mine'),
+  setStatus: (id, status, wastes) =>
+    request(`/api/collections/${id}/status`, { method: 'PATCH', body: JSON.stringify({ status, wastes }) })
+}
 
 // Read-only statistics (SQL VIEWs on the server).
 // filters is an optional object, e.g. { center_id: 2 } or { from: '2026-09', to: '2026-12' }
