@@ -9,6 +9,7 @@ const treatmentCenterController = require('./controllers/treatmentCenterControll
 const collectionPointController = require('./controllers/collectionPointController')
 const wasteTypeController = require('./controllers/wasteTypeController')
 const collectionController = require('./controllers/collectionController')
+const statsController = require('./controllers/statsController')
 
 // The session cookie is signed with this secret: refuse to start without it
 if (!process.env.SESSION_SECRET) {
@@ -48,6 +49,7 @@ app.use('/api/treatment-centers', treatmentCenterController)
 app.use('/api/collection-points', collectionPointController)
 app.use('/api/waste-types', wasteTypeController)
 app.use('/api/collections', collectionController)
+app.use('/api/stats', statsController)
 
 app.listen(process.env.PORT, () => {
   console.log(`Server listening on http://localhost:${process.env.PORT}`)

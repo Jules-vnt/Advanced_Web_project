@@ -81,21 +81,21 @@ Pour une bonne note, le prof veut de la **logique métier au-delà du CRUD** (pa
 
 ### H1 – VIEW SQL · branche `feature/stats` · avant le 09/12
 Ajouter **à la fin** de `data/recycling.sql` (avec `DROP VIEW IF EXISTS` avant chaque `CREATE VIEW`) :
-- [ ] `v_waste_by_type` : pour chaque type de déchet, le nombre de collectes et le total en kg et en tonnes (JOIN `collection_waste` + `waste_type`, collectes `completed` uniquement, `GROUP BY`).
-- [ ] `v_center_load` : pour chaque centre, les tonnes reçues, la `capacity_tons` et le % d'utilisation (JOIN `collection` + `collection_waste`, `GROUP BY center_id`).
-- [ ] `v_recycling_rate` : pour chaque centre (ou ville), le % de kg recyclables et triés par rapport au total (`SUM(CASE WHEN wt.is_recyclable AND cw.is_sorted THEN cw.quantity_kg ELSE 0 END) / SUM(cw.quantity_kg)`).
-- [ ] `v_monthly_collections` : le nombre de collectes et les kg par mois (`DATE_FORMAT(collection_date,'%Y-%m')`).
-- [ ] Bonus métier : estimation du revenu par type (`kg/1000 * price_per_ton`).
+- [x] `v_waste_by_type` : pour chaque type de déchet, le nombre de collectes et le total en kg et en tonnes (JOIN `collection_waste` + `waste_type`, collectes `completed` uniquement, `GROUP BY`).
+- [x] `v_center_load` : pour chaque centre, les tonnes reçues, la `capacity_tons` et le % d'utilisation (JOIN `collection` + `collection_waste`, `GROUP BY center_id`).
+- [x] `v_recycling_rate` : pour chaque centre (ou ville), le % de kg recyclables et triés par rapport au total (`SUM(CASE WHEN wt.is_recyclable AND cw.is_sorted THEN cw.quantity_kg ELSE 0 END) / SUM(cw.quantity_kg)`).
+- [x] `v_monthly_collections` : le nombre de collectes et les kg par mois (`DATE_FORMAT(collection_date,'%Y-%m')`).
+- [x] Bonus métier : estimation du revenu par type (`kg/1000 * price_per_ton`).
 
 ### H2 – API stats · même branche
-- [ ] `repositories/statsRepository.js` : un `SELECT * FROM v_...` par vue, avec un filtre optionnel `?city=` ou `?from=&to=` (paramétré).
-- [ ] `controllers/statsController.js` : `GET /api/stats/waste-by-type`, `/center-load`, `/recycling-rate`, `/monthly`. Lecture seule et publique.
-- [ ] Ajouter dans `api.js` : `export const statsApi = { wasteByType: () => request('/api/stats/waste-by-type'), ... }`.
+- [x] `repositories/statsRepository.js` : un `SELECT * FROM v_...` par vue, avec un filtre optionnel `?city=` ou `?from=&to=` (paramétré).
+- [x] `controllers/statsController.js` : `GET /api/stats/waste-by-type`, `/center-load`, `/recycling-rate`, `/monthly`. Lecture seule et publique.
+- [x] Ajouter dans `api.js` : `export const statsApi = { wasteByType: () => request('/api/stats/waste-by-type'), ... }`.
 
 ### H3 – Page Statistiques (front) · même branche
-- [ ] `src/views/StatsView.vue` + route `/stats` + lien « Statistics » dans `AppNavbar.vue`.
-- [ ] Afficher des cartes de chiffres clés (tonnes totales, taux de recyclage global, nombre de collectes), puis un tableau par vue. Barres de progression Bootstrap pour le % d'utilisation des centres (pas de lib de graphes).
-- [ ] Bonus : dans `TreatmentCenterView`, afficher la charge et le taux de recyclage du centre (`/api/stats/center-load?center_id=`).
+- [x] `src/views/StatsView.vue` + route `/stats` + lien « Statistics » dans `AppNavbar.vue`.
+- [x] Afficher des cartes de chiffres clés (tonnes totales, taux de recyclage global, nombre de collectes), puis un tableau par vue. Barres de progression Bootstrap pour le % d'utilisation des centres (pas de lib de graphes).
+- [x] Bonus : dans `TreatmentCenterView`, afficher la charge et le taux de recyclage du centre (`/api/stats/center-load?center_id=`).
 
 ### H4 – Diagrammes · branche `docs/diagrams-hadi`
 - [ ] Le diagramme de composants de Hadi est déjà fait. L'ajouter dans la section stats au 09/12.
