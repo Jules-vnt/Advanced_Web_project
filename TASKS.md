@@ -30,17 +30,41 @@ Le prof veut de la **logique métier au-delà du CRUD** et de l'**authentificati
   - page Statistiques sur 4 VIEW SQL (Hadi).
 - **Documentation** :
   - diagrammes de composants des 3 membres ;
-  - diagrammes membres d'Amadéo à jour ;
+  - diagrammes membres des 3 membres à jour, diagramme de classes refait par Hadi ;
   - Gantt réel ;
   - PDF global `docs/project_documents.pdf` (21 pages) ;
   - README complet.
-- **Reste à faire** : les diagrammes de Jules et Hadi (pour le 09/12), le diagramme de classes, deux petites règles métier à décider, le PDF final et la préparation de l'examen. Tout est détaillé ci-dessous.
+- **Reste à faire** : voir le tableau de conformité ci-dessous et les cases non cochées de chaque membre.
+- **Mise à jour du 03/12, 16 h** :
+  - Jules a fait J4 et J5 ; Hadi a fait H5 à H9.
+  - Le projet a ensuite été comparé aux supports du prof (planning v6, slides UML, layering et git). Les écarts sont dans le tableau ci-dessous et dans les nouvelles tâches J7 à J10, H9b à H12, A7 à A10.
+
+## Conformité aux consignes du prof (vérifiée le 03/12)
+
+Sources : planning `ESSCA_EFREI_Budapest_SzaboZs_2026Fall-v6.pdf`, slides `oo_04a_UML` (diagrammes), `oo_01_solid_layering_orm` (couches), `oo_02_git` (git).
+
+| Exigence du prof | État | Tâche |
+|---|---|---|
+| SQL complet (drop, create, insert) + JSON factices, au moins 10 lignes par table importante | ✅ | – |
+| Au moins **5 champs non-clé** par table importante | ❌ `collection` n'en a que 4 (`collection_date`, `vehicle_plate`, `driver_name`, `status`) | A9 |
+| `.gitignore`, README (membres, sujet), au moins 2 commits par membre, plusieurs branches | ✅ | – |
+| Front et back connectés, CRUD complet, authentification (bcrypt) et autorisation | ✅ | – |
+| Logique métier au-delà du CRUD (pages avec VIEW / GROUP BY / JOIN) | ✅ stats (Hadi), tournée (Amadéo), règles 4a / 5a / 5b (Jules) | – |
+| *« NO LOGIC, NO SQL IN THE SERVERSIDE CONTROLLERS »* : repository = SQL, **logic** = règles métier et autorisation, controller = HTTP | ⚠️ pas de SQL dans les controllers, mais toute la validation et les règles métier y sont | A8, J7, H10 |
+| Git : `main` ne contient **que des merges** `--no-ff`, au minimum `main` + `develop`, pas de rebase, pas de github.com, branches par fonctionnalité, un commit = une seule chose | ❌ 31 commits directs sur `main`, pas de `develop`, 6 commits faits sur github.com en septembre | règles 1 à 3, A7 |
+| 1 **use case par membre** | ⚠️ UC-A (Jules) et UC-B (Amadéo) existent, rien pour Hadi | H11 |
+| Wireframe, activité, séquence et composants par membre | ✅ les 3 membres sont à jour avec le code | – |
+| Wireframes : **transitions** entre écrans (quel bouton ouvre quelle page) | ⚠️ partiel | règle 8 |
+| Diagramme de classes : **toutes** les classes, y compris **tous les objets JS** (chaque composant Vue avec ses données et méthodes, router, App, utils, controllers, `server.js`, bcrypt...), des classes futures, et **au moins un exemple de chaque relation** (dépendance, association, agrégation, composition, héritage) | ⚠️ refait par Hadi (modèle, VIEW, serveur, `api.js` et `auth.js`), mais il manque les composants Vue, `server.js`, les objets centraux, les classes futures, et l'agrégation, la composition et l'héritage | H9b, J9 |
+| Diagrammes mis à jour selon le code réel (09/12) | ⚠️ use case global (« Manage users » n'existe pas, stats publiques), UC-B (page « My round », « Report a problem »), tables (`app_user` manque), ER (multiplicités) | A9, A10, J8 |
+| PDF unique avec **du texte, pas seulement des images** | ⚠️ les 2 pages des diagrammes de BD n'ont aucun texte ; `project_documents.pdf` n'est pas encore régénéré avec les nouveaux diagrammes | règle 8, A10, A6 |
+| Gantt réel (*« who worked where »*) | ✅ à compléter en fin de projet | A6 |
 
 ---
 
 ## 0. Démarrage, à faire une fois par chacun après ce `git pull`
 
-- [ ] **Code** : `git checkout main && git pull`.
+- [ ] **Code** : `git checkout main && git pull`, puis `git checkout develop && git pull`. **On travaille maintenant à partir de `develop`** (voir la règle 1).
 - [ ] **Dépendances serveur** : `cd webapp_serverside && npm install`. L'auth utilise `passport-local`, `express-session` et `bcrypt` : elles sont dans `package.json` depuis le début, mais peut-être pas encore installées chez toi.
 - [ ] **`webapp_serverside/.env`** : ajouter deux lignes. Sans `SESSION_SECRET`, le serveur refuse de démarrer. Voir `.env.example`.
   ```
@@ -57,24 +81,33 @@ Le prof veut de la **logique métier au-delà du CRUD** et de l'**authentificati
 
 ## Règles communes (pour tous les agents)
 
-1. **Une branche par tâche**, créée depuis `main` à jour, avec le nom indiqué dans la tâche.
+1. **Branches** (règles du prof, slides `oo_02_git`) :
+   - Le prof ne regarde que `main`, qui ne doit contenir **que des commits de merge** (*« it should have NO non-merge commits »*). **Personne ne commite directement sur `main` ni sur `develop`.**
+   - Une branche par tâche, créée depuis `develop` à jour, et nommée **par fonctionnalité**, pas par personne : le nom indiqué dans la tâche (`feature/...`, `docs/...`).
+   - **Jamais de `rebase`**, jamais de fast-forward, jamais de modification depuis le site github.com.
+   - Les erreurs passées (31 commits directs sur `main`, 6 commits faits sur github.com) ne peuvent pas être corrigées sans réécrire l'historique, ce qui est interdit : on applique les règles à partir de maintenant.
 2. **Commits** :
    - Faits **au nom du membre** : vérifier avec `git config user.name`.
    - **Sans** ligne `Co-Authored-By: Claude`, et jamais au nom de Claude ou d'un autre membre. C'est une décision d'équipe, car la note est individuelle.
    - Format : `feat: ...`, `fix: ...` ou `docs: ...`.
-3. **Merge**, une fois la tâche testée :
+   - **Un commit = une seule chose** (*« If you have to put the word "and" or "also" in your summary, you need to split it up »*). Si le message contient « and », « + » ou « ; », faire deux commits.
+3. **Merge**, une fois la tâche testée, **dans `develop`** :
    ```
-   git checkout main && git pull && git merge --no-ff <branche> && git push
+   git checkout develop && git pull && git merge --no-ff <branche> && git push
    ```
-   En cas de conflit sur un fichier d'un autre membre, garder les deux versions et lui demander.
+   - En cas de conflit sur un fichier d'un autre membre, garder les deux versions et lui demander.
+   - **Seul Amadéo** merge `develop` dans `main`, à chaque jalon (09/12, 14/12, 17/12) : `git checkout main && git pull && git merge --no-ff develop && git push`.
 4. **Code** :
    - Simple et commenté en anglais : le membre doit pouvoir l'expliquer seul.
    - Pas de nouvelle librairie.
    - Requêtes SQL **paramétrées** (`?`) uniquement.
-   - Copier le style existant :
-     - repository : uniquement du SQL ;
-     - controller : `express.Router`, `validate()`, codes HTTP, `sendDbError` dans les `catch` ;
-     - vue : `data` / `methods` / `created`, erreurs dans `<div class="alert alert-danger">`.
+   - **Trois couches côté serveur** (slide 46 de `oo_01` : *« NO LOGIC, NO SQL IN THE SERVERSIDE CONTROLLERS!!! »*) :
+     - `repositories/xxxRepository.js` : uniquement du SQL ;
+     - `logic/xxxLogic.js` : la validation, les règles métier et les vérifications du type « c'est bien ta tournée ». En cas de refus, on lance `throw new BusinessError(400 | 403 | 404 | 409, 'message')` (`utils/businessError.js`, voir A8) ;
+     - `controllers/xxxController.js` : uniquement HTTP. Lire `req`, appeler **une** fonction de la logique, renvoyer le code HTTP, et `sendError(res, err, 'xxx')` dans le `catch`.
+
+     Tant qu'une entité n'est pas passée à `logic/` (J7, H10), on garde l'ancien style.
+   - Vue : `data` / `methods` / `created`, erreurs dans `<div class="alert alert-danger">`.
 5. **Fichiers partagés** (`server.js`, `router/index.js`, `AppNavbar.vue`, `api.js`, `data/recycling.sql`, `ItemActions.vue`) : n'y ajouter que vos lignes, sans reformater le reste.
 6. **Autorisation** (`middleware/auth.js`) :
    - toute nouvelle route d'écriture prend `requireRole('manager')` ;
@@ -101,6 +134,9 @@ Le prof veut de la **logique métier au-delà du CRUD** et de l'**authentificati
    - **Ouvrir le PDF et le regarder** : pas de texte coupé ni de page qui déborde. Si un libellé est coupé, le raccourcir ou ajouter un `<br/>`.
    - **Ne pas commiter `docs/project_documents.pdf`** : Amadéo le régénère à la fin. Sinon, conflits binaires garantis.
    - Un diagramme doit utiliser les **vrais noms** du code : fonctions, routes, codes HTTP, messages d'erreur.
+   - **Chaque page a un titre et quelques lignes de texte** qui expliquent ce qu'elle montre : le prof veut *« some text too, not only images »*.
+   - **Wireframe** : il doit être rattaché à un processus (use case ou activité) et lister ses **transitions**, c'est-à-dire quel bouton ou lien ouvre quelle page. Exemple : « Save → retour à la liste », « Delete → confirmation puis liste ».
+   - **Séquence** : une fois la couche `logic/` en place (A8, J7, H10), ajouter le participant `xxxLogic` entre le controller et le repository.
 
 ---
 
@@ -186,6 +222,46 @@ Claude : montre chaque point à Jules, puis demande-lui de te le réexpliquer av
 - [ ] `collectionRepository.js` :
   - `findByDriver(driverName)` : JOIN point / centre, `SUM` des kg, `GROUP BY` ;
   - `setStatus(id, status, wastes)` : le statut et les lignes de déchets en une transaction.
+
+### J7 – Couche logique pour les types de déchets et les collectes · branche `feature/collection-logic` · après A8, avant le 14/12
+Le prof interdit la logique dans les controllers. Modèle à copier : `logic/roundLogic.js` (A8).
+- [ ] `logic/wasteTypeLogic.js` : `validate()` (déplacé depuis le controller), puis `list()`, `get(id)`, `create(body)`, `update(id, body)`, `remove(id)`. Chaque fonction appelle `wasteTypeRepository` et lance `BusinessError(400 / 404, ...)` en cas de refus.
+- [ ] `logic/collectionLogic.js` (A8 y aura déjà mis `validateWastes`) :
+  - déplacer `validate()` et `STATUSES` ;
+  - y mettre les règles 5a (date passée → 400) et 5b (`isDriverBooked` → 409 sauf `force`) ;
+  - fonctions `list()`, `get(id)`, `create(body)`, `update(id, body)`, `remove(id)`.
+- [ ] `controllers/wasteTypeController.js` et `collectionController.js` : chaque route devient de la forme
+  ```js
+  router.post('/', requireRole('manager'), async (req, res) => {
+    try {
+      res.status(201).json(await collectionLogic.create(req.body))
+    } catch (err) {
+      sendError(res, err, 'collection')
+    }
+  })
+  ```
+- [ ] **Tester** : mêmes réponses qu'avant (curl : 400, 404, 409, 201, 204), `npm start` sans erreur.
+- [ ] **Diagrammes** : ajouter `collectionLogic` dans la séquence (entre le controller et le repository) et dans le diagramme de composants de Jules, puis réexporter les deux PDF.
+
+### J8 – Règle 7a du use case UC-A · même branche que J7
+La page UC-A (« Plan a collection ») dit en **7a** : *« The selected center is inactive: the collection is rejected »*. Le front n'affiche plus que les centres actifs (4a), mais le serveur accepte encore un centre inactif.
+- [ ] Dans `collectionLogic.create` et `update` : `treatmentCenterRepository.getById(center_id)` ; s'il est inactif, lancer `BusinessError(400, 'This treatment center is closed')`. Tester en curl.
+
+### J9 – Diagramme de classes, côté client (Vue) · branche `docs/class-diagram-client` · avant le 09/12
+Le prof veut *« ALL js objects too »*. Hadi fait le modèle et le serveur (H9), Jules fait le front, dans un fichier séparé pour éviter les conflits.
+- [ ] `docs/diagrams/src/class_diagram_client.html`, en Mermaid `classDiagram` (même gabarit que H9) → `docs/diagrams/class_diagram_client.pdf`.
+- [ ] **Une classe par fichier `.vue`** de `src/views/` et `src/components/`, plus `App.vue`, `main.js`, `router/index.js`, `services/api.js` (`request`, `crud`, `xxxApi`), `services/auth.js`, `sections.js` et `enums/*`.
+  - Attributs : `props`, tout ce que renvoie `data()` et les `computed`.
+  - Méthodes : `methods` et les hooks utilisés (`created`, `mounted`...).
+- [ ] **Relations** :
+  - composition : `App` ◆ `AppNavbar` ;
+  - dépendance : chaque vue ..> `api.js` ;
+  - association : vue → `router` ;
+  - pour l'héritage : chaque composant étend `ComponentOptions` de Vue.
+- [ ] Quelques lignes de texte et la légende des couleurs par membre. Amadéo ajoute le PDF à `build_documents.py` (A6).
+
+### J10 – Transitions du wireframe · avec J7 ou J9
+- [ ] Dans `member_jules_venot.html` (page wireframe), lister les transitions : « New collection » ouvre le formulaire, Submit (201) ouvre la fiche, Cancel ramène à la liste, « Save anyway »... Puis réexporter le PDF.
 
 ---
 
@@ -276,6 +352,37 @@ Le PDF actuel `docs/diagrams/class_diagram_recycling.pdf` a été fait dans Visu
   - **Dépendances** : controller → repository → `db`, controller → `middleware/auth`.
 - [x] Exporter vers `docs/diagrams/class_diagram_recycling.pdf`. C'est le même nom : `docs/build_documents.py` l'utilise déjà. Puis relire, commiter et merger.
 
+### H9b – Compléter le diagramme de classes selon les exigences du prof · branche `docs/class-diagram-relations` · avant le 09/12
+Les deux pages refaites (`class_model.mmd`, `class_layers.mmd`) sont justes, mais la slide 50 de `oo_04a_UML` exige plus.
+- [ ] **Au moins un exemple de chaque relation**, avec du texte qui les nomme. Aujourd'hui il n'y a que des associations `-->` et des dépendances `..>`.
+  - **Agrégation** : `TreatmentCenter "0..1" o-- "0..*" CollectionPoint`. Le point survit à la suppression du centre (`SET NULL`), donc les durées de vie sont séparées.
+  - **Composition** : `Collection "1" *-- "0..*" CollectionWaste` et `CollectionPoint "1" *-- "0..*" Collection` (`CASCADE` : la partie disparaît avec le tout).
+  - **Héritage** : `LocalStrategy --|> Strategy` (passport). Après A8, ajouter aussi `BusinessError --|> Error`.
+  - **Association** (garder) : `Collection --> TreatmentCenter` (`RESTRICT`). **Dépendance** (garder) : controller ..> repository.
+- [ ] **Les objets centraux** sur la page 2 : `server.js` (express `app`, `app.use` des 6 routers, session, passport), `bcrypt`, `express-session`, le `pool` mysql2. Après A8, J7 et H10, ajouter les classes `logic/*`.
+- [ ] **1 ou 2 classes futures** en stéréotype `<<future>>` : par exemple `NotificationService` (prévenir le manager quand un chauffeur signale un problème) ou `RouteOptimizer`.
+- [ ] Une **légende** qui dit qui a fait quoi (couleur par membre) et quelques lignes de texte sous chaque page. Les composants Vue sont faits par Jules dans un autre fichier (J9).
+- [ ] Réexporter `class_diagram_recycling.pdf`, le relire, commiter, merger dans `develop`.
+
+### H10 – Couche logique pour les centres, les points et les stats · branche `feature/point-center-logic` · après A8, avant le 14/12
+Même travail que J7 (modèle : `logic/roundLogic.js`, A8).
+- [ ] `logic/treatmentCenterLogic.js` et `logic/collectionPointLogic.js` : déplacer `validate()`, `POINT_TYPES` et `checkCenter()` (la règle « centre actif » de H6), avec les fonctions `list`, `get`, `create`, `update`, `remove` et `getCollectionPoints` / `getCollections`.
+- [ ] `logic/statsLogic.js` : déplacer `validateCenterFilters` et `validateMonthFilters`. Lancer `BusinessError(400, ...)` si un filtre est invalide.
+- [ ] Les 3 controllers deviennent HTTP seulement (voir l'exemple de J7), avec `sendError` dans les `catch`.
+- [ ] **Tester** : mêmes réponses qu'avant (curl), `/stats` s'affiche.
+- [ ] **Diagrammes** : ajouter les `xxxLogic` dans la séquence de Hadi et dans son diagramme de composants (H8).
+
+### H11 – Use case de Hadi · branche `docs/use-case-points-stats` · avant le 09/12
+Le prof demande **1 use case par membre**. Jules a UC-A, Amadéo a UC-B, Hadi n'en a pas.
+- [ ] Créer `docs/diagrams/src/use_case_hadi_daccache.html` → `docs/diagrams/use_case_hadi_daccache.pdf`, **au même format que UC-A et UC-B** (pages 3 et 4 de `docs/project_documents.pdf`) :
+  - à gauche, le diagramme : acteur, système, cas principal, `«include»` et `«extend»`. En Mermaid, s'inspirer de l'exemple `flowchart` du prof : les cas en ellipses `(["..."])`, les flèches `-. "includes" .->` ;
+  - à droite, le tableau (ID / Name, Primary actor, Goal, Preconditions, Postconditions, Trigger), le scénario principal numéroté et les flux alternatifs (4a, 5a...).
+- [ ] Sujet conseillé : **UC-C « Manage collection points »** (manager), avec les vraies règles : champs obligatoires, latitude et longitude, centre actif (H6), suppression en cascade. Autre choix possible : « View recycling statistics » (visiteur).
+- [ ] Amadéo l'ajoute à `build_documents.py` (A6).
+
+### H12 – Transitions du wireframe · avec H9b ou H11
+- [ ] Vérifier que le wireframe de `member_hadi_daccache.html` liste ses **transitions** (règle 8) : quel bouton ou lien ouvre quelle page. Les ajouter si besoin, puis réexporter le PDF.
+
 ---
 
 ## 👤 Amadéo Berthelot
@@ -283,6 +390,48 @@ Le PDF actuel `docs/diagrams/class_diagram_recycling.pdf` a été fait dans Visu
 ### A5 – Communication · 03/12
 - [ ] Envoyer le mail au prof avec la TODO par développeur (lien vers ce fichier ou copie). Claude peut le rédiger, mais c'est Amadéo qui l'envoie.
 - [ ] Prévenir Jules et Hadi : « faites `git pull` et demandez à votre Claude de lire `TASKS.md` ».
+
+### A7 – Workflow git conforme · 03/12
+- [ ] Créer `develop` depuis `main` et le pousser (les règles 1 à 3 de ce fichier sont déjà à jour).
+- [ ] À chaque jalon (09/12, 14/12, 17/12) : `git checkout main && git merge --no-ff develop && git push`. **Plus aucun commit direct sur `main`.**
+
+### A8 – Couche logique, le modèle pour tous · branche `feature/logic-layer` · **en premier, avant J7 et H10**
+- [ ] `utils/businessError.js` :
+  - `class BusinessError extends Error { constructor(status, message) }` ;
+  - `sendError(res, err, what)` : si `err` est une `BusinessError`, renvoyer son `status` avec `{ error: err.message }`, sinon appeler `sendDbError`.
+- [ ] `logic/roundLogic.js` : déplacer depuis `collectionController` la table `NEXT_STATUS` et toutes les vérifications de `PATCH /:id/status`, dans une fonction `changeStatus(user, id, status, wastes)`. Elle fait : 404 introuvable → 403 « pas ta tournée » → 403 annulation par un chauffeur → 400 transition interdite → `setStatus` → `findById`. Déplacer aussi `findMine(user)` pour `GET /mine`.
+- [ ] `logic/collectionLogic.js` : y déplacer seulement `validateWastes()` (le code de Jules, qui complète le fichier en J7).
+- [ ] Les routes `/mine` et `/:id/status` de `collectionController` deviennent HTTP seulement.
+- [ ] Mêmes tests curl qu'avant (401, 403, 400, 200), puis le parcours dans le navigateur avec `mdupont`.
+- [ ] **Diagrammes** : ajouter `roundLogic` dans la séquence d'Amadéo, dans son diagramme de composants et dans les transitions de son wireframe.
+
+### A9 – UC-B conforme au code, et 5e champ de `collection` · branche `feature/round-problem-report` · avant le 09/12
+La page UC-B dit des choses que le code ne fait pas :
+- le chauffeur ouvre la page « Collections » (en vrai : « My round », avec toutes ses tournées) ;
+- **5a** : il n'y a pas de confirmation quand aucun déchet n'est saisi ;
+- **Extension** : « Report a problem → cancelled ». En vrai, un chauffeur reçoit 403 s'il essaie d'annuler.
+
+De plus, `collection` n'a que 4 champs non-clé, alors que le prof en demande au moins 5.
+- [ ] **Décision** (recommandée) : ajouter `problem_note VARCHAR(255) NULL` à `collection`, ce qui donne le 5e champ non-clé. Un chauffeur peut annuler **sa** tournée seulement en signalant un problème (`problem_note` obligatoire). Le manager peut toujours annuler.
+  - `recycling.sql` (CREATE + 1 ou 2 collectes annulées avec une note), `collections.json` ;
+  - `collectionRepository.setStatus` ;
+  - `roundLogic` ;
+  - bouton « Report a problem » avec un champ texte dans `MyRoundView` ;
+  - affichage de la note dans `CollectionView`. C'est une ligne dans le fichier de Jules : le prévenir.
+- [ ] **5a** : `window.confirm('No waste recorded: complete the round anyway?')` quand aucune ligne de déchet n'est saisie.
+- [ ] README (routes et règles), puis diagrammes membres d'Amadéo (activité, séquence) mis à jour.
+
+### A10 – Diagrammes communs à refaire avec une source · branche `docs/shared-diagrams` · avant le 09/12
+`docs/diagrams/base_documents.pdf` et `data/recycling_diagrams.pdf` n'ont pas de source et ne collent plus au code.
+- [ ] **Use case global** :
+  - retirer « Manage users », qui n'existe pas ;
+  - « View recycling statistics » et la consultation des collectes sont **publiques** (visiteur), sans `«include» Log in`.
+- [ ] **UC-B** : la recréer en HTML avec les changements de A9.
+- [ ] **UC-A** : la recréer telle quelle, puisque la règle 7a est faite en J8.
+- [ ] **Base de données**, en Mermaid `erDiagram` avec du texte :
+  - **schéma des tables** : ajouter `app_user` (et `problem_note`) ; toutes les FK y figurent ;
+  - **ER** : ajouter `AppUser`, avec les attributs et les PK, et corriger les multiplicités. `TreatmentCenter` 0..1 — 0..n `CollectionPoint`, car `center_id` peut être NULL. `Collection` 1 — **0..n** `CollectionWaste`, car une tournée prévue n'a pas encore de déchets.
+- [ ] Mettre ces nouveaux PDF à la place des pages de `base_documents.pdf` dans `SECTIONS`. Régénérer aussi `data/recycling_diagrams.pdf`.
 
 ### A6 – PDF final et Gantt · après les merges de Jules et Hadi (entre le 09/12 et le 14/12)
 - [ ] **Gantt réel** : dans `docs/diagrams/src/gantt_actual.html`, ajouter les tâches faites après le 03/12, d'après `git log --format='%ad %an %s' --date=short`. Il est écrit à la main, il ne se met pas à jour tout seul. Ensuite :
@@ -293,7 +442,9 @@ Le PDF actuel `docs/diagrams/class_diagram_recycling.pdf` a été fait dans Visu
   - Lancer `python3 docs/build_documents.py`.
   - Relire `docs/project_documents.pdf` en entier : le sommaire et les numéros de page, aucune page coupée, les diagrammes de Jules et Hadi à jour, le diagramme de classes refait.
   - Commiter et pousser.
-- [ ] **Installation neuve** : `git clone` dans un dossier temporaire, puis suivre le README à la lettre (SQL, serveur, front). Tester en manager, en chauffeur et en visiteur.
+- [ ] **`SECTIONS`** de `docs/build_documents.py` : ajouter `use_case_hadi_daccache.pdf` (H11), `class_diagram_client.pdf` (J9) et les PDF de A10.
+- [ ] **Installation neuve** : `git clone` dans un dossier temporaire, puis suivre le README à la lettre (SQL, serveur, front). Tester en manager, en chauffeur et en visiteur, **avec Node 24**, la version du cours (`nvm use 24.20.0`).
+- [ ] Merger `develop` dans `main` (`--no-ff`) pour le jalon.
 
 ---
 
@@ -309,6 +460,17 @@ Claude : fais réviser ton humain, en lui posant les questions une par une, sans
   - Pourquoi des `?` dans le SQL (injection) ?
   - Pourquoi une transaction pour une collecte et ses lignes de déchets ?
   - Pourquoi `/mine` est-il déclaré avant `/:id` ?
+  - Pourquoi trois couches (controller / logic / repository) ? Qu'est-ce qui est interdit dans un controller ?
+  - **Quels patterns du cours retrouve-t-on dans notre code ?**
+    - **Repository** (`repositories/`) ;
+    - **MVC** côté Express et **MVVM** côté Vue, soit le MVVMC des slides ;
+    - **Singleton** : le `pool` de `utils/db.js`, que `require` met en cache ;
+    - **Chain of Responsibility** : les middlewares Express `requireLogin` → `requireRole` → la route ;
+    - **Strategy** : `passport.use(new LocalStrategy(...))` ;
+    - **Observer** : l'état réactif `auth` de Vue ;
+    - **Facade** : `api.js`, qui cache `fetch` ;
+    - **State** : la table `NEXT_STATUS` des statuts d'une collecte ;
+    - **DTO** : les réponses JSON.
   - Que se passe-t-il quand on supprime un centre qui a des collectes (FK `RESTRICT` → `sendDbError` → 409) ?
 - [ ] **Questions par membre** :
   - **Jules** : ses routes de collectes, la transaction `create` / `update`, `validateWastes`, la PK composée de `collection_waste` (et ses règles 4a, 5a, 5b si J4 option A).
