@@ -217,8 +217,8 @@ Les deux pages de `docs/diagrams/src/class_diagram.html` (`class_model.mmd`, `cl
 - [ ] **Après H10** : revenir ajouter `treatmentCenterLogic`, `collectionPointLogic` et `statsLogic`, et réexporter.
 
 ### H12 – Transitions du wireframe · branche `docs/wireframe-transitions-hadi` · avant le 09/12
-- [ ] Dans la page wireframe de `docs/diagrams/src/member_hadi_daccache.html`, vérifier qu'il y a un encadré « → Transitions » (modèle : celui d'Amadéo) avec les vrais libellés : « New collection point » → formulaire, Save → fiche ou liste, 400 → message en haut du formulaire, Delete → confirmation → liste, Cancel → liste. L'ajouter ou le compléter.
-- [ ] Réexporter `member_hadi_daccache.pdf`, le relire, commiter, merger.
+- [x] Dans la page wireframe de `docs/diagrams/src/member_hadi_daccache.html`, vérifier qu'il y a un encadré « → Transitions » (modèle : celui d'Amadéo) avec les vrais libellés : « New collection point » → formulaire, Save → fiche ou liste, 400 → message en haut du formulaire, Delete → confirmation → liste, Cancel → liste. L'ajouter ou le compléter.
+- [x] Réexporter `member_hadi_daccache.pdf`, le relire, commiter, merger.
 
 ### H10 – Couche logique pour les centres, les points et les stats · branche `feature/point-center-logic` · avant le 14/12
 Même travail que J7. **Modèle : `logic/roundLogic.js`.** Aujourd'hui, la logique est dans les controllers :
