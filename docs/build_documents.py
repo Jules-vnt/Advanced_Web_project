@@ -25,6 +25,7 @@ SECTIONS = [
     ('Database – Table diagram (physical model)', 'base_documents.pdf', [3]),
     ('Database – Conceptual view', 'base_documents.pdf', [4]),
     ('Planned Gantt chart', 'base_documents.pdf', [5]),
+    ('Actual Gantt chart (from the git history)', 'gantt_actual.pdf', None),
     ('Member diagrams – Amadeo Berthelot (wireframe, activity, sequence)', 'member_amadeo_berthelot.pdf', None),
     ('Member diagrams – Jules Venot (wireframe, activity, sequence)', 'member_jules_venot.pdf', None),
     ('Member diagrams – Hadi Daccache (wireframe, activity, sequence)', 'member_hadi_daccache.pdf', None),
