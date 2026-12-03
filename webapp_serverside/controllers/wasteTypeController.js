@@ -2,6 +2,7 @@
 const express = require('express')
 const wasteTypeRepository = require('../repositories/wasteTypeRepository')
 const { sendDbError } = require('../utils/sqlErrors')
+const { requireRole } = require('../middleware/auth')
 
 const router = express.Router()
 
@@ -51,7 +52,7 @@ router.get('/:id', async (req, res) => {
 })
 
 // POST /api/waste-types
-router.post('/', async (req, res) => {
+router.post('/', requireRole('manager'), async (req, res) => {
   const error = validate(req.body)
   if (error) {
     return res.status(400).json({ error })
@@ -65,7 +66,7 @@ router.post('/', async (req, res) => {
 })
 
 // PUT /api/waste-types/:id
-router.put('/:id', async (req, res) => {
+router.put('/:id', requireRole('manager'), async (req, res) => {
   const error = validate(req.body)
   if (error) {
     return res.status(400).json({ error })
@@ -83,7 +84,7 @@ router.put('/:id', async (req, res) => {
 
 // DELETE /api/waste-types/:id
 // Refused (409) while collections contain this waste type (collection_waste, ON DELETE RESTRICT).
-router.delete('/:id', async (req, res) => {
+router.delete('/:id', requireRole('manager'), async (req, res) => {
   try {
     const deleted = await wasteTypeRepository.remove(req.params.id)
     if (!deleted) {

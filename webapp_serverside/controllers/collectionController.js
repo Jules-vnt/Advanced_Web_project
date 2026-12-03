@@ -2,6 +2,7 @@
 const express = require('express')
 const collectionRepository = require('../repositories/collectionRepository')
 const { sendDbError } = require('../utils/sqlErrors')
+const { requireRole } = require('../middleware/auth')
 
 const router = express.Router()
 
@@ -59,7 +60,7 @@ router.get('/:id', async (req, res) => {
 
 // POST /api/collections
 // Body: the collection fields + wastes: [{ waste_type_id, quantity_kg, is_sorted }]
-router.post('/', async (req, res) => {
+router.post('/', requireRole('manager'), async (req, res) => {
   const error = validate(req.body)
   if (error) {
     return res.status(400).json({ error })
@@ -74,7 +75,7 @@ router.post('/', async (req, res) => {
 })
 
 // PUT /api/collections/:id
-router.put('/:id', async (req, res) => {
+router.put('/:id', requireRole('manager'), async (req, res) => {
   const error = validate(req.body)
   if (error) {
     return res.status(400).json({ error })
@@ -91,7 +92,7 @@ router.put('/:id', async (req, res) => {
 })
 
 // DELETE /api/collections/:id (its waste lines are deleted too, ON DELETE CASCADE)
-router.delete('/:id', async (req, res) => {
+router.delete('/:id', requireRole('manager'), async (req, res) => {
   try {
     const deleted = await collectionRepository.remove(req.params.id)
     if (!deleted) {
