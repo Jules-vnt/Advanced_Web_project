@@ -19,13 +19,12 @@ Pour une bonne note, le prof veut de la **logique métier au-delà du CRUD** (pa
 
 ---
 
-## État actuel
+## État actuel (03/12, soir)
 
-- `main` : squelette Express + pool MySQL (`webapp_serverside/utils/db.js`), `GET /api/treatment-centers`.
-- `feature/hadi-crud` (**mergé dans `main` le 03/12**) : CRUD complet serveur + front pour **treatment centers** et **collection points**, `utils/sqlErrors.js` (`sendDbError`), diagramme de classes, diagramme de composants de Hadi. **C'est le modèle à copier.**
-- Front : toutes les vues existent (`webapp_clientside/src/views/`). Celles de waste types et collections lisent encore les JSON de `data/`. `src/services/api.js` expose déjà `wasteTypesApi`, `collectionsApi`, etc.
-- Auth : faite (login/logout par session, rôles manager/driver ; voir README). **Ajoutez `SESSION_SECRET` dans votre `webapp_serverside/.env`** (voir `.env.example`), sinon le serveur refuse de démarrer.
-- Pas de VIEW SQL, pas de page statistiques.
+- **Tout le code est sur `main`** : CRUD des 4 entités sur MySQL (Hadi : centres + points, Jules : types de déchets + collectes), authentification et rôles, tournée du chauffeur (Amadéo), page Statistiques sur 4 VIEW SQL (Hadi).
+- Documentation : diagrammes de composants des 3 membres, diagrammes membres d'Amadéo à jour, Gantt réel, PDF global régénéré (`docs/project_documents.pdf`, 21 pages), README avec toutes les routes et leur rôle.
+- **Reste à faire** : les cases non cochées ci-dessous (surtout les diagrammes de Jules et Hadi pour le 09/12 et le diagramme de classes), puis la préparation de l'examen.
+- Après un `git pull`, rechargez la base : `mysql -u root -p < data/recycling.sql` (nouvelles collectes d'octobre à décembre + VIEW).
 
 ---
 
@@ -107,9 +106,9 @@ Ajouter **à la fin** de `data/recycling.sql` (avec `DROP VIEW IF EXISTS` avant 
 
 ### A0 – Aujourd'hui (03/12), avant que les autres commencent
 - [x] Merger `origin/feature/hadi-crud` dans `main` (fait le 03/12).
-- [ ] Merger `origin/docs/project-documents-update` et supprimer le doublon `docs/diagrams/Documents de projet.pdf` (garder `docs/project_documents.pdf`, généré par `docs/build_documents.py`).
+- [x] Merger `origin/docs/project-documents-update` et supprimer le doublon `docs/diagrams/Documents de projet.pdf` (garder `docs/project_documents.pdf`, généré par `docs/build_documents.py`).
 - [ ] Envoyer le mail au prof avec la TODO par développeur (ce fichier).
-- [ ] Diagramme de composants d'Amadéo → `docs/diagrams/component_amadeo_berthelot.pdf`.
+- [x] Diagramme de composants d'Amadéo → `docs/diagrams/component_amadeo_berthelot.pdf`.
 
 ### A1 – Authentification · branche `feature/auth` · avant le 09/12
 - [x] Serveur : `repositories/userRepository.js` (`getByUsername`, `getById`, ne jamais renvoyer `password_hash` au client).
@@ -120,18 +119,18 @@ Ajouter **à la fin** de `data/recycling.sql` (avec `DROP VIEW IF EXISTS` avant 
 
 ### A2 – Autorisation · même branche
 - [x] `middleware/auth.js` : `requireLogin` (401) et `requireRole(...roles)` (403), selon le contrat des Règles communes.
-- [x] Appliqué sur treatment centers et collection points. **Jules : ajoute `requireRole('manager')` sur tes POST/PUT/DELETE (waste types, collections)** comme dans `treatmentCenterController.js`.
+- [x] Appliqué sur toutes les routes d'écriture (treatment centers, collection points, waste types, collections) ; pour waste types et collections, ajouté par Amadéo au merge, car ces branches partaient d'avant `middleware/auth.js`.
 - [x] Front : `router.beforeEach` : toute route qui finit par `/new` ou `/edit` est réservée au manager, qui redirige vers `/login` ; masquer les boutons Edit/Delete/New pour un visiteur ou un driver (`ItemActions.vue`).
 
 ### A3 – UC-B « Carry out a collection round » (driver) · branche `feature/driver-round` · après J2
-- [ ] Serveur : `PATCH /api/collections/:id/status` (`requireLogin`) avec transitions autorisées `planned → in_progress → completed`, et `cancelled` pour un manager seulement (sinon 400/403). `GET /api/collections/mine` : collectes dont `driver_name = full_name` de l'utilisateur connecté, triées par date.
-- [ ] Front : `MyRoundView.vue` (route `/my-round`, driver) qui liste les collectes du jour avec des boutons « Start » / « Complete » et la saisie des kg par type au moment de terminer.
+- [x] Serveur : `PATCH /api/collections/:id/status` (`requireLogin`) avec transitions autorisées `planned → in_progress → completed`, et `cancelled` pour un manager seulement (sinon 400/403). `GET /api/collections/mine` : collectes dont `driver_name = full_name` de l'utilisateur connecté, triées par date.
+- [x] Front : `MyRoundView.vue` (route `/my-round`, driver) qui liste les collectes du jour avec des boutons « Start » / « Complete » et la saisie des kg par type au moment de terminer. Les lignes s'appellent `wastes`, comme dans l'API de Jules. Données de test : Marc Dupont (`mdupont`) a 2 tournées prévues le 03/12.
 
 ### A4 – Documentation finale · branche `docs/final` · avant le 17/12
-- [ ] **09/12** : mettre à jour ses wireframe / activité / séquence (`amadeo_*.mmd`) pour l'auth et le driver round.
-- [ ] **Gantt réel** (obligatoire pour l'examen) : basé sur les vraies responsabilités et dates de ce fichier et de `git log`.
-- [ ] Ajouter tous les nouveaux PDF dans `SECTIONS` de `docs/build_documents.py` (composants ×3, classes, Gantt réel), relancer, vérifier le sommaire.
-- [ ] README : routes de l'API (tableau méthode / URL / rôle), comptes de test, comment lancer.
+- [x] **09/12** : mettre à jour ses wireframe / activité / séquence (`amadeo_*.mmd`) pour l'auth et le driver round.
+- [x] **Gantt réel** (obligatoire pour l'examen) : basé sur les vraies responsabilités et dates de ce fichier et de `git log`.
+- [x] Ajouter tous les nouveaux PDF dans `SECTIONS` de `docs/build_documents.py` (composants ×3, classes, Gantt réel), relancer, vérifier le sommaire.
+- [x] README : routes de l'API (tableau méthode / URL / rôle), comptes de test, comment lancer.
 
 ---
 
