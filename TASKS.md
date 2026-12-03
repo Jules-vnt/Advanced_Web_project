@@ -24,15 +24,12 @@
 
 | Qui | Tâche | Pour le | Branche |
 |---|---|---|---|
-| Jules | **J9** Diagramme de classes côté client (Vue) | 09/12 | `docs/class-diagram-client` |
-| Jules | **J10** Transitions de son wireframe | 09/12 | `docs/wireframe-transitions-jules` |
+| Jules | ✅ **J9** Diagramme de classes côté client (Vue), fait le 03/12 | – | – |
+| Jules | ✅ **J10** Transitions de son wireframe, fait le 03/12 | – | – |
 | Jules | **J7** Couche logique : types de déchets et collectes | 14/12 | `feature/collection-logic` |
 | Jules | **J8** Règle 7a : le serveur refuse un centre fermé | 14/12 | `feature/collection-logic` (même branche) |
 | Jules | **J6** Comprendre ce qu'Amadéo a ajouté dans ses fichiers | 17/12 | aucune (lecture) |
-| Hadi | **H11** Son use case (UC-C) | 09/12 | `docs/use-case-points` |
-| Hadi | **H9b** Compléter le diagramme de classes (relations, objets centraux, classes futures) | 09/12 | `docs/class-diagram-relations` |
-| Hadi | **H12** Transitions de son wireframe | 09/12 | `docs/wireframe-transitions-hadi` |
-| Hadi | **H10** Couche logique : centres, points et stats | 14/12 | `feature/point-center-logic` |
+| Hadi | ✅ H9b, H10, H11, H12 faits et mergés le 03/12 (vérifiés par Amadéo : curl, navigateur, PDF) | – | – |
 | Amadéo | Merges des jalons, Gantt final, PDF final, installation neuve | 09/12, 14/12, 17/12 | – |
 | Tous | Préparation de l'examen (fin du fichier) | 17/12 | – |
 
@@ -119,28 +116,28 @@ Ordre conseillé : **J9 → J10** (avant le 09/12), puis **J7 → J8** (avant le
 
 ### J9 – Diagramme de classes, côté client (Vue) · branche `docs/class-diagram-client` · avant le 09/12
 Le prof veut dans le diagramme de classes *« ALL js objects too »*. Hadi a fait le modèle et le serveur (`docs/diagrams/src/class_diagram.html`). Jules fait le front, dans un fichier séparé pour éviter les conflits.
-- [ ] Créer `docs/diagrams/src/class_diagram_client.html` en copiant `class_diagram.html` (même en-tête, CSS A4 paysage, script Mermaid qui fixe `window.__mermaidDone`). Diagramme en Mermaid `classDiagram`. Sur 2 pages si c'est trop grand : (1) les vues, (2) composants, router et services.
-- [ ] **Une classe par fichier**, en lisant le code pour avoir les noms exacts :
+- [x] Créer `docs/diagrams/src/class_diagram_client.html` en copiant `class_diagram.html` (même en-tête, CSS A4 paysage, script Mermaid qui fixe `window.__mermaidDone`). Diagramme en Mermaid `classDiagram`. Sur 2 pages si c'est trop grand : (1) les vues, (2) composants, router et services.
+- [x] **Une classe par fichier**, en lisant le code pour avoir les noms exacts :
   - `src/views/` (17 vues) : `CollectionFormView`, `CollectionPointFormView`, `CollectionPointView`, `CollectionPointsView`, `CollectionView`, `CollectionsView`, `HomeView`, `LoginView`, `LogoutView`, `MyRoundView`, `StatsView`, `TreatmentCenterFormView`, `TreatmentCenterView`, `TreatmentCentersView`, `WasteTypeFormView`, `WasteTypeView`, `WasteTypesView` ;
   - `src/components/` : `AppFooter`, `AppNavbar`, `EntityForm`, `ItemActions`, `PageHeader` ;
   - `App.vue`, `main.js`, `router/index.js`, `services/api.js` (`request`, `crud`, les objets `xxxApi`), `services/auth.js`, `sections.js`, `enums/*` (`collectionStatuses`, `pointTypes`, `wasteCategories`).
   - **Attributs** : les `props`, tout ce que renvoie `data()` et les `computed`. **Méthodes** : les `methods` et les hooks (`created`, `mounted`...).
-- [ ] **Au moins un exemple de chaque relation**, avec une phrase de texte qui les nomme :
+- [x] **Au moins un exemple de chaque relation**, avec une phrase de texte qui les nomme :
   - composition : `App *-- AppNavbar` (la barre n'existe pas sans l'application) ;
   - agrégation : `CollectionView o-- ItemActions` (un composant réutilisable, partagé par plusieurs vues) ;
   - dépendance : chaque vue `..>` `api.js` ;
   - association : vue `-->` `router` ;
   - héritage : chaque composant `--|>` `ComponentOptions` de Vue (une seule classe de base, pour ne pas surcharger le dessin).
-- [ ] Quelques lignes de texte sous chaque page, et une légende qui dit qui a fait quelle vue.
-- [ ] Exporter vers `docs/diagrams/class_diagram_client.pdf` (règle 7), le relire, commiter (`docs: client side class diagram (Vue components, router, services)`), merger. Le script du PDF global le prend déjà en compte.
+- [x] Quelques lignes de texte sous chaque page, et une légende qui dit qui a fait quelle vue.
+- [x] Exporter vers `docs/diagrams/class_diagram_client.pdf` (règle 7), le relire, commiter (`docs: client side class diagram (Vue components, router, services)`), merger. Le script du PDF global le prend déjà en compte.
 
 ### J10 – Transitions du wireframe · branche `docs/wireframe-transitions-jules` · avant le 09/12
-- [ ] Dans la page wireframe de `docs/diagrams/src/member_jules_venot.html`, ajouter un encadré « → Transitions » (modèle : la note « → Transitions » du wireframe d'Amadéo), avec les vrais libellés :
+- [x] Dans la page wireframe de `docs/diagrams/src/member_jules_venot.html`, ajouter un encadré « → Transitions » (modèle : la note « → Transitions » du wireframe d'Amadéo), avec les vrais libellés :
   - « New collection » (liste `/collections`) → formulaire `/collections/new` ;
   - Submit → 201 → fiche `/collections/:id` ; 400 → message en haut du formulaire ;
   - 409 → avertissement jaune → « Save anyway » (renvoie avec `force: true`) ou « Choose another driver » ;
   - Cancel → retour à la liste.
-- [ ] Réexporter `member_jules_venot.pdf`, le relire, commiter, merger.
+- [x] Réexporter `member_jules_venot.pdf`, le relire, commiter, merger.
 
 ### J7 – Couche logique pour les types de déchets et les collectes · branche `feature/collection-logic` · avant le 14/12
 Le prof interdit la logique dans les controllers. Aujourd'hui, `wasteTypeController.js` contient `CATEGORIES` et `validate()`, et `collectionController.js` contient `validate()` et les règles 5a (date passée) et 5b (`isDriverBooked`, `force`). **Modèle : `logic/roundLogic.js`.**
@@ -196,40 +193,40 @@ Ordre conseillé : **H11 → H9b → H12** (avant le 09/12), puis **H10** (avant
 
 ### H11 – Use case de Hadi · branche `docs/use-case-points` · avant le 09/12
 Le prof demande **1 use case par membre**. Jules a UC-A, Amadéo a UC-B (pages 2 et 3 de `docs/diagrams/use_cases.pdf`), Hadi n'en a pas.
-- [ ] Créer `docs/diagrams/src/use_case_hadi_daccache.html` en copiant `docs/diagrams/src/use_cases.html` : garder l'en-tête, le CSS et **une seule** page, celle de UC-A (`<section class="page">` qui contient « UC-A »), puis la modifier :
+- [x] Créer `docs/diagrams/src/use_case_hadi_daccache.html` en copiant `docs/diagrams/src/use_cases.html` : garder l'en-tête, le CSS et **une seule** page, celle de UC-A (`<section class="page">` qui contient « UC-A »), puis la modifier :
   - **à gauche**, le diagramme en SVG : bonhomme Manager, cadre du système, ellipse du cas principal, ellipses `«include»` (Log in, saisir l'adresse et les coordonnées, choisir le centre de traitement) et `«extend»` (supprimer un point → ses collectes sont supprimées). Garder les classes CSS existantes ; déplacer les ellipses et les flèches en changeant leurs coordonnées ;
   - **à droite**, le tableau (ID / Name, Primary actor, Goal, Preconditions, Postconditions, Trigger), le scénario principal numéroté et les flux alternatifs (4a, 5a...).
-- [ ] Sujet : **UC-C « Manage collection points »** (manager), avec les **vraies** règles du code (`collectionPointController.js`, `CollectionPointFormView.vue`) : champs obligatoires et leurs messages, `point_type` dans `POINT_TYPES`, latitude / longitude, centre inconnu → 400 `Unknown treatment center`, centre fermé → 400 `This treatment center is closed` (un point garde son centre en modification), suppression → ses collectes partent aussi (`ON DELETE CASCADE`).
-- [ ] Exporter vers `docs/diagrams/use_case_hadi_daccache.pdf` (règle 7 ; même nom, le PDF global l'attend déjà), le relire, commiter (`docs: use case UC-C Manage collection points`), merger.
+- [x] Sujet : **UC-C « Manage collection points »** (manager), avec les **vraies** règles du code (`collectionPointController.js`, `CollectionPointFormView.vue`) : champs obligatoires et leurs messages, `point_type` dans `POINT_TYPES`, latitude / longitude, centre inconnu → 400 `Unknown treatment center`, centre fermé → 400 `This treatment center is closed` (un point garde son centre en modification), suppression → ses collectes partent aussi (`ON DELETE CASCADE`).
+- [x] Exporter vers `docs/diagrams/use_case_hadi_daccache.pdf` (règle 7 ; même nom, le PDF global l'attend déjà), le relire, commiter (`docs: use case UC-C Manage collection points`), merger.
 
 ### H9b – Compléter le diagramme de classes · branche `docs/class-diagram-relations` · avant le 09/12
 Les deux pages de `docs/diagrams/src/class_diagram.html` (`class_model.mmd`, `class_layers.mmd`) sont justes, mais la slide 50 de `oo_04a_UML` exige plus.
-- [ ] **Au moins un exemple de chaque relation**, avec une phrase de texte qui les nomme. Aujourd'hui il n'y a que des associations `-->` et des dépendances `..>` :
+- [x] **Au moins un exemple de chaque relation**, avec une phrase de texte qui les nomme. Aujourd'hui il n'y a que des associations `-->` et des dépendances `..>` :
   - **agrégation** : `TreatmentCenter "0..1" o-- "0..*" CollectionPoint` (le point survit à la suppression du centre : `SET NULL`) ;
   - **composition** : `Collection "1" *-- "0..*" CollectionWaste` et `CollectionPoint "1" *-- "0..*" Collection` (`CASCADE` : la partie disparaît avec le tout) ;
   - **héritage** : `LocalStrategy --|> Strategy` (passport) et `BusinessError --|> Error` (`utils/businessError.js`) ;
   - **association** (garder) : `Collection --> TreatmentCenter` (`RESTRICT`) ; **dépendance** (garder) : controller `..>` repository.
-- [ ] **Page 2, les objets centraux** : `server.js` (l'`app` express, les `app.use` des 6 routers, session, passport), `bcrypt`, `express-session`, le `pool` mysql2, `utils/businessError` (`BusinessError`, `sendError`), et la couche `logic/` : `roundLogic` (`NEXT_STATUS`, `findMine`, `changeStatus`) et `collectionLogic` (`STATUSES`, `validateWastes`). Les autres classes `logic/*` s'ajouteront après J7 et H10.
-- [ ] **`Collection`** : ajouter l'attribut `problem_note`.
-- [ ] **1 ou 2 classes futures** en stéréotype `<<future>>`, par exemple `NotificationService` (prévenir le manager quand un chauffeur signale un problème) ou `RouteOptimizer`.
-- [ ] Une **légende** (qui a fait quoi, couleur par membre) et quelques lignes de texte sous chaque page. Les composants Vue sont dans le fichier de Jules (J9).
-- [ ] Mettre à jour les `.mmd` et les blocs `<pre class="mermaid">` pareil, réexporter `class_diagram_recycling.pdf` (même nom), le relire, commiter, merger.
-- [ ] **Après H10** : revenir ajouter `treatmentCenterLogic`, `collectionPointLogic` et `statsLogic`, et réexporter.
+- [x] **Page 2, les objets centraux** : `server.js` (l'`app` express, les `app.use` des 6 routers, session, passport), `bcrypt`, `express-session`, le `pool` mysql2, `utils/businessError` (`BusinessError`, `sendError`), et la couche `logic/` : `roundLogic` (`NEXT_STATUS`, `findMine`, `changeStatus`) et `collectionLogic` (`STATUSES`, `validateWastes`). Les autres classes `logic/*` s'ajouteront après J7 et H10.
+- [x] **`Collection`** : ajouter l'attribut `problem_note`.
+- [x] **1 ou 2 classes futures** en stéréotype `<<future>>`, par exemple `NotificationService` (prévenir le manager quand un chauffeur signale un problème) ou `RouteOptimizer`.
+- [x] Une **légende** (qui a fait quoi, couleur par membre) et quelques lignes de texte sous chaque page. Les composants Vue sont dans le fichier de Jules (J9).
+- [x] Mettre à jour les `.mmd` et les blocs `<pre class="mermaid">` pareil, réexporter `class_diagram_recycling.pdf` (même nom), le relire, commiter, merger.
+- [x] **Après H10** : revenir ajouter `treatmentCenterLogic`, `collectionPointLogic` et `statsLogic`, et réexporter.
 
 ### H12 – Transitions du wireframe · branche `docs/wireframe-transitions-hadi` · avant le 09/12
-- [ ] Dans la page wireframe de `docs/diagrams/src/member_hadi_daccache.html`, vérifier qu'il y a un encadré « → Transitions » (modèle : celui d'Amadéo) avec les vrais libellés : « New collection point » → formulaire, Save → fiche ou liste, 400 → message en haut du formulaire, Delete → confirmation → liste, Cancel → liste. L'ajouter ou le compléter.
-- [ ] Réexporter `member_hadi_daccache.pdf`, le relire, commiter, merger.
+- [x] Dans la page wireframe de `docs/diagrams/src/member_hadi_daccache.html`, vérifier qu'il y a un encadré « → Transitions » (modèle : celui d'Amadéo) avec les vrais libellés : « New collection point » → formulaire, Save → fiche ou liste, 400 → message en haut du formulaire, Delete → confirmation → liste, Cancel → liste. L'ajouter ou le compléter.
+- [x] Réexporter `member_hadi_daccache.pdf`, le relire, commiter, merger.
 
 ### H10 – Couche logique pour les centres, les points et les stats · branche `feature/point-center-logic` · avant le 14/12
 Même travail que J7. **Modèle : `logic/roundLogic.js`.** Aujourd'hui, la logique est dans les controllers :
 `treatmentCenterController.js` (`validate`), `collectionPointController.js` (`POINT_TYPES`, `validate`, `checkCenter`), `statsController.js` (`validateCenterFilters`, `validateMonthFilters`).
-- [ ] **`logic/treatmentCenterLogic.js`** : déplacer `validate()` ; fonctions `list`, `get`, `create`, `update`, `remove`, `getCollectionPoints(id)`, avec `BusinessError(400 / 404, ...)` (reprendre les messages exacts).
-- [ ] **`logic/collectionPointLogic.js`** : déplacer `POINT_TYPES`, `validate()` et `checkCenter()` (il lance maintenant `BusinessError(400, 'Unknown treatment center')` ou `BusinessError(400, 'This treatment center is closed')`, en gardant la règle « un point garde son centre en modification ») ; fonctions `list`, `get`, `create`, `update`, `remove`, `getCollections(id)`.
-- [ ] **`logic/statsLogic.js`** : déplacer `validateCenterFilters` et `validateMonthFilters` (`BusinessError(400, ...)` si un filtre est invalide), et une fonction par statistique (`wasteByType`, `centerLoad`, `recyclingRate`, `monthly`).
-- [ ] Les 3 controllers deviennent HTTP seulement (exemple dans J7), avec `sendError` dans les `catch`, et n'importent plus de repository.
-- [ ] **Tester** : mêmes réponses qu'avant en curl (400, 404, 409 pour un centre qui a des collectes, 201, 200, 204), `/stats` et ses filtres s'affichent, `npm run lint`.
-- [ ] **Un commit par fichier de logique** (`refactor: treatment center rules moved to logic/treatmentCenterLogic.js`, etc.).
-- [ ] **Diagrammes** : ajouter les `xxxLogic` dans la séquence « Edit a treatment center » de Hadi et dans son diagramme de composants (`component_hadi_daccache.html`), puis dans le diagramme de classes (dernière case de H9b). Réexporter.
+- [x] **`logic/treatmentCenterLogic.js`** : déplacer `validate()` ; fonctions `list`, `get`, `create`, `update`, `remove`, `getCollectionPoints(id)`, avec `BusinessError(400 / 404, ...)` (reprendre les messages exacts).
+- [x] **`logic/collectionPointLogic.js`** : déplacer `POINT_TYPES`, `validate()` et `checkCenter()` (il lance maintenant `BusinessError(400, 'Unknown treatment center')` ou `BusinessError(400, 'This treatment center is closed')`, en gardant la règle « un point garde son centre en modification ») ; fonctions `list`, `get`, `create`, `update`, `remove`, `getCollections(id)`.
+- [x] **`logic/statsLogic.js`** : déplacer `validateCenterFilters` et `validateMonthFilters` (`BusinessError(400, ...)` si un filtre est invalide), et une fonction par statistique (`wasteByType`, `centerLoad`, `recyclingRate`, `monthly`).
+- [x] Les 3 controllers deviennent HTTP seulement (exemple dans J7), avec `sendError` dans les `catch`, et n'importent plus de repository.
+- [x] **Tester** : mêmes réponses qu'avant en curl (400, 404, 409 pour un centre qui a des collectes, 201, 200, 204), `/stats` et ses filtres s'affichent, `npm run lint`.
+- [x] **Un commit par fichier de logique** (`refactor: treatment center rules moved to logic/treatmentCenterLogic.js`, etc.).
+- [x] **Diagrammes** : ajouter les `xxxLogic` dans la séquence « Edit a treatment center » de Hadi et dans son diagramme de composants (`component_hadi_daccache.html`), puis dans le diagramme de classes (dernière case de H9b). Réexporter.
 
 ---
 
@@ -292,14 +289,14 @@ Sources : planning `ESSCA_EFREI_Budapest_SzaboZs_2026Fall-v6.pdf`, slides `oo_04
 | `.gitignore`, README, au moins 2 commits par membre, plusieurs branches | ✅ | – |
 | Front et back connectés, CRUD complet, authentification (bcrypt) et autorisation | ✅ | – |
 | Logique métier au-delà du CRUD | ✅ stats (Hadi), tournée (Amadéo), règles 4a / 5a / 5b (Jules) | – |
-| *« NO LOGIC, NO SQL IN THE SERVERSIDE CONTROLLERS »* | ⚠️ fait pour la tournée ; reste dans les autres controllers | J7, H10 |
+| *« NO LOGIC, NO SQL IN THE SERVERSIDE CONTROLLERS »* | ⚠️ fait pour la tournée, les centres, les points et les stats ; restent les types de déchets et les collectes | J7 |
 | Git : `main` ne contient que des merges `--no-ff`, `main` + `develop` | ✅ depuis le 03/12 | règles 1 à 3 |
-| 1 use case par membre | ⚠️ UC-A (Jules), UC-B (Amadéo) ; rien pour Hadi | H11 |
+| 1 use case par membre | ✅ UC-A (Jules), UC-B (Amadéo), UC-C (Hadi) | – |
 | Wireframe, activité, séquence, composants par membre | ✅ | – |
-| Wireframes avec leurs transitions | ⚠️ Amadéo ✅ ; Jules et Hadi à compléter | J10, H12 |
-| Diagramme de classes : tous les objets JS, classes futures, chaque type de relation | ⚠️ modèle et serveur faits ; manquent le front, les objets centraux, les relations et les classes futures | J9, H9b |
-| Diagrammes à jour par rapport au code (09/12) | ✅ use cases, BD, diagrammes membres ; ⚠️ 7a côté serveur, couche logique dans les séquences | J8, J7, H10 |
-| PDF unique avec du texte | ✅ 22 pages ; à régénérer après les merges | Amadéo |
+| Wireframes avec leurs transitions | ✅ Amadéo, Jules et Hadi | – |
+| Diagramme de classes : tous les objets JS, classes futures, chaque type de relation | ✅ modèle, serveur, objets centraux, les 5 relations et les classes futures (Hadi, 3 pages) ; front en 3 pages (Jules, `class_diagram_client.pdf`) | – |
+| Diagrammes à jour par rapport au code (09/12) | ✅ use cases, BD, diagrammes membres, couche logique de Hadi et d'Amadéo ; ⚠️ 7a côté serveur, couche logique de Jules | J8, J7 |
+| PDF unique avec du texte | ✅ 27 pages, régénéré le 03/12 avec tout le travail de Hadi et J9, J10 de Jules ; à régénérer après J7 et J8 | Amadéo |
 | Gantt réel | ✅ à jour au 03/12 ; à compléter avant l'examen | Amadéo |
 
 ---
@@ -322,4 +319,5 @@ Sources : planning `ESSCA_EFREI_Budapest_SzaboZs_2026Fall-v6.pdf`, slides `oo_04
   - les 4 VIEW, l'API `/api/stats` avec filtres, la page `/stats` et l'encadré charge / recyclage d'un centre ;
   - règle « centre actif » pour les points de collecte (`checkCenter`, liste des centres actifs dans le formulaire) ;
   - diagrammes membres, diagramme de composants et diagramme de classes refaits d'après le code.
+- **03/12 au soir, Hadi** : couche logique (`treatmentCenterLogic`, `collectionPointLogic`, `statsLogic`), use case UC-C « Manage collection points », transitions de son wireframe, diagramme de classes complété (5 relations, objets centraux, classes futures, 3 pages).
 - **26/11, Hadi** : CRUD des centres de traitement et des points de collecte, sur lequel le reste du code a été calqué.

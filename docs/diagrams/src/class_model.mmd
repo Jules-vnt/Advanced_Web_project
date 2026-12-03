@@ -1,12 +1,12 @@
 ---
-title: Class diagram 1/2 – Data model (tables of data/recycling.sql + statistics views)
+title: Class diagram 1/3 – Data model (tables of data/recycling.sql + statistics views)
 config:
   theme: base
   themeVariables:
     fontFamily: Arial, sans-serif
     fontSize: 13px
-    primaryColor: "#e3efe7"
-    primaryBorderColor: "#2e5a40"
+    primaryColor: "#f4f4f4"
+    primaryBorderColor: "#3d4a42"
     primaryTextColor: "#1f2a24"
     lineColor: "#3d4a42"
   class:
@@ -44,6 +44,7 @@ classDiagram
     vehicle_plate : VARCHAR 15
     driver_name : VARCHAR 100
     status : ENUM planned, in_progress, completed, cancelled
+    problem_note : VARCHAR 255 nullable
   }
   class CollectionWaste {
     <<association class collection_waste>>
@@ -73,11 +74,11 @@ classDiagram
     created_at : DATE
   }
 
-  CollectionPoint "0..*" --> "0..1" TreatmentCenter : center_id · ON DELETE SET NULL
-  Collection "0..*" --> "1" CollectionPoint : point_id · ON DELETE CASCADE
-  Collection "0..*" --> "1" TreatmentCenter : center_id · ON DELETE RESTRICT → 409
-  CollectionWaste "0..*" --> "1" Collection : ON DELETE CASCADE
-  CollectionWaste "0..*" --> "1" WasteType : ON DELETE RESTRICT → 409
+  TreatmentCenter "0..1" o-- "0..*" CollectionPoint : aggregation · ON DELETE SET NULL
+  CollectionPoint "1" *-- "0..*" Collection : composition · ON DELETE CASCADE
+  Collection "1" *-- "0..*" CollectionWaste : composition · ON DELETE CASCADE
+  Collection "0..*" --> "1" TreatmentCenter : association · ON DELETE RESTRICT → 409
+  CollectionWaste "0..*" --> "1" WasteType : association · ON DELETE RESTRICT → 409
   Collection ..> AppUser : driver_name = full_name, no FK
 
   class VWasteByType["v_waste_by_type"] {
@@ -118,3 +119,14 @@ classDiagram
 
   note for CollectionWaste "Association class Collection–WasteType<br>PK = (collection_id, waste_type_id)"
   note for AppUser "A driver's round:<br>collection.driver_name = app_user.full_name"
+
+  style TreatmentCenter fill:#d6ecd2,stroke:#2e5a40
+  style CollectionPoint fill:#d6ecd2,stroke:#2e5a40
+  style VWasteByType fill:#d6ecd2,stroke:#2e5a40
+  style VCenterLoad fill:#d6ecd2,stroke:#2e5a40
+  style VRecyclingRate fill:#d6ecd2,stroke:#2e5a40
+  style VMonthlyCollections fill:#d6ecd2,stroke:#2e5a40
+  style Collection fill:#dbe7f6,stroke:#2c4a6e
+  style CollectionWaste fill:#dbe7f6,stroke:#2c4a6e
+  style WasteType fill:#dbe7f6,stroke:#2c4a6e
+  style AppUser fill:#fde7cf,stroke:#9a5b1c
