@@ -12,10 +12,18 @@
         <i class="bi bi-arrow-left" aria-hidden="true"></i> Back
       </router-link>
 
+      <div v-if="loading" class="text-center text-muted py-5">
+        <div class="spinner-border" role="status" aria-hidden="true"></div>
+      </div>
+
+      <div v-if="error" class="alert alert-danger" role="alert">
+        <i class="bi bi-exclamation-triangle" aria-hidden="true"></i> {{ error }}
+      </div>
+
       <EntityForm v-if="form" :cancel-to="backTo" @submit="submitForm">
         <div class="col-md-4">
           <label for="col-date" class="form-label">Date</label>
-          <input id="col-date" v-model="form.collection_date" type="date" class="form-control" />
+          <input id="col-date" v-model="form.collection_date" type="date" class="form-control" required />
         </div>
         <div class="col-md-4">
           <label for="col-status" class="form-label">Status</label>
@@ -27,11 +35,11 @@
         </div>
         <div class="col-md-4">
           <label for="col-plate" class="form-label">Vehicle plate</label>
-          <input id="col-plate" v-model="form.vehicle_plate" type="text" class="form-control" maxlength="20" placeholder="AB-123-CD" />
+          <input id="col-plate" v-model="form.vehicle_plate" type="text" class="form-control" maxlength="15" placeholder="AB-123-CD" />
         </div>
         <div class="col-md-6">
           <label for="col-point" class="form-label">Collection point</label>
-          <select id="col-point" v-model="form.point_id" class="form-select">
+          <select id="col-point" v-model="form.point_id" class="form-select" required>
             <option :value="null" disabled>Choose…</option>
             <option v-for="p in points" :key="p.point_id" :value="p.point_id">
               {{ p.name }} ({{ p.city }})
@@ -40,7 +48,7 @@
         </div>
         <div class="col-md-6">
           <label for="col-center" class="form-label">Treatment center</label>
-          <select id="col-center" v-model="form.center_id" class="form-select">
+          <select id="col-center" v-model="form.center_id" class="form-select" required>
             <option :value="null" disabled>Choose…</option>
             <option v-for="c in centers" :key="c.center_id" :value="c.center_id">
               {{ c.name }}
@@ -55,7 +63,7 @@
         <!-- collection_waste rows of this collection -->
         <fieldset class="col-12">
           <legend class="form-label fs-6">Waste collected</legend>
-          <div v-for="(line, i) in form.lines" :key="i" class="row g-2 align-items-center mb-2">
+          <div v-for="(line, i) in form.wastes" :key="i" class="row g-2 align-items-center mb-2">
             <div class="col-md-5">
               <select v-model="line.waste_type_id" class="form-select" :aria-label="'Waste type of line ' + (i + 1)">
                 <option :value="null" disabled>Waste type…</option>
@@ -66,7 +74,7 @@
             </div>
             <div class="col-md-3">
               <div class="input-group">
-                <input v-model.number="line.quantity_kg" type="number" min="0" step="0.1" class="form-control" :aria-label="'Quantity of line ' + (i + 1)" />
+                <input v-model.number="line.quantity_kg" type="number" min="0.01" step="0.01" class="form-control" :aria-label="'Quantity of line ' + (i + 1)" />
                 <span class="input-group-text">kg</span>
               </div>
             </div>
@@ -88,7 +96,7 @@
         </fieldset>
       </EntityForm>
 
-      <p v-else class="text-muted">There is no collection with the ID {{ $route.params.id }}.</p>
+      <p v-else-if="!loading && !error" class="text-muted">There is no collection with the ID {{ $route.params.id }}.</p>
     </div>
   </div>
 </template>
@@ -98,13 +106,9 @@ import sections from '@/sections'
 import PageHeader from '@/components/PageHeader.vue'
 import EntityForm from '@/components/EntityForm.vue'
 import collectionStatuses from '@/enums/collectionStatuses'
-// Fake JSON data: same field names as the collection, collection_waste,
-// collection_point, treatment_center and waste_type tables
-import collectionsData from '../../../data/collections.json'
-import wasteLinesData from '../../../data/waste_collection.json'
-import pointsData from '../../../data/collection_points.json'
-import centersData from '../../../data/treatment_centers.json'
-import wasteTypesData from '../../../data/waste_types.json'
+// New: POST /api/collections - Edit: GET then PUT /api/collections/:id
+// The drop-down lists are filled with the points, centers and waste types of the database.
+import { collectionsApi, collectionPointsApi, treatmentCentersApi, wasteTypesApi } from '@/services/api'
 
 export default {
   name: 'CollectionFormView',
@@ -116,7 +120,9 @@ export default {
       points: [],
       centers: [],
       wasteTypes: [],
-      form: null
+      form: null,
+      loading: true,
+      error: null
     }
   },
   computed: {
@@ -128,42 +134,74 @@ export default {
     }
   },
   methods: {
-    getData() {
-      // Later: replaced by fetch() calls to the server
-      this.points = pointsData
-      this.centers = centersData
-      this.wasteTypes = wasteTypesData
+    async getData() {
+      this.loading = true
+      this.error = null
+      try {
+        // The three lists are loaded at the same time
+        const [points, centers, wasteTypes] = await Promise.all([
+          collectionPointsApi.getAll(),
+          treatmentCentersApi.getAll(),
+          wasteTypesApi.getAll()
+        ])
+        this.points = points
+        this.centers = centers
+        this.wasteTypes = wasteTypes
 
-      if (this.isNew) {
-        this.form = {
-          collection_date: '',
-          status: 'planned',
-          point_id: null,
-          center_id: null,
-          vehicle_plate: '',
-          driver_name: '',
-          lines: []
-        }
-        return
-      }
-      const id = Number(this.$route.params.id)
-      const collection = collectionsData.find((c) => c.collection_id === id)
-      // Copies, so the form never changes the loaded data
-      this.form = collection
-        ? {
-            ...collection,
-            lines: wasteLinesData.filter((l) => l.collection_id === id).map((l) => ({ ...l }))
+        if (this.isNew) {
+          this.form = {
+            collection_date: '',
+            status: 'planned',
+            point_id: null,
+            center_id: null,
+            vehicle_plate: '',
+            driver_name: '',
+            wastes: []
           }
-        : null
+          return
+        }
+        const c = await collectionsApi.getById(this.$route.params.id)
+        // Only the editable fields (not point_name, center_name...)
+        this.form = {
+          collection_date: c.collection_date,
+          status: c.status,
+          point_id: c.point_id,
+          center_id: c.center_id,
+          vehicle_plate: c.vehicle_plate || '',
+          driver_name: c.driver_name || '',
+          wastes: c.wastes.map((w) => ({
+            waste_type_id: w.waste_type_id,
+            quantity_kg: w.quantity_kg,
+            is_sorted: w.is_sorted
+          }))
+        }
+      } catch (err) {
+        // 404: the "no collection" message is shown instead of an error
+        if (err.status !== 404) {
+          this.error = err.message
+        }
+        this.form = null
+      } finally {
+        this.loading = false
+      }
     },
     addLine() {
-      this.form.lines.push({ waste_type_id: null, quantity_kg: 0, is_sorted: false })
+      this.form.wastes.push({ waste_type_id: null, quantity_kg: 0, is_sorted: true })
     },
     removeLine(index) {
-      this.form.lines.splice(index, 1)
+      this.form.wastes.splice(index, 1)
     },
-    submitForm() {
-      // Later: POST (new) or PUT (edit) request to the server. For now nothing happens.
+    async submitForm() {
+      this.error = null
+      try {
+        const saved = this.isNew
+          ? await collectionsApi.create(this.form)
+          : await collectionsApi.update(this.$route.params.id, this.form)
+        this.$router.push(`/collections/${saved.collection_id}`)
+      } catch (err) {
+        // e.g. 400 "Each waste quantity must be more than 0 kg"
+        this.error = err.message
+      }
     }
   },
   created() {
