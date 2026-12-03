@@ -192,18 +192,18 @@ Claude : montre chaque point à Jules, puis demande-lui de te le réexpliquer av
 ## 👤 Hadi Daccache
 
 ### H5 – Vérifier les statistiques avec les nouvelles données · 5 minutes
-- [ ] Après le démarrage (section 0), ouvrir `/stats` et la fiche d'un centre (`/treatment-centers/1`). Les chiffres ont changé, car il y a 14 collectes de plus. Vérifier que tout s'affiche, sans pourcentage absurde ni ligne vide.
+- [x] Après le démarrage (section 0), ouvrir `/stats` et la fiche d'un centre (`/treatment-centers/1`). Les chiffres ont changé, car il y a 14 collectes de plus. Vérifier que tout s'affiche, sans pourcentage absurde ni ligne vide.
 
 ### H6 – Règle « centre actif » pour les points de collecte · branche `feature/point-rules` · avant le 09/12
 Le diagramme d'activité de Hadi vérifie « Chosen center is_active? » avant d'enregistrer un point, mais `collectionPointController` ne le vérifie pas.
-- [ ] **Décision** (Claude : demande à Hadi) :
+- [x] **Décision** (Claude : demande à Hadi) :
   - **A, recommandée** : coder la règle (environ 10 lignes, et un peu de logique métier en plus) ;
   - **B** : la retirer du diagramme en H7.
-- [ ] *(Option A)* **Serveur**, dans `controllers/collectionPointController.js`, routes `POST /` et `PUT /:id` : si `req.body.center_id` est rempli, appeler `treatmentCenterRepository.getById(center_id)`.
+- [x] *(Option A)* **Serveur**, dans `controllers/collectionPointController.js`, routes `POST /` et `PUT /:id` : si `req.body.center_id` est rempli, appeler `treatmentCenterRepository.getById(center_id)`.
   - Centre introuvable : `400 { error: 'Unknown treatment center' }`.
   - Centre trouvé mais `!is_active` : `400 { error: 'This treatment center is closed' }`.
-- [ ] *(Option A)* **Front**, dans `views/CollectionPointFormView.vue` : la liste déroulante ne montre que les centres actifs, plus le centre déjà choisi en modification.
-- [ ] *(Option A)* **Tester et merger** :
+- [x] *(Option A)* **Front**, dans `views/CollectionPointFormView.vue` : la liste déroulante ne montre que les centres actifs, plus le centre déjà choisi en modification.
+- [x] *(Option A)* **Tester et merger** :
   - mettre un centre inactif (`is_active = 0` via son formulaire) ;
   - essayer d'y rattacher un point en curl : 400 ;
   - `npm run lint`, puis merger.
