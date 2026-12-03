@@ -112,10 +112,10 @@ Les diagrammes de Jules (UC-A « Plan a collection ») décrivent 3 règles que 
 - **5a** : une date dans le passé est refusée ;
 - **5b** : si le chauffeur a déjà une tournée ce jour-là, un avertissement s'affiche et le manager confirme ou change de chauffeur.
 
-- [ ] **Décision** (Claude : demande à Jules) :
+- [x] **Décision** (Claude : demande à Jules) : **option A choisie le 03/12**.
   - **A, recommandée** : coder les 3 règles. C'est de la logique métier en plus pour la note de Jules (environ 40 lignes), et ses diagrammes changent peu.
   - **B** : ne rien coder et retirer ces flux des diagrammes en J5. Dans ce cas, cocher J4 avec la mention « option B ».
-- [ ] *(Option A)* **5b, serveur**, dans `repositories/collectionRepository.js` : ajouter
+- [x] *(Option A)* **5b, serveur**, dans `repositories/collectionRepository.js` : ajouter
   ```js
   // true if this driver already has a (not cancelled) round that day
   async isDriverBooked(driverName, date) {
@@ -129,20 +129,20 @@ Les diagrammes de Jules (UC-A « Plan a collection ») décrivent 3 règles que 
   ```
   Puis dans `controllers/collectionController.js`, route `POST /` uniquement, après `validate()` : si `req.body.driver_name` est rempli, que `req.body.force` n'est pas `true` et que `isDriverBooked` renvoie `true`, répondre `409 { error: 'This driver already has a round that day' }`.
   > Données de test : `mdupont` a 2 tournées le 2026-12-03. C'est le cas « le manager a confirmé », donc c'est normal. Pour tester le 409, créer une collecte `Marc Dupont` le 2026-12-03.
-- [ ] *(Option A)* **5b, front**, dans `views/CollectionFormView.vue` :
+- [x] *(Option A)* **5b, front**, dans `views/CollectionFormView.vue` :
   - Si l'enregistrement renvoie une erreur avec `err.status === 409` (`api.js` met le code HTTP dans `err.status`), afficher à la place de l'erreur un avertissement jaune (`alert alert-warning`) avec deux boutons :
     - « Save anyway » renvoie le même formulaire avec `force: true` ;
     - « Choose another driver » ferme l'avertissement.
   - Le tester dans le navigateur.
-- [ ] *(Option A)* **5a** :
+- [x] *(Option A)* **5a** :
   - **Serveur** : dans `POST /` uniquement (on peut modifier une ancienne collecte), refuser une date passée avec `400 { error: 'The date cannot be in the past' }`. La comparaison se fait sur les chaînes `YYYY-MM-DD` : `c.collection_date < new Date().toISOString().slice(0, 10)`.
   - **Front** : ajouter `:min="today"` sur le champ date, seulement en création.
-- [ ] *(Option A)* **4a, front**, dans `views/CollectionFormView.vue` :
+- [x] *(Option A)* **4a, front**, dans `views/CollectionFormView.vue` :
   - Quand le point change et que le centre est vide, pré-sélectionner `point.center_id`.
   - Si le point n'a pas de centre, afficher sous le champ « This point has no treatment center: choose one ».
   - La liste des centres n'affiche que les centres actifs (`is_active`), plus le centre déjà choisi en modification.
-- [ ] *(Option A)* **README** : ajouter le 409 « driver already booked » dans le paragraphe des erreurs.
-- [ ] *(Option A)* **Tester et merger** :
+- [x] *(Option A)* **README** : ajouter le 409 « driver already booked » dans le paragraphe des erreurs.
+- [x] *(Option A)* **Tester et merger** :
   - créer une collecte normale ;
   - créer une collecte à une date passée : 400 ;
   - créer une collecte pour un chauffeur déjà pris : 409, puis « Save anyway » : 201 ;

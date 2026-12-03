@@ -194,5 +194,15 @@ module.exports = {
   async remove(id) {
     const [result] = await pool.query('DELETE FROM collection WHERE collection_id = ?', [id])
     return result.affectedRows
+  },
+
+  // Rule 5b: true if this driver already has a (not cancelled) round that day
+  async isDriverBooked(driverName, date) {
+    const [rows] = await pool.query(
+      `SELECT COUNT(*) AS n FROM collection
+       WHERE driver_name = ? AND collection_date = ? AND status <> 'cancelled'`,
+      [driverName, date]
+    )
+    return rows[0].n > 0
   }
 }

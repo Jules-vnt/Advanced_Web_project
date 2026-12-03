@@ -20,10 +20,23 @@
         <i class="bi bi-exclamation-triangle" aria-hidden="true"></i> {{ error }}
       </div>
 
+      <!-- Rule 5b: the server answered 409, the driver already has a round that day -->
+      <div v-if="driverWarning" class="alert alert-warning" role="alert">
+        <p>
+          <i class="bi bi-exclamation-circle" aria-hidden="true"></i>
+          {{ driverWarning }} ({{ form.driver_name }}, {{ form.collection_date }}).
+        </p>
+        <button type="button" class="btn btn-sm btn-warning me-2" @click="saveAnyway">Save anyway</button>
+        <button type="button" class="btn btn-sm btn-outline-secondary" @click="chooseAnotherDriver">
+          Choose another driver
+        </button>
+      </div>
+
       <EntityForm v-if="form" :cancel-to="backTo" @submit="submitForm">
         <div class="col-md-4">
           <label for="col-date" class="form-label">Date</label>
-          <input id="col-date" v-model="form.collection_date" type="date" class="form-control" required />
+          <!-- Rule 5a: no date in the past for a new round (the server checks it too) -->
+          <input id="col-date" v-model="form.collection_date" type="date" class="form-control" :min="isNew ? today : null" required />
         </div>
         <div class="col-md-4">
           <label for="col-status" class="form-label">Status</label>
@@ -39,7 +52,7 @@
         </div>
         <div class="col-md-6">
           <label for="col-point" class="form-label">Collection point</label>
-          <select id="col-point" v-model="form.point_id" class="form-select" required>
+          <select id="col-point" v-model="form.point_id" class="form-select" required @change="pointChanged">
             <option :value="null" disabled>Choose…</option>
             <option v-for="p in points" :key="p.point_id" :value="p.point_id">
               {{ p.name }} ({{ p.city }})
@@ -50,10 +63,14 @@
           <label for="col-center" class="form-label">Treatment center</label>
           <select id="col-center" v-model="form.center_id" class="form-select" required>
             <option :value="null" disabled>Choose…</option>
-            <option v-for="c in centers" :key="c.center_id" :value="c.center_id">
+            <option v-for="c in activeCenters" :key="c.center_id" :value="c.center_id">
               {{ c.name }}
             </option>
           </select>
+          <!-- Rule 4a: the chosen point is not linked to a treatment center -->
+          <div v-if="pointWithoutCenter" class="form-text text-danger">
+            This point has no treatment center: choose one
+          </div>
         </div>
         <div class="col-md-6">
           <label for="col-driver" class="form-label">Driver</label>
@@ -122,7 +139,10 @@ export default {
       wasteTypes: [],
       form: null,
       loading: true,
-      error: null
+      error: null,
+      driverWarning: null,
+      // Today as 'YYYY-MM-DD', the format of <input type="date"> (same as the server check)
+      today: new Date().toISOString().slice(0, 10)
     }
   },
   computed: {
@@ -131,6 +151,14 @@ export default {
     },
     backTo() {
       return this.isNew ? '/collections' : `/collections/${this.$route.params.id}`
+    },
+    // Rule 4a: only the active centers, plus the center already chosen when editing
+    activeCenters() {
+      return this.centers.filter((c) => c.is_active || c.center_id === this.form.center_id)
+    },
+    pointWithoutCenter() {
+      const point = this.points.find((p) => p.point_id === this.form.point_id)
+      return point != null && !point.center_id
     }
   },
   methods: {
@@ -191,17 +219,38 @@ export default {
     removeLine(index) {
       this.form.wastes.splice(index, 1)
     },
-    async submitForm() {
+    // Rule 4a: when a point is chosen and no center yet, take the point's own center
+    pointChanged() {
+      const point = this.points.find((p) => p.point_id === this.form.point_id)
+      if (point && point.center_id && !this.form.center_id) {
+        this.form.center_id = point.center_id
+      }
+    },
+    // force = true: the manager confirmed a driver who already has a round that day
+    async submitForm(force = false) {
       this.error = null
+      this.driverWarning = null
       try {
         const saved = this.isNew
-          ? await collectionsApi.create(this.form)
+          ? await collectionsApi.create({ ...this.form, force })
           : await collectionsApi.update(this.$route.params.id, this.form)
         this.$router.push(`/collections/${saved.collection_id}`)
       } catch (err) {
-        // e.g. 400 "Each waste quantity must be more than 0 kg"
-        this.error = err.message
+        if (err.status === 409) {
+          // Rule 5b: a warning with two choices instead of an error
+          this.driverWarning = err.message
+        } else {
+          // e.g. 400 "Each waste quantity must be more than 0 kg"
+          this.error = err.message
+        }
       }
+    },
+    saveAnyway() {
+      this.submitForm(true)
+    },
+    chooseAnotherDriver() {
+      this.driverWarning = null
+      document.getElementById('col-driver').focus()
     }
   },
   created() {
