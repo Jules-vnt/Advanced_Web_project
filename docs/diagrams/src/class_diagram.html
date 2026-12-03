@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Class diagram – Waste &amp; Recycling Management</title>
+<!--
+  Class diagram of the whole project, 2 pages (A4 landscape), drawn by Mermaid.
+  Sources: class_model.mmd and class_layers.mmd (same content as the two mermaid blocks below).
+  Export:  python docs/diagrams/src/export_pdf.py docs/diagrams/src/class_diagram.html docs/diagrams/class_diagram_recycling.pdf
+-->
+<style>
+  @page { size: A4 landscape; margin: 0; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: Helvetica, Arial, sans-serif; color: #1f2a24; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .page { width: 297mm; height: 210mm; padding: 10mm 12mm; display: flex; flex-direction: column; page-break-after: always; overflow: hidden; }
+  .page:last-of-type { page-break-after: auto; }
+  .top { display: flex; justify-content: space-between; font-size: 9px; letter-spacing: .06em; text-transform: uppercase; color: #6b746e; border-bottom: 1px solid #d5d9d6; padding-bottom: 4px; }
+  h1 { margin: 8px 0 2px; font-size: 20px; }
+  .sub { margin: 0 0 6px; font-size: 11px; color: #4d5650; }
+  .body { flex: 1; min-height: 0; }
+  .foot { font-size: 9px; color: #6b746e; border-top: 1px solid #d5d9d6; padding-top: 4px; display: flex; justify-content: space-between; }
+  .mm { display: flex; align-items: center; justify-content: center; }
+  .mm pre { margin: 0; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; font-family: Arial, sans-serif; }
+  .mm svg { max-width: 100% !important; max-height: 100%; width: auto; height: auto; }
+  /* Mermaid measures labels slightly too narrow: let the text overflow instead of being cut */
+  .mm svg foreignObject { overflow: visible; }
+</style>
+</head>
+<body>
+
+<!-- ======================= PAGE 1 — DATA MODEL ======================= -->
+<section class="page">
+  <div class="top"><span>Waste &amp; Recycling Management · Class diagram</span><span>1 / 2</span></div>
+  <h1>Class diagram — Data model</h1>
+  <p class="sub">One class per table of <code>data/recycling.sql</code>, associations from the foreign keys (multiplicity + delete rule), and the 4 statistics VIEWs (<code>&lt;&lt;view&gt;&gt;</code>) used by <code>/api/stats</code></p>
+  <div class="body mm"><pre class="mermaid">---
+config:
+  theme: base
+  themeVariables:
+    fontFamily: Arial, sans-serif
+    fontSize: 13px
+    primaryColor: &quot;#e3efe7&quot;
+    primaryBorderColor: &quot;#2e5a40&quot;
+    primaryTextColor: &quot;#1f2a24&quot;
+    lineColor: &quot;#3d4a42&quot;
+  class:
+    hideEmptyMembersBox: true
+---
+classDiagram
+  direction TB
+
+  class TreatmentCenter {
+    &lt;&lt;table treatment_center&gt;&gt;
+    center_id : INT PK
+    name : VARCHAR 100
+    city : VARCHAR 100
+    address : VARCHAR 150
+    capacity_tons : DECIMAL 10,2
+    opening_date : DATE
+    is_active : BOOLEAN
+  }
+  class CollectionPoint {
+    &lt;&lt;table collection_point&gt;&gt;
+    point_id : INT PK
+    name : VARCHAR 100
+    point_type : ENUM street_bin, drop_off_center, container, business
+    address : VARCHAR 150
+    city : VARCHAR 80
+    latitude, longitude : DECIMAL 9,6
+    center_id : INT FK nullable
+  }
+  class Collection {
+    &lt;&lt;table collection&gt;&gt;
+    collection_id : INT PK
+    point_id : INT FK
+    center_id : INT FK
+    collection_date : DATE
+    vehicle_plate : VARCHAR 15
+    driver_name : VARCHAR 100
+    status : ENUM planned, in_progress, completed, cancelled
+  }
+  class CollectionWaste {
+    &lt;&lt;association class collection_waste&gt;&gt;
+    collection_id : INT PK, FK
+    waste_type_id : INT PK, FK
+    quantity_kg : DECIMAL 10,2
+    is_sorted : BOOLEAN
+  }
+  class WasteType {
+    &lt;&lt;table waste_type&gt;&gt;
+    waste_type_id : INT PK
+    label : VARCHAR 80
+    category : ENUM plastic, glass, paper, ...
+    is_recyclable : BOOLEAN
+    price_per_ton : DECIMAL 8,2
+    color_code : CHAR 7
+  }
+  class AppUser {
+    &lt;&lt;table app_user&gt;&gt;
+    user_id : INT PK
+    username : VARCHAR 50 UNIQUE
+    email : VARCHAR 120 UNIQUE
+    password_hash : CHAR 60 bcrypt
+    full_name : VARCHAR 100
+    role : ENUM driver, manager
+    is_active : BOOLEAN
+    created_at : DATE
+  }
+
+  CollectionPoint &quot;0..*&quot; --&gt; &quot;0..1&quot; TreatmentCenter : center_id · ON DELETE SET NULL
+  Collection &quot;0..*&quot; --&gt; &quot;1&quot; CollectionPoint : point_id · ON DELETE CASCADE
+  Collection &quot;0..*&quot; --&gt; &quot;1&quot; TreatmentCenter : center_id · ON DELETE RESTRICT → 409
+  CollectionWaste &quot;0..*&quot; --&gt; &quot;1&quot; Collection : ON DELETE CASCADE
+  CollectionWaste &quot;0..*&quot; --&gt; &quot;1&quot; WasteType : ON DELETE RESTRICT → 409
+  Collection ..&gt; AppUser : driver_name = full_name, no FK
+
+  class VWasteByType[&quot;v_waste_by_type&quot;] {
+    &lt;&lt;view&gt;&gt;
+    waste_type_id, label, category
+    color_code, is_recyclable, price_per_ton
+    collection_count
+    total_kg, total_tons
+    estimated_revenue
+  }
+  class VCenterLoad[&quot;v_center_load&quot;] {
+    &lt;&lt;view&gt;&gt;
+    center_id, name, city, capacity_tons
+    collection_count
+    received_tons
+    usage_percent
+  }
+  class VRecyclingRate[&quot;v_recycling_rate&quot;] {
+    &lt;&lt;view&gt;&gt;
+    center_id, name, city
+    total_kg
+    recycled_kg
+    recycling_rate
+  }
+  class VMonthlyCollections[&quot;v_monthly_collections&quot;] {
+    &lt;&lt;view&gt;&gt;
+    month YYYY-MM
+    collection_count
+    completed_count
+    total_kg
+  }
+
+  VWasteByType ..&gt; WasteType : JOIN · GROUP BY
+  VWasteByType ..&gt; CollectionWaste : SUM kg, completed only
+  VCenterLoad ..&gt; TreatmentCenter : LEFT JOIN · GROUP BY
+  VRecyclingRate ..&gt; TreatmentCenter : LEFT JOIN · SUM CASE
+  VMonthlyCollections ..&gt; Collection : GROUP BY DATE_FORMAT
+
+  note for CollectionWaste &quot;Association class Collection–WasteType&lt;br&gt;PK = (collection_id, waste_type_id)&quot;
+  note for AppUser &quot;A driver's round:&lt;br&gt;collection.driver_name = app_user.full_name&quot;
+</pre></div>
+  <div class="foot"><span>Source: docs/diagrams/src/class_model.mmd (Mermaid) · solid arrow = FK association · dashed arrow = dependency (view reads the table)</span><span>ESSCA × EFREI Budapest — Fall 2026</span></div>
+</section>
+
+<!-- ======================= PAGE 2 — SERVER AND FRONT LAYERS ======================= -->
+<section class="page">
+  <div class="top"><span>Waste &amp; Recycling Management · Class diagram</span><span>2 / 2</span></div>
+  <h1>Class diagram — Server and front layers</h1>
+  <p class="sub">Request path: Vue page → <code>services/api.js</code> → controller (<code>express.Router</code>, validation, HTTP codes) → repository (parameterised SQL only) → <code>utils/db.js</code> → MySQL</p>
+  <div class="body mm"><pre class="mermaid">---
+config:
+  theme: base
+  themeVariables:
+    fontFamily: Arial, sans-serif
+    fontSize: 12px
+    primaryColor: &quot;#e3efe7&quot;
+    primaryBorderColor: &quot;#2e5a40&quot;
+    primaryTextColor: &quot;#1f2a24&quot;
+    lineColor: &quot;#3d4a42&quot;
+  class:
+    hideEmptyMembersBox: true
+---
+classDiagram
+  direction LR
+
+  class api_js[&quot;services/api.js&quot;] {
+    &lt;&lt;front service&gt;&gt;
+    treatmentCentersApi
+    collectionPointsApi
+    wasteTypesApi
+    collectionsApi
+    statsApi
+    authApi
+    request(path, options) credentials include
+  }
+  class auth_js[&quot;services/auth.js&quot;] {
+    &lt;&lt;front service&gt;&gt;
+    auth : reactive user, checked
+    loadUser()
+    login(username, password)
+    logout()
+    isManager() bool
+  }
+
+  class authController {
+    &lt;&lt;controller&gt;&gt;
+    POST /api/auth/login
+    POST /api/auth/logout
+    GET /api/auth/me
+    publicUser(user)
+  }
+  class treatmentCenterController {
+    &lt;&lt;controller&gt;&gt;
+    GET / and /:id
+    GET /:id/collection-points
+    POST / · PUT /:id · DELETE /:id  manager
+    validate(c) string
+  }
+  class collectionPointController {
+    &lt;&lt;controller&gt;&gt;
+    GET / and /:id
+    GET /:id/collections
+    POST / · PUT /:id · DELETE /:id  manager
+    validate(p) string
+    checkCenter(centerId, keptCenterId) string
+  }
+  class wasteTypeController {
+    &lt;&lt;controller&gt;&gt;
+    GET / and /:id
+    POST / · PUT /:id · DELETE /:id  manager
+    validate(w) string
+  }
+  class collectionController {
+    &lt;&lt;controller&gt;&gt;
+    GET / and /:id
+    GET /mine  logged in
+    POST / · PUT /:id · DELETE /:id  manager
+    PATCH /:id/status  logged in
+    NEXT_STATUS transitions
+    validate(c) string
+    validateWastes(wastes) string
+  }
+  class statsController {
+    &lt;&lt;controller&gt;&gt;
+    GET /waste-by-type
+    GET /center-load ?city= &amp;center_id=
+    GET /recycling-rate ?city= &amp;center_id=
+    GET /monthly ?from= &amp;to=
+    validateCenterFilters(query) string
+    validateMonthFilters(query) string
+  }
+
+  class userRepository {
+    &lt;&lt;repository&gt;&gt;
+    getByUsername(username) row
+    getById(id) public fields
+  }
+  class treatmentCenterRepository {
+    &lt;&lt;repository&gt;&gt;
+    getAll() / getById(id)
+    create(c) / update(id, c) / remove(id)
+  }
+  class collectionPointRepository {
+    &lt;&lt;repository&gt;&gt;
+    getAll() / getById(id)
+    getByCenter(centerId)
+    getCollections(pointId)
+    create(p) / update(id, p) / remove(id)
+  }
+  class wasteTypeRepository {
+    &lt;&lt;repository&gt;&gt;
+    findAll() / findById(id)
+    create(w) / update(id, w) / remove(id)
+  }
+  class collectionRepository {
+    &lt;&lt;repository&gt;&gt;
+    findAll() / findById(id)
+    create(c) / update(id, c) transaction
+    remove(id)
+    findByDriver(driverName)
+    setStatus(id, status, wastes) transaction
+    isDriverBooked(driverName, date)
+  }
+  class statsRepository {
+    &lt;&lt;repository&gt;&gt;
+    selectFromView(view, conditions, orderBy)
+    wasteByType()
+    centerLoad(city, center_id)
+    recyclingRate(city, center_id)
+    monthly(from, to)
+  }
+
+  class middleware_auth[&quot;middleware/auth.js&quot;] {
+    &lt;&lt;middleware&gt;&gt;
+    requireLogin(req, res, next) 401
+    requireRole(...roles) 401 / 403
+  }
+  class utils_passport[&quot;utils/passport.js&quot;] {
+    &lt;&lt;config&gt;&gt;
+    LocalStrategy bcrypt.compare
+    serializeUser user_id
+    deserializeUser req.user
+  }
+  class utils_db[&quot;utils/db.js&quot;] {
+    &lt;&lt;pool&gt;&gt;
+    pool mysql2/promise, .env
+  }
+  class utils_sqlErrors[&quot;utils/sqlErrors.js&quot;] {
+    &lt;&lt;helper&gt;&gt;
+    sendDbError(res, err, what) 400 / 409 / 500
+  }
+
+  auth_js ..&gt; api_js : authApi
+  api_js ..&gt; authController : HTTP
+  api_js ..&gt; treatmentCenterController : HTTP
+  api_js ..&gt; collectionPointController : HTTP
+  api_js ..&gt; wasteTypeController : HTTP
+  api_js ..&gt; collectionController : HTTP
+  api_js ..&gt; statsController : HTTP
+
+  authController ..&gt; utils_passport
+  utils_passport ..&gt; userRepository
+  treatmentCenterController ..&gt; treatmentCenterRepository
+  treatmentCenterController ..&gt; collectionPointRepository : getByCenter
+  collectionPointController ..&gt; collectionPointRepository
+  collectionPointController ..&gt; treatmentCenterRepository : checkCenter
+  wasteTypeController ..&gt; wasteTypeRepository
+  collectionController ..&gt; collectionRepository
+  statsController ..&gt; statsRepository
+
+  userRepository ..&gt; utils_db
+  treatmentCenterRepository ..&gt; utils_db
+  collectionPointRepository ..&gt; utils_db
+  wasteTypeRepository ..&gt; utils_db
+  collectionRepository ..&gt; utils_db
+  statsRepository ..&gt; utils_db
+
+  note for middleware_auth &quot;Used by the controllers: requireRole manager&lt;br&gt;on POST / PUT / DELETE, requireLogin on&lt;br&gt;GET /mine and PATCH status&quot;
+  note for utils_sqlErrors &quot;Called in the catch of every controller route&quot;
+  note for collectionController &quot;No collectionWasteController: waste lines are&lt;br&gt;saved by collectionController + collectionRepository&quot;
+</pre></div>
+  <div class="foot"><span>Source: docs/diagrams/src/class_layers.mmd (Mermaid) · dashed arrow = &lt;&lt;use&gt;&gt; dependency</span><span>ESSCA × EFREI Budapest — Fall 2026</span></div>
+</section>
+
+<script type="module">
+  import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.esm.min.mjs';
+  mermaid.initialize({ startOnLoad: false });
+  await mermaid.run();
+  window.__mermaidDone = true;
+</script>
+</body>
+</html>

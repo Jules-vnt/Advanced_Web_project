@@ -1,0 +1,120 @@
+---
+title: Class diagram 1/2 – Data model (tables of data/recycling.sql + statistics views)
+config:
+  theme: base
+  themeVariables:
+    fontFamily: Arial, sans-serif
+    fontSize: 13px
+    primaryColor: "#e3efe7"
+    primaryBorderColor: "#2e5a40"
+    primaryTextColor: "#1f2a24"
+    lineColor: "#3d4a42"
+  class:
+    hideEmptyMembersBox: true
+---
+classDiagram
+  direction TB
+
+  class TreatmentCenter {
+    <<table treatment_center>>
+    center_id : INT PK
+    name : VARCHAR 100
+    city : VARCHAR 100
+    address : VARCHAR 150
+    capacity_tons : DECIMAL 10,2
+    opening_date : DATE
+    is_active : BOOLEAN
+  }
+  class CollectionPoint {
+    <<table collection_point>>
+    point_id : INT PK
+    name : VARCHAR 100
+    point_type : ENUM street_bin, drop_off_center, container, business
+    address : VARCHAR 150
+    city : VARCHAR 80
+    latitude, longitude : DECIMAL 9,6
+    center_id : INT FK nullable
+  }
+  class Collection {
+    <<table collection>>
+    collection_id : INT PK
+    point_id : INT FK
+    center_id : INT FK
+    collection_date : DATE
+    vehicle_plate : VARCHAR 15
+    driver_name : VARCHAR 100
+    status : ENUM planned, in_progress, completed, cancelled
+  }
+  class CollectionWaste {
+    <<association class collection_waste>>
+    collection_id : INT PK, FK
+    waste_type_id : INT PK, FK
+    quantity_kg : DECIMAL 10,2
+    is_sorted : BOOLEAN
+  }
+  class WasteType {
+    <<table waste_type>>
+    waste_type_id : INT PK
+    label : VARCHAR 80
+    category : ENUM plastic, glass, paper, ...
+    is_recyclable : BOOLEAN
+    price_per_ton : DECIMAL 8,2
+    color_code : CHAR 7
+  }
+  class AppUser {
+    <<table app_user>>
+    user_id : INT PK
+    username : VARCHAR 50 UNIQUE
+    email : VARCHAR 120 UNIQUE
+    password_hash : CHAR 60 bcrypt
+    full_name : VARCHAR 100
+    role : ENUM driver, manager
+    is_active : BOOLEAN
+    created_at : DATE
+  }
+
+  CollectionPoint "0..*" --> "0..1" TreatmentCenter : center_id · ON DELETE SET NULL
+  Collection "0..*" --> "1" CollectionPoint : point_id · ON DELETE CASCADE
+  Collection "0..*" --> "1" TreatmentCenter : center_id · ON DELETE RESTRICT → 409
+  CollectionWaste "0..*" --> "1" Collection : ON DELETE CASCADE
+  CollectionWaste "0..*" --> "1" WasteType : ON DELETE RESTRICT → 409
+  Collection ..> AppUser : driver_name = full_name, no FK
+
+  class VWasteByType["v_waste_by_type"] {
+    <<view>>
+    waste_type_id, label, category
+    color_code, is_recyclable, price_per_ton
+    collection_count
+    total_kg, total_tons
+    estimated_revenue
+  }
+  class VCenterLoad["v_center_load"] {
+    <<view>>
+    center_id, name, city, capacity_tons
+    collection_count
+    received_tons
+    usage_percent
+  }
+  class VRecyclingRate["v_recycling_rate"] {
+    <<view>>
+    center_id, name, city
+    total_kg
+    recycled_kg
+    recycling_rate
+  }
+  class VMonthlyCollections["v_monthly_collections"] {
+    <<view>>
+    month YYYY-MM
+    collection_count
+    completed_count
+    total_kg
+  }
+
+  VWasteByType ..> WasteType : JOIN · GROUP BY
+  VWasteByType ..> CollectionWaste : SUM kg, completed only
+  VCenterLoad ..> TreatmentCenter : LEFT JOIN · GROUP BY
+  VRecyclingRate ..> TreatmentCenter : LEFT JOIN · SUM CASE
+  VMonthlyCollections ..> Collection : GROUP BY DATE_FORMAT
+
+  note for CollectionWaste "Association class Collection–WasteType<br>PK = (collection_id, waste_type_id)"
+  note for AppUser "A driver's round:<br>collection.driver_name = app_user.full_name"

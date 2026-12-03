@@ -245,14 +245,14 @@ Le PDF actuel `docs/diagrams/component_hadi_daccache.pdf` a été fait hors du d
 
 ### H9 – Diagramme de classes du projet · branche `docs/class-diagram` · **avant le 09/12**
 Le PDF actuel `docs/diagrams/class_diagram_recycling.pdf` a été fait dans Visual Paradigm, n'a pas de source dans le dépôt et ne correspond plus au code. Par exemple, il prévoit un `collectionWasteController` qui n'existe pas, et il n'a ni les stats ni l'auth.
-- [ ] **Décision** (Claude : demande à Hadi) :
+- [x] **Décision** (Claude : demande à Hadi) :
   - **A, recommandée** : le recréer en Mermaid `classDiagram` dans `docs/diagrams/src/class_diagram.html`. Claude peut le faire, il reste modifiable et il est dans le dépôt.
   - **B** : Hadi le corrige lui-même dans Visual Paradigm avec la liste ci-dessous, puis exporte le PDF.
-- [ ] *(Option A)* **Page HTML** :
+- [x] *(Option A)* **Page HTML** :
   - Copier l'en-tête, le CSS (A4 paysage) et le `<script type="module">` de `member_amadeo_berthelot.html`. C'est ce script qui fixe `window.__mermaidDone`, dont `export_pdf.py` a besoin.
   - Mettre le diagramme dans un `<pre class="mermaid">`.
   - Si c'est trop grand pour une page, faire 2 pages : (1) le modèle de données, (2) les couches serveur et front.
-- [ ] **Contenu** : lire le code pour avoir les noms exacts.
+- [x] **Contenu** : lire le code pour avoir les noms exacts.
   - **Modèle** : une classe par table de `data/recycling.sql`, avec ses colonnes : `TreatmentCenter`, `CollectionPoint`, `WasteType`, `Collection`, `CollectionWaste` (classe d'association, PK `(collection_id, waste_type_id)`), `AppUser`. Associations avec multiplicités, d'après les FK :
 
     | Association | Multiplicité | Règle de suppression |
@@ -274,7 +274,7 @@ Le PDF actuel `docs/diagrams/class_diagram_recycling.pdf` a été fait dans Visu
   - **Controllers** (un `express.Router` chacun) avec leurs routes : `authController`, `treatmentCenterController`, `collectionPointController`, `wasteTypeController`, `collectionController`, `statsController`. **Pas** de `collectionWasteController` : les lignes de déchets passent par `collectionController` et `collectionRepository`.
   - **Utilitaires** : `middleware/auth` (`requireLogin`, `requireRole`), `utils/passport` (LocalStrategy, `serializeUser`, `deserializeUser`), `utils/db` (pool), `utils/sqlErrors` (`sendDbError`).
   - **Dépendances** : controller → repository → `db`, controller → `middleware/auth`.
-- [ ] Exporter vers `docs/diagrams/class_diagram_recycling.pdf`. C'est le même nom : `docs/build_documents.py` l'utilise déjà. Puis relire, commiter et merger.
+- [x] Exporter vers `docs/diagrams/class_diagram_recycling.pdf`. C'est le même nom : `docs/build_documents.py` l'utilise déjà. Puis relire, commiter et merger.
 
 ---
 

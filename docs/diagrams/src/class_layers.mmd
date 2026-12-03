@@ -1,0 +1,172 @@
+---
+title: Class diagram 2/2 – Server and front layers (controllers, repositories, utilities, services)
+config:
+  theme: base
+  themeVariables:
+    fontFamily: Arial, sans-serif
+    fontSize: 12px
+    primaryColor: "#e3efe7"
+    primaryBorderColor: "#2e5a40"
+    primaryTextColor: "#1f2a24"
+    lineColor: "#3d4a42"
+  class:
+    hideEmptyMembersBox: true
+---
+classDiagram
+  direction LR
+
+  class api_js["services/api.js"] {
+    <<front service>>
+    treatmentCentersApi
+    collectionPointsApi
+    wasteTypesApi
+    collectionsApi
+    statsApi
+    authApi
+    request(path, options) credentials include
+  }
+  class auth_js["services/auth.js"] {
+    <<front service>>
+    auth : reactive user, checked
+    loadUser()
+    login(username, password)
+    logout()
+    isManager() bool
+  }
+
+  class authController {
+    <<controller>>
+    POST /api/auth/login
+    POST /api/auth/logout
+    GET /api/auth/me
+    publicUser(user)
+  }
+  class treatmentCenterController {
+    <<controller>>
+    GET / and /:id
+    GET /:id/collection-points
+    POST / · PUT /:id · DELETE /:id  manager
+    validate(c) string
+  }
+  class collectionPointController {
+    <<controller>>
+    GET / and /:id
+    GET /:id/collections
+    POST / · PUT /:id · DELETE /:id  manager
+    validate(p) string
+    checkCenter(centerId, keptCenterId) string
+  }
+  class wasteTypeController {
+    <<controller>>
+    GET / and /:id
+    POST / · PUT /:id · DELETE /:id  manager
+    validate(w) string
+  }
+  class collectionController {
+    <<controller>>
+    GET / and /:id
+    GET /mine  logged in
+    POST / · PUT /:id · DELETE /:id  manager
+    PATCH /:id/status  logged in
+    NEXT_STATUS transitions
+    validate(c) string
+    validateWastes(wastes) string
+  }
+  class statsController {
+    <<controller>>
+    GET /waste-by-type
+    GET /center-load ?city= &center_id=
+    GET /recycling-rate ?city= &center_id=
+    GET /monthly ?from= &to=
+    validateCenterFilters(query) string
+    validateMonthFilters(query) string
+  }
+
+  class userRepository {
+    <<repository>>
+    getByUsername(username) row
+    getById(id) public fields
+  }
+  class treatmentCenterRepository {
+    <<repository>>
+    getAll() / getById(id)
+    create(c) / update(id, c) / remove(id)
+  }
+  class collectionPointRepository {
+    <<repository>>
+    getAll() / getById(id)
+    getByCenter(centerId)
+    getCollections(pointId)
+    create(p) / update(id, p) / remove(id)
+  }
+  class wasteTypeRepository {
+    <<repository>>
+    findAll() / findById(id)
+    create(w) / update(id, w) / remove(id)
+  }
+  class collectionRepository {
+    <<repository>>
+    findAll() / findById(id)
+    create(c) / update(id, c) transaction
+    remove(id)
+    findByDriver(driverName)
+    setStatus(id, status, wastes) transaction
+    isDriverBooked(driverName, date)
+  }
+  class statsRepository {
+    <<repository>>
+    selectFromView(view, conditions, orderBy)
+    wasteByType()
+    centerLoad(city, center_id)
+    recyclingRate(city, center_id)
+    monthly(from, to)
+  }
+
+  class middleware_auth["middleware/auth.js"] {
+    <<middleware>>
+    requireLogin(req, res, next) 401
+    requireRole(...roles) 401 / 403
+  }
+  class utils_passport["utils/passport.js"] {
+    <<config>>
+    LocalStrategy bcrypt.compare
+    serializeUser user_id
+    deserializeUser req.user
+  }
+  class utils_db["utils/db.js"] {
+    <<pool>>
+    pool mysql2/promise, .env
+  }
+  class utils_sqlErrors["utils/sqlErrors.js"] {
+    <<helper>>
+    sendDbError(res, err, what) 400 / 409 / 500
+  }
+
+  auth_js ..> api_js : authApi
+  api_js ..> authController : HTTP
+  api_js ..> treatmentCenterController : HTTP
+  api_js ..> collectionPointController : HTTP
+  api_js ..> wasteTypeController : HTTP
+  api_js ..> collectionController : HTTP
+  api_js ..> statsController : HTTP
+
+  authController ..> utils_passport
+  utils_passport ..> userRepository
+  treatmentCenterController ..> treatmentCenterRepository
+  treatmentCenterController ..> collectionPointRepository : getByCenter
+  collectionPointController ..> collectionPointRepository
+  collectionPointController ..> treatmentCenterRepository : checkCenter
+  wasteTypeController ..> wasteTypeRepository
+  collectionController ..> collectionRepository
+  statsController ..> statsRepository
+
+  userRepository ..> utils_db
+  treatmentCenterRepository ..> utils_db
+  collectionPointRepository ..> utils_db
+  wasteTypeRepository ..> utils_db
+  collectionRepository ..> utils_db
+  statsRepository ..> utils_db
+
+  note for middleware_auth "Used by the controllers: requireRole manager<br>on POST / PUT / DELETE, requireLogin on<br>GET /mine and PATCH status"
+  note for utils_sqlErrors "Called in the catch of every controller route"
+  note for collectionController "No collectionWasteController: waste lines are<br>saved by collectionController + collectionRepository"
