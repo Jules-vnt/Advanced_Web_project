@@ -46,6 +46,11 @@
           <dd>{{ collection.driver_name }}</dd>
           <dt>Vehicle</dt>
           <dd>{{ collection.vehicle_plate }}</dd>
+          <!-- Filled when the driver cancelled the round with "Report a problem" (My round page) -->
+          <template v-if="collection.problem_note">
+            <dt>Problem reported</dt>
+            <dd class="text-danger">{{ collection.problem_note }}</dd>
+          </template>
         </dl>
 
         <ItemActions

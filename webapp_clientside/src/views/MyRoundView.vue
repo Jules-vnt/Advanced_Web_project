@@ -40,7 +40,7 @@
 
             <!-- planned -> in_progress -->
             <button
-              v-if="c.status === 'planned'"
+              v-if="c.status === 'planned' && reporting !== c.collection_id"
               type="button"
               class="btn-brand border-0"
               :disabled="busy === c.collection_id"
@@ -50,7 +50,7 @@
             </button>
 
             <!-- in_progress -> completed, with the weighed waste -->
-            <template v-else-if="c.status === 'in_progress'">
+            <template v-else-if="c.status === 'in_progress' && reporting !== c.collection_id">
               <button
                 v-if="completing !== c.collection_id"
                 type="button"
@@ -98,6 +98,34 @@
                 </div>
               </form>
             </template>
+
+            <!-- Report a problem (UC-B extension): the round is cancelled with the driver's note -->
+            <button
+              v-if="reporting !== c.collection_id && completing !== c.collection_id"
+              type="button"
+              class="btn btn-outline-danger ms-2"
+              @click="openReport(c)"
+            >
+              <i class="bi bi-exclamation-octagon" aria-hidden="true"></i> Report a problem
+            </button>
+            <form v-else-if="reporting === c.collection_id" class="weights" @submit.prevent="report(c)">
+              <label :for="`note-${c.collection_id}`" class="form-label">What stops the round?</label>
+              <textarea
+                :id="`note-${c.collection_id}`"
+                v-model="note"
+                class="form-control"
+                rows="2"
+                maxlength="255"
+                required
+                placeholder="e.g. road works, access blocked by parked cars..."
+              ></textarea>
+              <div class="weights-buttons">
+                <button type="submit" class="btn btn-danger" :disabled="busy === c.collection_id">
+                  <i class="bi bi-x-octagon" aria-hidden="true"></i> Cancel the round
+                </button>
+                <button type="button" class="btn btn-link" @click="reporting = null">Back</button>
+              </div>
+            </form>
           </li>
         </ol>
 
@@ -116,7 +144,10 @@
             <tbody>
               <tr v-for="c in done" :key="c.collection_id">
                 <td class="text-nowrap">{{ formatDate(c.collection_date) }}</td>
-                <td>{{ c.point_name }} <span class="text-muted small">· {{ c.point_city }}</span></td>
+                <td>
+                  {{ c.point_name }} <span class="text-muted small">· {{ c.point_city }}</span>
+                  <div v-if="c.problem_note" class="small text-danger">Problem: {{ c.problem_note }}</div>
+                </td>
                 <td><span :class="['status-pill', c.status]">{{ statuses[c.status] }}</span></td>
                 <td class="text-end">{{ c.total_kg.toLocaleString('en-GB') }} kg</td>
               </tr>
@@ -131,6 +162,7 @@
 <script>
 // Use case UC-B "Carry out a collection round" (driver):
 // GET /api/collections/mine, then PATCH /api/collections/:id/status
+// (start, complete with the weighed waste, or cancel by reporting a problem)
 import sections from '@/sections'
 import PageHeader from '@/components/PageHeader.vue'
 import collectionStatuses from '@/enums/collectionStatuses'
@@ -152,7 +184,9 @@ export default {
       errors: {}, // error message per collection_id
       busy: null, // collection_id waiting for the server
       completing: null, // collection_id whose weight form is open
-      lines: []
+      lines: [],
+      reporting: null, // collection_id whose "Report a problem" form is open
+      note: ''
     }
   },
   computed: {
@@ -183,11 +217,11 @@ export default {
     replaceRound(updated) {
       this.rounds = this.rounds.map((c) => (c.collection_id === updated.collection_id ? updated : c))
     },
-    async changeStatus(c, status, wastes) {
+    async changeStatus(c, status, wastes, problemNote) {
       this.busy = c.collection_id
       this.errors = { ...this.errors, [c.collection_id]: null }
       try {
-        const updated = await collectionsApi.setStatus(c.collection_id, status, wastes)
+        const updated = await collectionsApi.setStatus(c.collection_id, status, wastes, problemNote)
         // findById does not send the city / total: keep the ones we have, recompute the total
         updated.point_city = c.point_city
         updated.total_kg = updated.wastes.reduce((sum, w) => sum + Number(w.quantity_kg), 0)
@@ -202,6 +236,7 @@ export default {
       }
     },
     openWeights(c) {
+      this.reporting = null
       this.completing = c.collection_id
       // Start from what was already recorded, or from one empty line
       this.lines = c.wastes.length
@@ -212,8 +247,22 @@ export default {
       this.lines.push({ waste_type_id: null, quantity_kg: null, is_sorted: true })
     },
     async complete(c) {
+      // UC-B 5a: an empty bin is possible, but the driver must confirm it
+      if (!this.lines.length && !window.confirm('No waste recorded: complete the round anyway?')) {
+        return
+      }
       if (await this.changeStatus(c, 'completed', this.lines)) {
         this.completing = null
+      }
+    },
+    openReport(c) {
+      this.completing = null
+      this.reporting = c.collection_id
+      this.note = ''
+    },
+    async report(c) {
+      if (await this.changeStatus(c, 'cancelled', undefined, this.note)) {
+        this.reporting = null
       }
     },
     formatDate(iso) {

@@ -34,7 +34,7 @@ module.exports = {
   async findAll() {
     const [rows] = await pool.query(
       `SELECT c.collection_id, c.point_id, c.center_id, c.collection_date,
-              c.vehicle_plate, c.driver_name, c.status,
+              c.vehicle_plate, c.driver_name, c.status, c.problem_note,
               p.name AS point_name, t.name AS center_name,
               COALESCE(SUM(cw.quantity_kg), 0) AS total_kg,
               COALESCE(SUM(CASE WHEN cw.is_sorted THEN cw.quantity_kg ELSE 0 END), 0) AS sorted_kg
@@ -63,7 +63,7 @@ module.exports = {
   async findById(id) {
     const [rows] = await pool.query(
       `SELECT c.collection_id, c.point_id, c.center_id, c.collection_date,
-              c.vehicle_plate, c.driver_name, c.status,
+              c.vehicle_plate, c.driver_name, c.status, c.problem_note,
               p.name AS point_name, t.name AS center_name
          FROM collection c
          JOIN collection_point p ON p.point_id = c.point_id
@@ -91,7 +91,7 @@ module.exports = {
   async findByDriver(driverName) {
     const [rows] = await pool.query(
       `SELECT c.collection_id, c.point_id, c.center_id, c.collection_date,
-              c.vehicle_plate, c.driver_name, c.status,
+              c.vehicle_plate, c.driver_name, c.status, c.problem_note,
               p.name AS point_name, p.city AS point_city, t.name AS center_name,
               COALESCE(SUM(cw.quantity_kg), 0) AS total_kg
          FROM collection c
@@ -120,11 +120,15 @@ module.exports = {
 
   // Driver round: changes the status and, when `wastes` is given (end of the round),
   // replaces the weighed waste lines too - all or nothing.
-  async setStatus(id, status, wastes) {
+  // problemNote: why the round is cancelled (IFNULL keeps the old note when none is sent).
+  async setStatus(id, status, wastes, problemNote = null) {
     const conn = await pool.getConnection()
     try {
       await conn.beginTransaction()
-      await conn.query('UPDATE collection SET status = ? WHERE collection_id = ?', [status, id])
+      await conn.query(
+        'UPDATE collection SET status = ?, problem_note = IFNULL(?, problem_note) WHERE collection_id = ?',
+        [status, problemNote, id]
+      )
       if (wastes) {
         await conn.query('DELETE FROM collection_waste WHERE collection_id = ?', [id])
         await insertWastes(conn, id, wastes)
