@@ -185,7 +185,7 @@
 <section class="page portrait">
   <div class="top"><span>Waste &amp; Recycling Management · Member diagrams</span><span>Hadi Daccache · 2 / 3</span></div>
   <h1>Activity diagram — Add or edit a collection point</h1>
-  <p class="sub">Network management · actor: manager (role <code>manager</code> in <code>app_user</code>) · browser checks, then server checks (<code>validate()</code> + active center rule), plus deletion with confirmation</p>
+  <p class="sub">Network management · actor: manager (role <code>manager</code> in <code>app_user</code>) · browser checks, then server checks in <code>collectionPointLogic</code> (<code>validate()</code> + <code>checkCenter()</code>), plus deletion with confirmation</p>
   <div class="body mm"><pre class="mermaid">---
 config:
   theme: base
@@ -217,9 +217,9 @@ flowchart TD
   D2 -- no --&gt; S4b[&quot;Browser blocks the submit&lt;br/&gt;and points at the field&quot;]:::system
   S4b --&gt; A2
   D2 -- yes --&gt; S9[&quot;POST or PUT&lt;br/&gt;+ session cookie&lt;br/&gt;requireRole('manager')#nbsp;#nbsp;#nbsp;&quot;]:::system
-  S9 --&gt; D3{&quot;Server validate()&lt;br/&gt;same checks&lt;br/&gt;+ type in ENUM#nbsp;#nbsp;&quot;}:::decision
+  S9 --&gt; D3{&quot;collectionPointLogic&lt;br/&gt;validate(): same checks&lt;br/&gt;+ type in ENUM#nbsp;#nbsp;&quot;}:::decision
   D3 -- no --&gt; S4[&quot;400 { error }&lt;br/&gt;red alert at the top of the form&quot;]:::system
-  D3 -- yes --&gt; D4{&quot;Chosen center exists&lt;br/&gt;and is_active?&lt;br/&gt;(or the point already had it)&quot;}:::decision
+  D3 -- yes --&gt; D4{&quot;checkCenter(): center&lt;br/&gt;exists and is_active?&lt;br/&gt;(or the point already had it)&quot;}:::decision
   D4 -- &quot;no: “Unknown treatment center”&lt;br/&gt;or “This treatment center is closed”&quot; --&gt; S4
   D4 -- yes --&gt; S5[&quot;INSERT / UPDATE#nbsp;#nbsp;#nbsp;&lt;br/&gt;collection_point#nbsp;#nbsp;#nbsp;&quot;]:::system
   S4 --&gt; A2
@@ -248,7 +248,7 @@ flowchart TD
 <section class="page">
   <div class="top"><span>Waste &amp; Recycling Management · Member diagrams</span><span>Hadi Daccache · 3 / 3</span></div>
   <h1>Sequence diagram — Edit a treatment center</h1>
-  <p class="sub">Actual flow in the code · <code>PUT /api/treatment-centers/:id</code> → <code>requireRole('manager')</code> → <code>validate()</code> → <code>treatmentCenterRepository.update()</code> then <code>getById()</code></p>
+  <p class="sub">Actual flow in the code · <code>PUT /api/treatment-centers/:id</code> → <code>requireRole('manager')</code> → <code>treatmentCenterController</code> (HTTP only) → <code>treatmentCenterLogic.update()</code> (<code>validate()</code>, <code>BusinessError</code>) → <code>treatmentCenterRepository.update()</code> then <code>getById()</code></p>
   <div class="body mm"><pre class="mermaid">---
 config:
   theme: base
@@ -280,6 +280,7 @@ sequenceDiagram
   participant A as api.js&lt;br/&gt;treatmentCentersApi
   participant MW as requireRole('manager')&lt;br/&gt;(session + passport)
   participant C as treatmentCenter&lt;br/&gt;Controller
+  participant L as treatmentCenter&lt;br/&gt;Logic
   participant Repo as treatmentCenter&lt;br/&gt;Repository
   participant DB as MySQL&lt;br/&gt;(recycling)
 
@@ -292,24 +293,29 @@ sequenceDiagram
   else req.user.role = 'manager'
     MW-&gt;&gt;+C: next()
     deactivate MW
-    C-&gt;&gt;C: validate(req.body)
+    C-&gt;&gt;+L: update(5, req.body)
+    L-&gt;&gt;L: validate(body)
     alt invalid (empty name or city, capacity &lt; 0)
-      C--&gt;&gt;A: 400 { error: 'The name is required' }
+      L--&gt;&gt;C: throw BusinessError(400, 'The name is required')
+      C--&gt;&gt;A: sendError → 400 { error: 'The name is required' }
     else valid
-      C-&gt;&gt;+Repo: update(5, req.body)
+      L-&gt;&gt;+Repo: update(5, body)
       Repo-&gt;&gt;+DB: UPDATE treatment_center SET name = ?, city = ?, …&lt;br/&gt;WHERE center_id = ?
       DB--&gt;&gt;-Repo: affectedRows
-      Repo--&gt;&gt;-C: 1 or 0
+      Repo--&gt;&gt;-L: 1 or 0
       alt 0 rows: no center with this id
-        C--&gt;&gt;A: 404 { error: 'Treatment center not found' }
+        L--&gt;&gt;C: throw BusinessError(404, 'Treatment center not found')
+        C--&gt;&gt;A: sendError → 404 { error }
       else 1 row updated
-        C-&gt;&gt;+Repo: getById(5)
+        L-&gt;&gt;+Repo: getById(5)
         Repo-&gt;&gt;+DB: SELECT tc.*, point_count, collection_count&lt;br/&gt;WHERE center_id = ?
         DB--&gt;&gt;-Repo: row
-        Repo--&gt;&gt;-C: center
+        Repo--&gt;&gt;-L: center
+        L--&gt;&gt;C: center
         C--&gt;&gt;A: 200 OK + updated center (JSON)
       end
     end
+    deactivate L
     deactivate C
   end
   A--&gt;&gt;-V: the center, or throws Error(message) with err.status
@@ -320,7 +326,7 @@ sequenceDiagram
   end
   deactivate V
 
-  Note over C,DB: ? placeholders = parameterised query · a MySQL error&lt;br/&gt;goes through sendDbError (400 / 409 / 500)
+  Note over C,DB: controller = HTTP only · logic = rules, throws BusinessError · repository = SQL with ? placeholders&lt;br/&gt;sendError: a BusinessError keeps its status, a MySQL error goes through sendDbError (400 / 409 / 500)
 </pre></div>
   <div class="foot"><span>Source: docs/diagrams/src/hadi_sequence.mmd (Mermaid, editable on mermaid.live) · solid arrow = call, dashed = return</span><span>ESSCA × EFREI Budapest — Fall 2026</span></div>
 </section>

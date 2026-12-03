@@ -10,14 +10,14 @@
   To change the diagram, edit the BOXES / LINKS lists in the script below.
 -->
 <style>
-  @page { size: 1540px 1010px; margin: 0; }
+  @page { size: 1800px 1010px; margin: 0; }
   body { margin: 0; font-family: Helvetica, Arial, sans-serif; color: #1f2a24; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   svg { display: block; }
   .mono { font-family: Consolas, 'Courier New', monospace; }
 </style>
 </head>
 <body>
-<svg id="diagram" width="1540" height="1010" xmlns="http://www.w3.org/2000/svg"></svg>
+<svg id="diagram" width="1800" height="1010" xmlns="http://www.w3.org/2000/svg"></svg>
 
 <script>
 // Colours, same meaning as Jules's and Amadeo's component diagrams
@@ -29,8 +29,8 @@ const BLUE = '#2a6fb5'    // REST interface
 // Packages (big frames): x, y, width, height, title
 const PACKAGES = [
   [20, 50, 600, 940, 'webapp_clientside  (Vue 3 SPA, port 8080)'],
-  [720, 50, 800, 770, 'webapp_serverside  (Node.js / Express, port 9000)'],
-  [720, 860, 800, 130, 'database  (data/recycling.sql)']
+  [720, 50, 1060, 770, 'webapp_serverside  (Node.js / Express, port 9000)'],
+  [720, 860, 1060, 130, 'database  (data/recycling.sql)']
 ]
 
 // Components: id, x, y, width, height, colour, stereotype, name, text lines
@@ -70,26 +70,35 @@ const BOXES = [
     'buttons only shown to a manager'
   ]],
 
-  ['server', 740, 90, 440, 95, GREY, 'shared', 'server.js', [
+  ['server', 740, 90, 420, 95, GREY, 'shared', 'server.js', [
     "app.use('/api/collection-points', ...)",
     "app.use('/api/treatment-centers', ...)",
     "app.use('/api/stats', statsController)",
     'session + passport (Amadeo)'
   ]],
-  ['mw', 1210, 90, 290, 95, WHITE, 'middleware (Amadeo)', 'middleware/auth.js', [
+  ['mw', 1190, 90, 290, 95, WHITE, 'middleware (Amadeo)', 'middleware/auth.js', [
     "requireRole('manager')",
     '  not logged in -> 401, driver -> 403',
     '  on POST / PUT / DELETE'
   ]],
-  ['cpctrl', 740, 215, 330, 150, GREEN, 'controller', 'collectionPointController', [
-    'GET    /api/collection-points , /:id',
-    'GET    /:id/collections',
-    'POST / PUT /:id / DELETE /:id [manager]',
-    'validate(): name, city, type ENUM,',
-    '            lat -90..90, lon -180..180',
-    'checkCenter(): 400 unknown / closed'
+  ['cpctrl', 740, 215, 290, 150, GREEN, 'controller', 'collectionPointController', [
+    'GET  /api/collection-points , /:id',
+    'GET  /:id/collections',
+    'POST / PUT /:id / DELETE /:id',
+    '     [manager]',
+    'HTTP only: req -> logic -> res',
+    'catch: sendError(res, err)'
   ]],
-  ['cprepo', 1110, 215, 390, 150, GREEN, 'repository', 'collectionPointRepository', [
+  ['cplogic', 1060, 215, 330, 150, GREEN, 'logic', 'collectionPointLogic', [
+    'POINT_TYPES (same as the ENUM)',
+    'validate(): name, city, type,',
+    '   lat -90..90, lon -180..180',
+    'checkCenter(): unknown / closed -> 400',
+    '   (a point keeps its closed center)',
+    'list / get / create / update / remove',
+    'getCollections(id) · not found -> 404'
+  ]],
+  ['cprepo', 1420, 215, 340, 150, GREEN, 'repository', 'collectionPointRepository', [
     'getAll() / getById(id)',
     '   + center_name (LEFT JOIN center)',
     'getByCenter(centerId)',
@@ -97,46 +106,60 @@ const BOXES = [
     'create(p) / update(id, p) / remove(id)',
     '   remove: collections ON DELETE CASCADE'
   ]],
-  ['tcctrl', 740, 395, 330, 125, GREEN, 'controller', 'treatmentCenterController', [
-    'GET    /api/treatment-centers , /:id',
-    'GET    /:id/collection-points',
-    'POST / PUT /:id / DELETE /:id [manager]',
-    'validate(): name, city, capacity >= 0',
-    'DELETE with collections -> 409'
+  ['tcctrl', 740, 395, 290, 125, GREEN, 'controller', 'treatmentCenterController', [
+    'GET  /api/treatment-centers , /:id',
+    'GET  /:id/collection-points',
+    'POST / PUT /:id / DELETE /:id',
+    '     [manager]',
+    'HTTP only · catch: sendError()'
   ]],
-  ['tcrepo', 1110, 395, 390, 125, GREEN, 'repository', 'treatmentCenterRepository', [
+  ['tclogic', 1060, 395, 330, 125, GREEN, 'logic', 'treatmentCenterLogic', [
+    'validate(): name, city, capacity >= 0',
+    'list / get / create / update / remove',
+    'getCollectionPoints(id) -> getByCenter',
+    'remove with collections -> 409',
+    'not found -> 404'
+  ]],
+  ['tcrepo', 1420, 395, 340, 125, GREEN, 'repository', 'treatmentCenterRepository', [
     'getAll() / getById(id)',
     '   + point_count, collection_count',
     'create(c) / update(id, c) / remove(id)',
     '   remove refused while collections exist'
   ]],
-  ['sctrl', 740, 550, 330, 125, GREEN, 'controller', 'statsController  (read only)', [
+  ['sctrl', 740, 550, 290, 125, GREEN, 'controller', 'statsController  (read only)', [
     'GET /api/stats/waste-by-type',
-    'GET /api/stats/center-load',
-    'GET /api/stats/recycling-rate',
+    'GET /center-load, /recycling-rate',
     '        ?city= &center_id=',
-    'GET /api/stats/monthly ?from= &to=',
-    'public · bad filter -> 400'
+    'GET /monthly ?from= &to=',
+    'public · HTTP only'
   ]],
-  ['srepo', 1110, 550, 390, 125, GREEN, 'repository', 'statsRepository', [
+  ['slogic', 1060, 550, 330, 125, GREEN, 'logic', 'statsLogic', [
+    'validateCenterFilters(): center_id \\d+',
+    'validateMonthFilters(): YYYY-MM',
+    'wasteByType() / centerLoad(query)',
+    'recyclingRate(query) / monthly(query)',
+    'bad filter -> BusinessError(400)'
+  ]],
+  ['srepo', 1420, 550, 340, 125, GREEN, 'repository', 'statsRepository', [
     'selectFromView(view, conditions, orderBy)',
     '   SELECT * FROM v_... WHERE col = ?',
     'wasteByType()',
     'centerLoad / recyclingRate({city, center_id})',
     'monthly({ from, to })'
   ]],
-  ['utils', 1110, 705, 390, 85, GREY, 'shared', 'utils/', [
-    'db.js        mysql2/promise pool (.env)',
-    'sqlErrors.js sendDbError(): FK -> 400,',
-    '             RESTRICT -> 409, else 500'
+  ['utils', 1370, 695, 390, 115, GREY, 'shared', 'utils/', [
+    'db.js         mysql2/promise pool (.env)',
+    'businessError BusinessError(status, msg)',
+    '              sendError(): its status, or',
+    'sqlErrors.js  sendDbError(): FK -> 400,',
+    '              RESTRICT -> 409, else 500'
   ]],
-
-  ['tables', 740, 885, 380, 95, WHITE, 'tables', 'MySQL : recycling', [
+  ['tables', 740, 885, 420, 95, WHITE, 'tables', 'MySQL : recycling', [
     'collection_point, treatment_center  CRUD',
     'collection, collection_waste,',
     'waste_type                    read (JOIN)'
   ]],
-  ['views', 1140, 885, 360, 95, GREEN, 'SQL views', 'end of recycling.sql', [
+  ['views', 1400, 885, 360, 95, GREEN, 'SQL views', 'end of recycling.sql', [
     'v_waste_by_type     v_center_load',
     'v_recycling_rate    v_monthly_collections',
     'JOIN, GROUP BY, SUM(CASE ...), NULLIF'
@@ -149,6 +172,7 @@ const BOXES = [
     'blue circle: REST interface provided',
     'half circle: required interface',
     'dashed arrow: <<use>> dependency',
+    'logic: throws BusinessError(status)',
     "[manager]: requireRole('manager')",
     '           (401 / 403)'
   ]]
@@ -170,14 +194,15 @@ const LINKS = [
   ['api', 'iPts', 'require'], ['api', 'iTc', 'require'], ['api', 'iStats', 'require'],
   ['iPts', 'cpctrl', 'provide'], ['iTc', 'tcctrl', 'provide'], ['iStats', 'sctrl', 'provide'],
   ['server', 'cpctrl', 'use', 'mounts'],
-  ['cpctrl', 'mw', 'use', 'requireRole'],
-  ['cpctrl', 'cprepo', 'use'], ['tcctrl', 'tcrepo', 'use'], ['sctrl', 'srepo', 'use'],
-  ['cpctrl', 'tcrepo', 'use', 'checkCenter'],
-  ['cprepo', 'utils', 'use', '', [[1518, 290], [1518, 745]]],
-  ['tcrepo', 'utils', 'use', '', [[1510, 458], [1510, 735]]],
+  ['cpctrl', 'mw', 'use', '', [[1045, 200]]],
+  ['cpctrl', 'cplogic', 'use'], ['tcctrl', 'tclogic', 'use'], ['sctrl', 'slogic', 'use'],
+  ['cplogic', 'cprepo', 'use'], ['tclogic', 'tcrepo', 'use'], ['slogic', 'srepo', 'use'],
+  ['cplogic', 'tcrepo', 'use', 'checkCenter'],
+  ['cprepo', 'utils', 'use', '', [[1774, 290], [1774, 745]]],
+  ['tcrepo', 'utils', 'use', '', [[1767, 458], [1767, 732]]],
   ['srepo', 'utils', 'use'],
   ['utils', 'views', 'use', 'SELECT'],
-  ['utils', 'tables', 'use', 'SQL', [[1060, 760]]],
+  ['utils', 'tables', 'use', 'SQL', [[1200, 790]]],
   ['views', 'tables', 'use']
 ]
 
@@ -201,8 +226,8 @@ defs.innerHTML =
 
 // Title
 el('text', { x: 20, y: 24, 'font-size': 18, 'font-weight': 'bold' }, 'Component diagram - Hadi Daccache (treatment centers, collection points, statistics)')
-el('text', { x: 1520, y: 30, 'font-size': 12, 'text-anchor': 'end', fill: '#6b746e' },
-  'Request path: Vue page -> api.js -> controller -> repository -> MySQL')
+el('text', { x: 1780, y: 30, 'font-size': 12, 'text-anchor': 'end', fill: '#6b746e' },
+  'Request path: Vue page -> api.js -> controller -> logic -> repository -> MySQL')
 
 for (const [x, y, w, h, title] of PACKAGES) {
   el('rect', { x, y, width: w, height: h, fill: '#fafafa', stroke: '#777', 'stroke-width': 1.2 })
