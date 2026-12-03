@@ -133,7 +133,7 @@
             <span class="n" style="left:-8px;top:-8px">5</span>
             <div style="display:flex;justify-content:space-between"><span style="color:#666">Thu, 3 Dec 2026</span><span class="pill">Planned</span></div>
             <h4 style="margin-top:2px">Gare de Lyon Drop-off Point</h4>
-            <div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:9px;color:#666">Paris → EcoRecycle Hub Paris Nord · vehicle AB-123-CD</span><span class="btn primary">🚚 Start the round</span></div>
+            <div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:9px;color:#666">Paris → EcoRecycle Hub Paris Nord · vehicle AB-123-CD</span><span><span class="btn primary">🚚 Start the round</span> <span class="btn">⚠ Report a problem</span></span></div>
           </div>
 
           <b style="font-size:11px;position:relative">Done <span class="n" style="left:34px;top:-3px">6</span></b>
@@ -141,6 +141,7 @@
             <thead><tr><th>Date</th><th>Collection point</th><th>Status</th><th class="r">Weight</th></tr></thead>
             <tbody>
               <tr><td>Wed, 4 Nov 2026</td><td>Gare de Lyon Drop-off Point · Paris</td><td><span class="pill">Completed</span></td><td class="r">945 kg</td></tr>
+              <tr><td>Tue, 20 Oct 2026</td><td>Bin of a closed street · Paris<br><span style="color:#b02a37">Problem: Road works, the bins could not be reached</span></td><td><span class="pill">Cancelled</span></td><td class="r">0 kg</td></tr>
               <tr><td>Tue, 6 Oct 2026</td><td>Place de la République Eco-Point · Paris</td><td><span class="pill">Completed</span></td><td class="r">885.5 kg</td></tr>
             </tbody>
           </table>
@@ -152,10 +153,11 @@
         <h3>Annotations</h3>
         <div class="note"><span class="n">1</span><span>Navbar of a logged-in driver: <i>My round</i> link, name and role (from <code>GET /api/auth/me</code>). A driver lands here after login; a visitor who opens <code>/my-round</code> is sent to <code>/login?redirect=/my-round</code>.</span></div>
         <div class="note"><span class="n">2</span><span>One card per round of the driver that is <i>planned</i> or <i>in progress</i>, oldest first (<code>collection.driver_name = app_user.full_name</code>, JOIN point and center).</span></div>
-        <div class="note"><span class="n">3</span><span>“Complete the round” opens the weight form: one line per waste type (type, kg, sorted). Confirm sends <code>PATCH …/status</code> with <code>status: completed</code> and the lines; the server saves both in one transaction.</span></div>
+        <div class="note"><span class="n">3</span><span>“Complete the round” opens the weight form: one line per waste type (type, kg, sorted). Confirm sends <code>PATCH …/status</code> with <code>status: completed</code> and the lines; the server saves both in one transaction. No line at all → confirmation “No waste recorded: complete the round anyway?” (flow 5a).</span></div>
         <div class="note"><span class="n">4</span><span>Errors from the server are shown under the round, no pop-up: duplicate waste type (PK <code>collection_id + waste_type_id</code>, flow 3a), quantity ≤ 0 (flow 3b), 403 if the round is not his.</span></div>
-        <div class="note"><span class="n">5</span><span>Only the next allowed step is offered: <i>planned → in_progress → completed</i>. A driver cannot cancel: the manager does it (point inaccessible extension).</span></div>
-        <div class="note"><span class="n">6</span><span>Completed and cancelled rounds, most recent first, with the total weight (SUM of <code>quantity_kg</code>).</span></div>
+        <div class="note"><span class="n">5</span><span>Only the next allowed step is offered: <i>planned → in_progress → completed</i>. <i>Report a problem</i> opens a text box (required, 255 characters); “Cancel the round” sends <code>status: cancelled</code> + <code>problem_note</code>.</span></div>
+        <div class="note"><span class="n">6</span><span>Completed and cancelled rounds, most recent first, with the total weight (SUM of <code>quantity_kg</code>) and the problem note in red.</span></div>
+        <div class="note"><span class="n">→</span><span><b>Transitions:</b> login as a driver → this page · visitor on <code>/my-round</code> → <code>/login</code> · Start → card becomes <i>In progress</i> · Complete → weight form → Confirm → card moves to <i>Done</i> · Report a problem → note → Cancel the round → <i>Done</i> (Cancelled) · Logout → <code>/logout</code> → home.</span></div>
         <div class="legend">
           <b>Legend</b><br>
           Dark button = main action · dashed border = message · ▾ = drop-down · ☑ = checkbox · hatched area = header picture.
@@ -170,7 +172,7 @@
 <section class="page portrait">
   <div class="top"><span>Waste &amp; Recycling Management · Member diagrams</span><span>Amadeo Berthelot · 2 / 3</span></div>
   <h1>Activity diagram — Carry out a collection round</h1>
-  <p class="sub">Use case <b>UC-B</b>, as implemented · actor: collection driver (role <code>driver</code> in <code>app_user</code>) · alternative flows 3a, 3b and the “point inaccessible” extension (cancelling is done by a manager)</p>
+  <p class="sub">Use case <b>UC-B</b>, as implemented · actor: collection driver (role <code>driver</code> in <code>app_user</code>) · alternative flows 3a, 3b, 5a (no waste: confirmation) and the “point inaccessible” extension (<i>Report a problem</i>: the driver cancels with a note)</p>
   <div class="body mm"><pre class="mermaid">---
 config:
   theme: base
@@ -193,14 +195,18 @@ flowchart TD
   S1 --&gt; A2[Pick the next&lt;br/&gt;planned round]:::driver
   A2 --&gt; D1{Point&lt;br/&gt;accessible?}:::decision
 
-  D1 -- &quot;no (extension)&quot; --&gt; A9[Tell the manager]:::driver
-  A9 --&gt; S9[The manager sets&lt;br/&gt;the round to&lt;br/&gt;“Cancelled”]:::system
+  D1 -- &quot;no (extension)&quot; --&gt; A9[Click “Report a problem”&lt;br/&gt;and describe it]:::driver
+  A9 --&gt; S9[PATCH …/status cancelled&lt;br/&gt;+ problem_note: own round?&lt;br/&gt;note given? → “Cancelled”]:::system
 
   D1 -- yes --&gt; A3[Click&lt;br/&gt;“Start the round”]:::driver
   A3 --&gt; S2[PATCH …/status&lt;br/&gt;in_progress: own round?&lt;br/&gt;planned → in_progress?]:::system
   S2 --&gt; A4[Collect and weigh&lt;br/&gt;the waste]:::driver
   A4 --&gt; A5[Click “Complete the round”&lt;br/&gt;enter type · kg · sorted per line]:::driver
-  A5 --&gt; D2{Lines&lt;br/&gt;valid?}:::decision
+  A5 --&gt; D4{At least one&lt;br/&gt;waste line?}:::decision
+  D4 -- &quot;no (5a)&quot; --&gt; D5{“No waste recorded:&lt;br/&gt;complete anyway?”}:::decision
+  D5 -- &quot;no&quot; --&gt; A5
+  D5 -- &quot;yes (empty bin)&quot; --&gt; S4
+  D4 -- yes --&gt; D2{Lines&lt;br/&gt;valid?}:::decision
   D2 -- &quot;no (3a same type twice,&lt;br/&gt;3b kg ≤ 0)&quot; --&gt; S3[Show the error&lt;br/&gt;under the round]:::system
   S3 --&gt; A5
   D2 -- yes --&gt; S4[One transaction:&lt;br/&gt;status completed&lt;br/&gt;+ collection_waste rows]:::system
@@ -224,7 +230,7 @@ flowchart TD
 <section class="page">
   <div class="top"><span>Waste &amp; Recycling Management · Member diagrams</span><span>Amadeo Berthelot · 3 / 3</span></div>
   <h1>Sequence diagram — Complete a collection round</h1>
-  <p class="sub">UC-B end of a round, as implemented · <code>PATCH /api/collections/:id/status</code> → <code>requireLogin</code> → controller → repository → one MySQL transaction (<code>UPDATE collection</code> + <code>collection_waste</code> rows)</p>
+  <p class="sub">UC-B end of a round, as implemented · <code>PATCH /api/collections/:id/status</code> → <code>requireLogin</code> → controller (HTTP only) → <code>roundLogic</code> (rules) → repository → one MySQL transaction (<code>UPDATE collection</code> + <code>collection_waste</code> rows)</p>
   <div class="body mm"><pre class="mermaid">---
 config:
   theme: base
@@ -255,28 +261,34 @@ sequenceDiagram
   participant V as MyRoundView&lt;br/&gt;(Vue page)
   participant MW as requireLogin&lt;br/&gt;(session + passport)
   participant C as collection&lt;br/&gt;Controller
+  participant L as roundLogic&lt;br/&gt;(logic layer)
   participant Repo as collection&lt;br/&gt;Repository
   participant DB as MySQL&lt;br/&gt;(recycling)
 
   D-&gt;&gt;+V: enter type, kg, sorted per line&lt;br/&gt;and click &quot;Confirm: round completed&quot;
-  V-&gt;&gt;+MW: fetch PATCH /api/collections/21/status&lt;br/&gt;{ status: &#x27;completed&#x27;, wastes: [...] } + cookie
+  V-&gt;&gt;+MW: fetch PATCH /api/collections/21/status&lt;br/&gt;{ status: 'completed', wastes: [...] } + cookie
   alt no valid session
     MW--&gt;&gt;V: 401 &quot;You must be logged in&quot;
   else req.user = Marc Dupont (driver)
     MW-&gt;&gt;+C: next()
     deactivate MW
-    C-&gt;&gt;C: validateWastes() – type set, kg &gt; 0, no duplicate
-    C-&gt;&gt;+Repo: findById(21)
+    C-&gt;&gt;+L: changeStatus(req.user, 21, 'completed', wastes)
+    L-&gt;&gt;L: validateWastes() – type set, kg &gt; 0, no duplicate
+    L-&gt;&gt;+Repo: findById(21)
     Repo-&gt;&gt;+DB: SELECT … JOIN collection_point, treatment_center
     DB--&gt;&gt;-Repo: status in_progress, driver Marc Dupont
-    Repo--&gt;&gt;-C: collection
-    alt not his round / cancel by a driver
-      C--&gt;&gt;V: 403 &quot;This round is not assigned to you&quot;
-    else in_progress → completed allowed
-      C-&gt;&gt;+Repo: setStatus(21, &#x27;completed&#x27;, wastes)
+    Repo--&gt;&gt;-L: collection
+    alt not his round / step not allowed
+      L--&gt;&gt;C: throw BusinessError(403 / 400)
+      C--&gt;&gt;V: sendError() → 403 &quot;This round is not assigned to you&quot;
+    else in_progress → completed allowed (NEXT_STATUS)
+      L-&gt;&gt;+Repo: setStatus(21, 'completed', wastes)
       Repo-&gt;&gt;+DB: BEGIN · UPDATE collection SET status&lt;br/&gt;DELETE + INSERT collection_waste · COMMIT
       DB--&gt;&gt;-Repo: ok
-      Repo--&gt;&gt;-C: done
+      Repo--&gt;&gt;-L: done
+      L-&gt;&gt;+Repo: findById(21)
+      Repo--&gt;&gt;-L: updated collection + wastes
+      L--&gt;&gt;-C: updated collection
       C--&gt;&gt;V: 200 + updated collection (JSON)
       V--&gt;&gt;D: round moves to &quot;Done&quot; with its total kg
     end
@@ -284,6 +296,7 @@ sequenceDiagram
   end
   deactivate V
 
+  Note over C,L: The controller only does HTTP, the rules&lt;br/&gt;(own round, NEXT_STATUS, weights) are in roundLogic
   Note over Repo,DB: Any SQL error → ROLLBACK: neither the status&lt;br/&gt;nor the weights are saved (all or nothing)
 </pre></div>
   <div class="foot"><span>Source: docs/diagrams/src/amadeo_sequence.mmd (Mermaid, editable on mermaid.live) · solid arrow = call, dashed = return</span><span>ESSCA × EFREI Budapest — Fall 2026</span></div>
