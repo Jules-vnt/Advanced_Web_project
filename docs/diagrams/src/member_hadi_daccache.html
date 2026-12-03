@@ -110,12 +110,12 @@
         <div class="chrome"><i></i><i></i><i></i><span class="url">http://localhost:8080/collection-points</span></div>
         <div class="wf-nav">
           <span class="logo">♻ Waste &amp; Recycling</span>
-          <span class="l">Waste types</span><span class="l on">Collection points</span><span class="l">Collections</span><span class="l">Treatment centers</span>
-          <span class="sp"></span><span class="l">Logout</span>
+          <span class="l">Waste types</span><span class="l on">Collection points</span><span class="l">Collections</span><span class="l">Treatment centers</span><span class="l">Statistics</span>
+          <span class="sp"></span><span>👤 Jules Venot <span class="pill" style="font-size:8px;color:#333">manager</span></span><span class="l">Logout</span>
         </div>
         <div class="hdr">
           <b>Collection points</b>
-          <span>Bins, containers and drop-off centers of the network.</span>
+          <span>Bins and drop-off locations across the city.</span>
         </div>
 
         <div class="content">
@@ -141,19 +141,21 @@
 
           <div class="box">
             <span class="n" style="left:-8px;top:-8px">5</span>
-            <h4>Edit collection point — Bellecour Containers <span class="hint-inline">(same form for “New”, fields empty)</span></h4>
+            <h4>Page <code>/collection-points/3/edit</code> — Edit collection point <span class="hint-inline">(same page for <code>/collection-points/new</code>, fields empty)</span></h4>
+            <span class="back">← Back</span>
+            <div class="err" style="position:relative;margin:4px 0 6px">▲ This treatment center is closed<span class="n" style="right:-8px;top:-8px">7</span></div>
             <div class="fgrid">
               <div class="field span2"><label>Name</label><span class="ctl">Bellecour Containers</span></div>
               <div class="field"><label>Type</label><span class="ctl">Container ▾</span></div>
               <div class="field span2"><label>Address</label><span class="ctl">Place Bellecour</span></div>
-              <div class="field"><label>City</label><span class="ctl bad">&nbsp;</span><span class="ferr">▲ City is required.</span></div>
-              <div class="field"><label>Latitude</label><span class="ctl bad">95.000000</span><span class="ferr">▲ Between −90 and 90.</span></div>
+              <div class="field"><label>City</label><span class="ctl">Lyon</span></div>
+              <div class="field"><label>Latitude</label><span class="ctl">45.757814</span></div>
               <div class="field"><label>Longitude</label><span class="ctl">4.832011</span></div>
               <div class="field"><label>Treatment center</label><span class="ctl">Centre de Tri de Lyon Gerland ▾</span></div>
             </div>
-            <div class="btnrow">
-              <span class="btn">Cancel</span>
-              <span class="btn primary" style="position:relative">Save<span class="n" style="right:-10px;top:-10px">6</span></span>
+            <div class="btnrow" style="justify-content:flex-start">
+              <span class="btn primary" style="position:relative">✓ Submit<span class="n" style="right:-10px;top:-10px">6</span></span>
+              <span class="back" style="align-self:center">Cancel</span>
             </div>
           </div>
         </div>
@@ -162,12 +164,13 @@
 
       <aside class="notes">
         <h3>Annotations</h3>
-        <div class="note"><span class="n">1</span><span>Toolbar: counter, filter on the <code>point_type</code> ENUM (<i>street_bin, drop_off_center, container, business</i>) and the main action “New collection point”.</span></div>
-        <div class="note"><span class="n">2</span><span>One row per <code>collection_point</code>. The center name comes from the FK <code>center_id</code> (JOIN with <code>treatment_center</code>), “—” if none.</span></div>
-        <div class="note"><span class="n">3</span><span>Map link built from <code>latitude</code> / <code>longitude</code>, opens OpenStreetMap in a new tab.</span></div>
-        <div class="note"><span class="n">4</span><span>Shared Show / Edit / Delete buttons. Delete asks for confirmation: the linked collections are deleted too (<code>ON DELETE CASCADE</code>).</span></div>
-        <div class="note"><span class="n">5</span><span>Form with the table columns: name, type, address, city, latitude, longitude, treatment center (drop-down of <b>active</b> centers only).</span></div>
-        <div class="note"><span class="n">6</span><span>“Save” checks the fields first; errors are shown inline under each field, no pop-up. On success → POST / PUT, then back to the list.</span></div>
+        <div class="note"><span class="n">1</span><span>Toolbar: counter “x of y”, filter on the <code>point_type</code> ENUM (<i>street_bin, drop_off_center, container, business</i>) and “+ New collection point”, shown to a <b>manager</b> only.</span></div>
+        <div class="note"><span class="n">2</span><span>One row per <code>collection_point</code> (<code>GET /api/collection-points</code>). <code>center_name</code> comes from a LEFT JOIN on <code>treatment_center</code>, “—” if none.</span></div>
+        <div class="note"><span class="n">3</span><span>Map link built from <code>latitude</code> / <code>longitude</code>, opens OpenStreetMap in a new tab (“—” without coordinates).</span></div>
+        <div class="note"><span class="n">4</span><span><code>ItemActions</code>: Show for everyone, Edit / Delete for a manager. Delete asks “Delete &lt;name&gt;? This cannot be undone.”; the point's collections are deleted too (<code>ON DELETE CASCADE</code>), then the list reloads.</span></div>
+        <div class="note"><span class="n">5</span><span>Separate form page with the table columns. Treatment center: “None” + <b>active</b> centers only (plus the point's current center when editing).</span></div>
+        <div class="note"><span class="n">6</span><span>“Submit”: the browser checks <code>required</code> (name, city) and lat / lon <code>min</code>–<code>max</code>; then <code>POST</code> / <code>PUT</code>, the server checks again. On success → the point's datasheet.</span></div>
+        <div class="note"><span class="n">7</span><span>A server error (400) is shown as <b>one</b> message in the red alert at the top of the form, e.g. “Unknown treatment center” or “This treatment center is closed”.</span></div>
         <div class="legend">
           <b>Legend</b><br>
           Dark button = main action · dashed border = destructive action / invalid field · ▾ = drop-down · ⌖ = map link · hatched area = header picture.
@@ -182,7 +185,7 @@
 <section class="page portrait">
   <div class="top"><span>Waste &amp; Recycling Management · Member diagrams</span><span>Hadi Daccache · 2 / 3</span></div>
   <h1>Activity diagram — Add or edit a collection point</h1>
-  <p class="sub">Network management · actor: manager (role <code>manager</code> in <code>app_user</code>) · create / edit with validations, plus deletion with confirmation</p>
+  <p class="sub">Network management · actor: manager (role <code>manager</code> in <code>app_user</code>) · browser checks, then server checks (<code>validate()</code> + active center rule), plus deletion with confirmation</p>
   <div class="body mm"><pre class="mermaid">---
 config:
   theme: base
@@ -194,38 +197,42 @@ config:
     edgeLabelBackground: &quot;#ffffff&quot;
   flowchart:
     curve: basis
-    nodeSpacing: 34
-    rankSpacing: 34
+    nodeSpacing: 30
+    rankSpacing: 30
 ---
 flowchart TD
-  start(( )):::startN --&gt; A1[Open the&lt;br/&gt;Collection points page]:::manager
-  A1 --&gt; S1[List points&lt;br/&gt;+ treatment centers]:::system
+  start(( )):::startN --&gt; A0[&quot;Log in as a manager&lt;br/&gt;(New / Edit / Delete only shown to managers)&quot;]:::manager
+  A0 --&gt; A1[Open the&lt;br/&gt;Collection points page]:::manager
+  A1 --&gt; S1[&quot;GET /api/collection-points#nbsp;#nbsp;&lt;br/&gt;list + center_name#nbsp;#nbsp;&lt;br/&gt;(LEFT JOIN)&quot;]:::system
   S1 --&gt; D1{Which&lt;br/&gt;action?}:::decision
 
-  D1 -- New --&gt; S2[Show empty form&lt;br/&gt;type = street_bin]:::system
-  D1 -- Edit --&gt; S3[Load the point&lt;br/&gt;into the form]:::system
+  D1 -- New --&gt; S2[&quot;Empty form&lt;br/&gt;type = street_bin, center = None&quot;]:::system
+  D1 -- Edit --&gt; S3[&quot;Load the point&lt;br/&gt;+ GET /api/treatment-centers&quot;]:::system
   D1 -- Delete --&gt; A6[Click “Delete”&lt;br/&gt;on a row]:::manager
 
-  S2 --&gt; A2[Fill in name, type, address,&lt;br/&gt;city, lat / lon, center]:::manager
+  S2 --&gt; A2[&quot;Fill in name, type, address, city,&lt;br/&gt;lat / lon, center (active centers only)&quot;]:::manager
   S3 --&gt; A2
-  A2 --&gt; A3[Click “Save”]:::manager
-  A3 --&gt; D2{Required fields&lt;br/&gt;filled?}:::decision
-  D2 -- &quot;no (name, type, city)&quot; --&gt; S4[Show inline error&lt;br/&gt;under the field]:::system
-  D2 -- yes --&gt; D3{Coordinates valid?&lt;br/&gt;lat ±90 · lon ±180}:::decision
-  D3 -- no --&gt; S4
-  D3 -- yes --&gt; D4{Chosen center&lt;br/&gt;is_active?}:::decision
-  D4 -- no --&gt; S4
-  D4 -- yes --&gt; S5[POST or PUT&lt;br/&gt;INSERT / UPDATE&lt;br/&gt;collection_point#nbsp;#nbsp;#nbsp;]:::system
+  A2 --&gt; A3[Click “Submit”]:::manager
+  A3 --&gt; D2{&quot;Valid in the browser?&lt;br/&gt;name, city required ·&lt;br/&gt;lat / lon min–max&quot;}:::decision
+  D2 -- no --&gt; S4b[&quot;Browser blocks the submit&lt;br/&gt;and points at the field&quot;]:::system
+  S4b --&gt; A2
+  D2 -- yes --&gt; S9[&quot;POST or PUT&lt;br/&gt;+ session cookie&lt;br/&gt;requireRole('manager')#nbsp;#nbsp;#nbsp;&quot;]:::system
+  S9 --&gt; D3{&quot;Server validate()&lt;br/&gt;same checks&lt;br/&gt;+ type in ENUM#nbsp;#nbsp;&quot;}:::decision
+  D3 -- no --&gt; S4[&quot;400 { error }&lt;br/&gt;red alert at the top of the form&quot;]:::system
+  D3 -- yes --&gt; D4{&quot;Chosen center exists&lt;br/&gt;and is_active?&lt;br/&gt;(or the point already had it)&quot;}:::decision
+  D4 -- &quot;no: “Unknown treatment center”&lt;br/&gt;or “This treatment center is closed”&quot; --&gt; S4
+  D4 -- yes --&gt; S5[&quot;INSERT / UPDATE#nbsp;#nbsp;#nbsp;&lt;br/&gt;collection_point#nbsp;#nbsp;#nbsp;&quot;]:::system
   S4 --&gt; A2
+  S5 --&gt; S8[&quot;201 / 200 → redirect to the datasheet&lt;br/&gt;/collection-points/:id&quot;]:::system
 
-  A6 --&gt; S6[Ask confirmation&lt;br/&gt;“linked collections&lt;br/&gt;will be deleted too”]:::system
-  S6 --&gt; D5{Confirmed?}:::decision
-  D5 -- no --&gt; S1
-  D5 -- yes --&gt; S7[DELETE collection_point#nbsp;#nbsp;#nbsp;&lt;br/&gt;→ collections removed&lt;br/&gt;ON DELETE CASCADE]:::system
+  A6 --&gt; S6[&quot;window.confirm&lt;br/&gt;“Delete #lt;name#gt;? This cannot be undone.”&quot;]:::system
+  S6 --&gt; D5{OK?}:::decision
+  D5 -- Cancel --&gt; S1
+  D5 -- OK --&gt; S7[&quot;DELETE /api/collection-points/:id&lt;br/&gt;its collections are deleted too&lt;br/&gt;(ON DELETE CASCADE)&quot;]:::system
+  S7 --&gt; S10[&quot;204 → the list reloads&quot;]:::system
 
-  S5 --&gt; S8[Back to the list&lt;br/&gt;+ success message#nbsp;#nbsp;#nbsp;]:::system
-  S7 --&gt; S8
   S8 --&gt; stop((( ))):::endN
+  S10 --&gt; stop
 
   classDef manager fill:#ffffff,stroke:#1f2a24,stroke-width:1.5px,color:#1f2a24,rx:10,ry:10
   classDef system fill:#e3efe7,stroke:#2e5a40,stroke-width:1.5px,color:#1f2a24
@@ -233,7 +240,7 @@ flowchart TD
   classDef startN fill:#1f2a24,stroke:#1f2a24
   classDef endN fill:#1f2a24,stroke:#1f2a24
 </pre></div>
-  <div class="legend-row"><span><i class="sw d"></i>manager action</span><span><i class="sw s"></i>system action (Vue + server)</span><span><i class="sw q"></i>decision</span><span>● start &nbsp; ◉ end &nbsp;·&nbsp; any validation error loops back to the form</span></div>
+  <div class="legend-row"><span><i class="sw d"></i>manager action</span><span><i class="sw s"></i>system action (Vue + server)</span><span><i class="sw q"></i>decision</span><span>● start &nbsp; ◉ end &nbsp;·&nbsp; any error loops back to the form</span></div>
   <div class="foot"><span>Source: docs/diagrams/src/hadi_activity.mmd (Mermaid, editable on mermaid.live)</span><span>ESSCA × EFREI Budapest — Fall 2026</span></div>
 </section>
 
@@ -241,7 +248,7 @@ flowchart TD
 <section class="page">
   <div class="top"><span>Waste &amp; Recycling Management · Member diagrams</span><span>Hadi Daccache · 3 / 3</span></div>
   <h1>Sequence diagram — Edit a treatment center</h1>
-  <p class="sub">Planned server flow (Express MVC pipeline + repository) · <code>PUT /api/treatment-centers/:id</code> → <code>UPDATE treatment_center … WHERE center_id = ?</code></p>
+  <p class="sub">Actual flow in the code · <code>PUT /api/treatment-centers/:id</code> → <code>requireRole('manager')</code> → <code>validate()</code> → <code>treatmentCenterRepository.update()</code> then <code>getById()</code></p>
   <div class="body mm"><pre class="mermaid">---
 config:
   theme: base
@@ -264,47 +271,56 @@ config:
     noteBorderColor: &quot;#b9a646&quot;
   sequence:
     mirrorActors: false
-    messageMargin: 26
+    messageMargin: 20
 ---
 sequenceDiagram
   autonumber
   actor M as Manager
   participant V as TreatmentCenterFormView&lt;br/&gt;(Vue page)
-  participant R as Express router
-  participant C as TreatmentCenter&lt;br/&gt;Controller
-  participant Repo as TreatmentCenter&lt;br/&gt;Repository
+  participant A as api.js&lt;br/&gt;treatmentCentersApi
+  participant MW as requireRole('manager')&lt;br/&gt;(session + passport)
+  participant C as treatmentCenter&lt;br/&gt;Controller
+  participant Repo as treatmentCenter&lt;br/&gt;Repository
   participant DB as MySQL&lt;br/&gt;(recycling)
 
-  M-&gt;&gt;+V: change capacity / address / active&lt;br/&gt;and click &quot;Save&quot;
-  V-&gt;&gt;V: validate() – name, city filled, capacity ≥ 0
-  V-&gt;&gt;+R: fetch PUT /api/treatment-centers/5&lt;br/&gt;(name, city, address, capacity_tons, opening_date, is_active)
-  R-&gt;&gt;+C: updateCenter(req, res)
-  deactivate R
-
-  alt valid data
-    C-&gt;&gt;+Repo: await updateOne(5, center)
-    Repo-&gt;&gt;+DB: UPDATE treatment_center SET name = ?, city = ?, …&lt;br/&gt;WHERE center_id = ?
-    alt row found
-      DB--&gt;&gt;Repo: affectedRows = 1
-      Repo--&gt;&gt;C: 1
-      C--&gt;&gt;V: 200 OK + updated center (JSON)
-      V--&gt;&gt;M: redirect to /treatment-centers/5&lt;br/&gt;with saved values
-    else no row with this id
-      DB--&gt;&gt;Repo: affectedRows = 0
-      Repo--&gt;&gt;C: 0
-      C--&gt;&gt;V: 404 Not Found
-      V--&gt;&gt;M: &quot;There is no treatment center with the ID 5&quot;
+  M-&gt;&gt;+V: change capacity / address / Active&lt;br/&gt;and click &quot;Submit&quot;
+  Note over V: no validate() in Vue: only the HTML&lt;br/&gt;required attributes (name, city)
+  V-&gt;&gt;+A: update(5, form)
+  A-&gt;&gt;+MW: fetch PUT /api/treatment-centers/5&lt;br/&gt;JSON body + session cookie
+  alt not logged in / not a manager
+    MW--&gt;&gt;A: 401 &quot;You must be logged in&quot;&lt;br/&gt;or 403 &quot;Only a manager can do this&quot;
+  else req.user.role = 'manager'
+    MW-&gt;&gt;+C: next()
+    deactivate MW
+    C-&gt;&gt;C: validate(req.body)
+    alt invalid (empty name or city, capacity &lt; 0)
+      C--&gt;&gt;A: 400 { error: 'The name is required' }
+    else valid
+      C-&gt;&gt;+Repo: update(5, req.body)
+      Repo-&gt;&gt;+DB: UPDATE treatment_center SET name = ?, city = ?, …&lt;br/&gt;WHERE center_id = ?
+      DB--&gt;&gt;-Repo: affectedRows
+      Repo--&gt;&gt;-C: 1 or 0
+      alt 0 rows: no center with this id
+        C--&gt;&gt;A: 404 { error: 'Treatment center not found' }
+      else 1 row updated
+        C-&gt;&gt;+Repo: getById(5)
+        Repo-&gt;&gt;+DB: SELECT tc.*, point_count, collection_count&lt;br/&gt;WHERE center_id = ?
+        DB--&gt;&gt;-Repo: row
+        Repo--&gt;&gt;-C: center
+        C--&gt;&gt;A: 200 OK + updated center (JSON)
+      end
     end
-    deactivate DB
-    deactivate Repo
-  else invalid data (empty name, capacity &lt; 0)
-    C--&gt;&gt;V: 400 Bad Request + error list
-    V--&gt;&gt;M: inline errors under the fields
+    deactivate C
   end
-  deactivate C
+  A--&gt;&gt;-V: the center, or throws Error(message) with err.status
+  alt success
+    V--&gt;&gt;M: router.push('/treatment-centers/5') → datasheet
+  else error
+    V--&gt;&gt;M: message in the red alert at the top of the form
+  end
   deactivate V
 
-  Note over C,DB: Placeholders (?) = prepared statement,&lt;br/&gt;the id comes from req.params.id
+  Note over C,DB: ? placeholders = parameterised query · a MySQL error&lt;br/&gt;goes through sendDbError (400 / 409 / 500)
 </pre></div>
   <div class="foot"><span>Source: docs/diagrams/src/hadi_sequence.mmd (Mermaid, editable on mermaid.live) · solid arrow = call, dashed = return</span><span>ESSCA × EFREI Budapest — Fall 2026</span></div>
 </section>
