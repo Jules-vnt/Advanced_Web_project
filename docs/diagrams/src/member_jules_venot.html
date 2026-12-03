@@ -203,6 +203,7 @@
         <div class="note"><span class="n">5</span><span>Flow 4a: the point has no center (FK <code>ON DELETE SET NULL</code>) → message under the field, the manager picks a center.</span></div>
         <div class="note"><span class="n">6</span><span>Flow 5b: the server answers 409 → yellow warning. “Save anyway” sends the POST again with <code>force: true</code>; “Choose another driver” puts the cursor in the driver field.</span></div>
         <div class="note"><span class="n">7</span><span>Waste lines (<code>collection_waste</code>): type, kg &gt; 0, sorted. Saved with the collection in one transaction. Any 400 error is shown in red on top of the form.</span></div>
+        <div class="note"><span class="n">→</span><span><b>Transitions:</b> “New collection” on the list <code>/collections</code> → this form <code>/collections/new</code> · Submit → 201 → datasheet <code>/collections/:id</code> · 400 → red message on top of the form, the manager corrects it · 409 → yellow warning → “Save anyway” (POST again with <code>force: true</code>) or “Choose another driver” · Cancel → back to the list (<code>/collections</code>; the datasheet when editing).</span></div>
         <div class="legend">
           <b>Legend</b><br>
           Dark button = main action · dashed border = exceptional action / message · ▾ = drop-down · ▦ = date picker · faded box = not used in this screen · hatched area = header picture.
