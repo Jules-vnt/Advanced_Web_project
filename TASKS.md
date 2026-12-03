@@ -144,15 +144,15 @@ Le prof veut dans le diagramme de classes *« ALL js objects too »*. Hadi a fai
 
 ### J7 – Couche logique pour les types de déchets et les collectes · branche `feature/collection-logic` · avant le 14/12
 Le prof interdit la logique dans les controllers. Aujourd'hui, `wasteTypeController.js` contient `CATEGORIES` et `validate()`, et `collectionController.js` contient `validate()` et les règles 5a (date passée) et 5b (`isDriverBooked`, `force`). **Modèle : `logic/roundLogic.js`.**
-- [ ] **`logic/wasteTypeLogic.js`** (nouveau) :
+- [x] **`logic/wasteTypeLogic.js`** (nouveau) :
   - déplacer `CATEGORIES` et `validate()` depuis le controller ;
   - fonctions `list()`, `get(id)`, `create(body)`, `update(id, body)`, `remove(id)`. Elles appellent `wasteTypeRepository` et lancent `BusinessError(400, message)` si les données sont invalides, `BusinessError(404, 'Waste type not found')` si l'id n'existe pas (reprendre les messages exacts du controller actuel).
-- [ ] **`logic/collectionLogic.js`** (il contient déjà `STATUSES` et `validateWastes`, que `roundLogic` utilise : ne pas les casser) :
+- [x] **`logic/collectionLogic.js`** (il contient déjà `STATUSES` et `validateWastes`, que `roundLogic` utilise : ne pas les casser) :
   - déplacer `validate()` depuis le controller ;
   - règle **5a** : `BusinessError(400, 'The date cannot be in the past')`, seulement à la création ;
   - règle **5b** : si `driver_name` est rempli, que `force` n'est pas `true` et que `collectionRepository.isDriverBooked(...)` renvoie `true` → `BusinessError(409, 'This driver already has a round that day')`. **Garder le 409** : le formulaire s'en sert pour afficher « Save anyway » ;
   - fonctions `list()`, `get(id)`, `create(body)`, `update(id, body)`, `remove(id)`, avec `BusinessError(404, 'Collection not found')`.
-- [ ] **Controllers** : chaque route devient HTTP seulement, par exemple
+- [x] **Controllers** : chaque route devient HTTP seulement, par exemple
   ```js
   router.post('/', requireRole('manager'), async (req, res) => {
     try {
@@ -163,19 +163,19 @@ Le prof interdit la logique dans les controllers. Aujourd'hui, `wasteTypeControl
   })
   ```
   Les controllers ne doivent plus importer de repository. Ne pas toucher aux routes `/mine` et `/:id/status` (déjà faites).
-- [ ] **Tester** : mêmes réponses qu'avant en curl (400, 404, 409, puis 201 avec `force: true`, 200, 204). Dans le navigateur : créer, modifier, supprimer une collecte et un type de déchet ; « Save anyway » marche toujours. `npm run lint`.
-- [ ] **Commits séparés**, par exemple : `refactor: waste type rules moved to logic/wasteTypeLogic.js`, puis `refactor: collection rules moved to logic/collectionLogic.js`.
-- [ ] **Diagrammes** : ajouter `collectionLogic` dans la séquence « Save a new collection » (entre `collectionController` et `collectionRepository`, avec les `throw BusinessError`) et dans le diagramme de composants de Jules (`docs/diagrams/src/component_jules_venot.html`). Réexporter les deux PDF.
+- [x] **Tester** : mêmes réponses qu'avant en curl (400, 404, 409, puis 201 avec `force: true`, 200, 204). Dans le navigateur : créer, modifier, supprimer une collecte et un type de déchet ; « Save anyway » marche toujours. `npm run lint`.
+- [x] **Commits séparés**, par exemple : `refactor: waste type rules moved to logic/wasteTypeLogic.js`, puis `refactor: collection rules moved to logic/collectionLogic.js`.
+- [x] **Diagrammes** : ajouter `collectionLogic` dans la séquence « Save a new collection » (entre `collectionController` et `collectionRepository`, avec les `throw BusinessError`) et dans le diagramme de composants de Jules (`docs/diagrams/src/component_jules_venot.html`). Réexporter les deux PDF.
 
 ### J8 – Règle 7a du use case UC-A · même branche que J7 · avant le 14/12
 La page UC-A (`docs/diagrams/use_cases.pdf`, page 2) dit en 7a qu'une collecte vers un centre fermé est refusée. Le formulaire ne propose plus les centres fermés, mais le serveur les accepte encore.
-- [ ] Dans `collectionLogic.create` et `update` : `treatmentCenterRepository.getById(center_id)`.
+- [x] Dans `collectionLogic.create` et `update` : `treatmentCenterRepository.getById(center_id)`.
   - Centre introuvable → `BusinessError(400, 'Unknown treatment center')`.
   - Centre fermé (`!is_active`) → `BusinessError(400, 'This treatment center is closed')`.
   - En modification, une collecte peut **garder** le centre qu'elle a déjà, même s'il a fermé depuis (même règle que `checkCenter` de Hadi dans `collectionPointController.js`).
-- [ ] Tester en curl : fermer un centre via son formulaire, puis créer une collecte vers ce centre → 400. Commit : `feat: a collection cannot be sent to a closed treatment center`.
-- [ ] **README** : ajouter cette règle dans le paragraphe des erreurs.
-- [ ] **Use case** : dans `docs/diagrams/src/use_cases.html`, ligne « 7a. », remplacer `<span class="tag">to do</span> the server must also refuse it (task J8).` par `The server refuses it too: 400 “This treatment center is closed”.` Réexporter `use_cases.pdf` (règle 7), le relire, commiter, puis merger la branche J7 + J8.
+- [x] Tester en curl : fermer un centre via son formulaire, puis créer une collecte vers ce centre → 400. Commit : `feat: a collection cannot be sent to a closed treatment center`.
+- [x] **README** : ajouter cette règle dans le paragraphe des erreurs.
+- [x] **Use case** : dans `docs/diagrams/src/use_cases.html`, ligne « 7a. », remplacer `<span class="tag">to do</span> the server must also refuse it (task J8).` par `The server refuses it too: 400 “This treatment center is closed”.` Réexporter `use_cases.pdf` (règle 7), le relire, commiter, puis merger la branche J7 + J8.
 
 ### J6 – Comprendre ce qu'Amadéo a ajouté dans les fichiers de Jules · avant le 17/12
 Claude : montre chaque point à Jules dans le code, puis demande-lui de te le réexpliquer avec ses mots.
@@ -292,13 +292,13 @@ Sources : planning `ESSCA_EFREI_Budapest_SzaboZs_2026Fall-v6.pdf`, slides `oo_04
 | `.gitignore`, README, au moins 2 commits par membre, plusieurs branches | ✅ | – |
 | Front et back connectés, CRUD complet, authentification (bcrypt) et autorisation | ✅ | – |
 | Logique métier au-delà du CRUD | ✅ stats (Hadi), tournée (Amadéo), règles 4a / 5a / 5b (Jules) | – |
-| *« NO LOGIC, NO SQL IN THE SERVERSIDE CONTROLLERS »* | ⚠️ fait pour la tournée ; reste dans les autres controllers | J7, H10 |
+| *« NO LOGIC, NO SQL IN THE SERVERSIDE CONTROLLERS »* | ✅ tous les controllers passent par `logic/` (aucun n'importe un repository) | J7, H10 |
 | Git : `main` ne contient que des merges `--no-ff`, `main` + `develop` | ✅ depuis le 03/12 | règles 1 à 3 |
 | 1 use case par membre | ⚠️ UC-A (Jules), UC-B (Amadéo) ; rien pour Hadi | H11 |
 | Wireframe, activité, séquence, composants par membre | ✅ | – |
 | Wireframes avec leurs transitions | ✅ Amadéo, Jules et Hadi | J10, H12 |
 | Diagramme de classes : tous les objets JS, classes futures, chaque type de relation | ✅ modèle, serveur, objets centraux et classes futures (H9b) ; front en 3 pages (`class_diagram_client.pdf`) | J9, H9b |
-| Diagrammes à jour par rapport au code (09/12) | ✅ use cases, BD, diagrammes membres ; ⚠️ 7a côté serveur, couche logique dans les séquences | J8, J7, H10 |
+| Diagrammes à jour par rapport au code (09/12) | ✅ use cases (7a refusé par le serveur), BD, diagrammes membres, couche logique dans les séquences et les composants | J8, J7, H10 |
 | PDF unique avec du texte | ✅ 22 pages ; à régénérer après les merges | Amadéo |
 | Gantt réel | ✅ à jour au 03/12 ; à compléter avant l'examen | Amadéo |
 
