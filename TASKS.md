@@ -25,7 +25,7 @@
 | Qui | Tâche | Pour le | Branche |
 |---|---|---|---|
 | Jules | ✅ **J9** Diagramme de classes côté client (Vue), fait le 03/12 | – | – |
-| Jules | **J10** Transitions de son wireframe | 09/12 | `docs/wireframe-transitions-jules` |
+| Jules | ✅ **J10** Transitions de son wireframe, fait le 03/12 | – | – |
 | Jules | **J7** Couche logique : types de déchets et collectes | 14/12 | `feature/collection-logic` |
 | Jules | **J8** Règle 7a : le serveur refuse un centre fermé | 14/12 | `feature/collection-logic` (même branche) |
 | Jules | **J6** Comprendre ce qu'Amadéo a ajouté dans ses fichiers | 17/12 | aucune (lecture) |
@@ -132,12 +132,12 @@ Le prof veut dans le diagramme de classes *« ALL js objects too »*. Hadi a fai
 - [x] Exporter vers `docs/diagrams/class_diagram_client.pdf` (règle 7), le relire, commiter (`docs: client side class diagram (Vue components, router, services)`), merger. Le script du PDF global le prend déjà en compte.
 
 ### J10 – Transitions du wireframe · branche `docs/wireframe-transitions-jules` · avant le 09/12
-- [ ] Dans la page wireframe de `docs/diagrams/src/member_jules_venot.html`, ajouter un encadré « → Transitions » (modèle : la note « → Transitions » du wireframe d'Amadéo), avec les vrais libellés :
+- [x] Dans la page wireframe de `docs/diagrams/src/member_jules_venot.html`, ajouter un encadré « → Transitions » (modèle : la note « → Transitions » du wireframe d'Amadéo), avec les vrais libellés :
   - « New collection » (liste `/collections`) → formulaire `/collections/new` ;
   - Submit → 201 → fiche `/collections/:id` ; 400 → message en haut du formulaire ;
   - 409 → avertissement jaune → « Save anyway » (renvoie avec `force: true`) ou « Choose another driver » ;
   - Cancel → retour à la liste.
-- [ ] Réexporter `member_jules_venot.pdf`, le relire, commiter, merger.
+- [x] Réexporter `member_jules_venot.pdf`, le relire, commiter, merger.
 
 ### J7 – Couche logique pour les types de déchets et les collectes · branche `feature/collection-logic` · avant le 14/12
 Le prof interdit la logique dans les controllers. Aujourd'hui, `wasteTypeController.js` contient `CATEGORIES` et `validate()`, et `collectionController.js` contient `validate()` et les règles 5a (date passée) et 5b (`isDriverBooked`, `force`). **Modèle : `logic/roundLogic.js`.**
@@ -293,10 +293,10 @@ Sources : planning `ESSCA_EFREI_Budapest_SzaboZs_2026Fall-v6.pdf`, slides `oo_04
 | Git : `main` ne contient que des merges `--no-ff`, `main` + `develop` | ✅ depuis le 03/12 | règles 1 à 3 |
 | 1 use case par membre | ✅ UC-A (Jules), UC-B (Amadéo), UC-C (Hadi) | – |
 | Wireframe, activité, séquence, composants par membre | ✅ | – |
-| Wireframes avec leurs transitions | ⚠️ Amadéo et Hadi ✅ ; Jules à compléter | J10 |
+| Wireframes avec leurs transitions | ✅ Amadéo, Jules et Hadi | – |
 | Diagramme de classes : tous les objets JS, classes futures, chaque type de relation | ✅ modèle, serveur, objets centraux, les 5 relations et les classes futures (Hadi, 3 pages) ; front en 3 pages (Jules, `class_diagram_client.pdf`) | – |
 | Diagrammes à jour par rapport au code (09/12) | ✅ use cases, BD, diagrammes membres, couche logique de Hadi et d'Amadéo ; ⚠️ 7a côté serveur, couche logique de Jules | J8, J7 |
-| PDF unique avec du texte | ✅ 27 pages, régénéré le 03/12 avec le travail de Hadi et le diagramme de classes client de Jules ; à régénérer après J7, J8, J10 | Amadéo |
+| PDF unique avec du texte | ✅ 27 pages, régénéré le 03/12 avec tout le travail de Hadi et J9, J10 de Jules ; à régénérer après J7 et J8 | Amadéo |
 | Gantt réel | ✅ à jour au 03/12 ; à compléter avant l'examen | Amadéo |
 
 ---
