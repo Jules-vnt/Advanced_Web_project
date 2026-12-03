@@ -56,9 +56,9 @@ Sources : planning `ESSCA_EFREI_Budapest_SzaboZs_2026Fall-v6.pdf`, slides `oo_04
 | Wireframe, activité, séquence et composants par membre | ✅ les 3 membres sont à jour avec le code | – |
 | Wireframes : **transitions** entre écrans (quel bouton ouvre quelle page) | ⚠️ partiel | règle 8 |
 | Diagramme de classes : **toutes** les classes, y compris **tous les objets JS** (chaque composant Vue avec ses données et méthodes, router, App, utils, controllers, `server.js`, bcrypt...), des classes futures, et **au moins un exemple de chaque relation** (dépendance, association, agrégation, composition, héritage) | ⚠️ refait par Hadi (modèle, VIEW, serveur, `api.js` et `auth.js`), mais il manque les composants Vue, `server.js`, les objets centraux, les classes futures, et l'agrégation, la composition et l'héritage | H9b, J9 |
-| Diagrammes mis à jour selon le code réel (09/12) | ⚠️ use case global (« Manage users » n'existe pas, stats publiques), UC-B (page « My round », « Report a problem »), tables (`app_user` manque), ER (multiplicités) | A9, A10, J8 |
-| PDF unique avec **du texte, pas seulement des images** | ⚠️ les 2 pages des diagrammes de BD n'ont aucun texte ; `project_documents.pdf` n'est pas encore régénéré avec les nouveaux diagrammes | règle 8, A10, A6 |
-| Gantt réel (*« who worked where »*) | ✅ à compléter en fin de projet | A6 |
+| Diagrammes mis à jour selon le code réel (09/12) | ✅ use case global, UC-A, UC-B, structure des tables et vue ER refaits d'après le code (A10). ⚠️ 7a côté serveur (J8), diagrammes de Jules et Hadi après J7 / H10 | J8, J10, H12 |
+| PDF unique avec **du texte, pas seulement des images** | ✅ use cases et BD avec du texte (A10). ⚠️ `project_documents.pdf` à régénérer après les derniers merges de Jules et Hadi | règle 8, A6 |
+| Gantt réel (*« who worked where »*) | ✅ à jour au 03/12, à compléter en fin de projet | A6 |
 
 ---
 
@@ -392,18 +392,18 @@ Le prof demande **1 use case par membre**. Jules a UC-A, Amadéo a UC-B, Hadi n'
 - [ ] Prévenir Jules et Hadi : « faites `git pull` et demandez à votre Claude de lire `TASKS.md` ».
 
 ### A7 – Workflow git conforme · 03/12
-- [ ] Créer `develop` depuis `main` et le pousser (les règles 1 à 3 de ce fichier sont déjà à jour).
-- [ ] À chaque jalon (09/12, 14/12, 17/12) : `git checkout main && git merge --no-ff develop && git push`. **Plus aucun commit direct sur `main`.**
+- [x] Créer `develop` depuis `main` et le pousser (fait le 03/12).
+- [ ] À chaque jalon (09/12, 14/12, 17/12) : `git checkout main && git merge --no-ff develop && git push`. **Plus aucun commit direct sur `main`.** Jalon du 03/12 : fait.
 
 ### A8 – Couche logique, le modèle pour tous · branche `feature/logic-layer` · **en premier, avant J7 et H10**
-- [ ] `utils/businessError.js` :
+- [x] `utils/businessError.js` :
   - `class BusinessError extends Error { constructor(status, message) }` ;
   - `sendError(res, err, what)` : si `err` est une `BusinessError`, renvoyer son `status` avec `{ error: err.message }`, sinon appeler `sendDbError`.
-- [ ] `logic/roundLogic.js` : déplacer depuis `collectionController` la table `NEXT_STATUS` et toutes les vérifications de `PATCH /:id/status`, dans une fonction `changeStatus(user, id, status, wastes)`. Elle fait : 404 introuvable → 403 « pas ta tournée » → 403 annulation par un chauffeur → 400 transition interdite → `setStatus` → `findById`. Déplacer aussi `findMine(user)` pour `GET /mine`.
-- [ ] `logic/collectionLogic.js` : y déplacer seulement `validateWastes()` (le code de Jules, qui complète le fichier en J7).
-- [ ] Les routes `/mine` et `/:id/status` de `collectionController` deviennent HTTP seulement.
-- [ ] Mêmes tests curl qu'avant (401, 403, 400, 200), puis le parcours dans le navigateur avec `mdupont`.
-- [ ] **Diagrammes** : ajouter `roundLogic` dans la séquence d'Amadéo, dans son diagramme de composants et dans les transitions de son wireframe.
+- [x] `logic/roundLogic.js` : déplacer depuis `collectionController` la table `NEXT_STATUS` et toutes les vérifications de `PATCH /:id/status`, dans une fonction `changeStatus(user, id, status, wastes)`. Elle fait : 404 introuvable → 403 « pas ta tournée » → 403 annulation par un chauffeur → 400 transition interdite → `setStatus` → `findById`. Déplacer aussi `findMine(user)` pour `GET /mine`.
+- [x] `logic/collectionLogic.js` : y déplacer seulement `validateWastes()` et `STATUSES` (le code de Jules, qui complète le fichier en J7).
+- [x] Les routes `/mine` et `/:id/status` de `collectionController` deviennent HTTP seulement.
+- [x] Mêmes tests curl qu'avant (401, 403, 400, 200), puis le parcours dans le navigateur avec `mdupont`.
+- [x] **Diagrammes** : ajouter `roundLogic` dans la séquence d'Amadéo, dans son diagramme de composants et dans les transitions de son wireframe.
 
 ### A9 – UC-B conforme au code, et 5e champ de `collection` · branche `feature/round-problem-report` · avant le 09/12
 La page UC-B dit des choses que le code ne fait pas :
@@ -412,39 +412,44 @@ La page UC-B dit des choses que le code ne fait pas :
 - **Extension** : « Report a problem → cancelled ». En vrai, un chauffeur reçoit 403 s'il essaie d'annuler.
 
 De plus, `collection` n'a que 4 champs non-clé, alors que le prof en demande au moins 5.
-- [ ] **Décision** (recommandée) : ajouter `problem_note VARCHAR(255) NULL` à `collection`, ce qui donne le 5e champ non-clé. Un chauffeur peut annuler **sa** tournée seulement en signalant un problème (`problem_note` obligatoire). Le manager peut toujours annuler.
+- [x] **Décision** (recommandée, faite le 03/12) : ajouter `problem_note VARCHAR(255) NULL` à `collection`, ce qui donne le 5e champ non-clé. Un chauffeur peut annuler **sa** tournée seulement en signalant un problème (`problem_note` obligatoire). Le manager peut toujours annuler.
   - `recycling.sql` (CREATE + 1 ou 2 collectes annulées avec une note), `collections.json` ;
   - `collectionRepository.setStatus` ;
   - `roundLogic` ;
   - bouton « Report a problem » avec un champ texte dans `MyRoundView` ;
   - affichage de la note dans `CollectionView`. C'est une ligne dans le fichier de Jules : le prévenir.
-- [ ] **5a** : `window.confirm('No waste recorded: complete the round anyway?')` quand aucune ligne de déchet n'est saisie.
-- [ ] README (routes et règles), puis diagrammes membres d'Amadéo (activité, séquence) mis à jour.
+  > **Jules** : `CollectionView.vue` affiche maintenant « Problem reported » quand `problem_note` est rempli, et `collectionRepository` renvoie `problem_note` dans `findAll`, `findById` et `findByDriver`. `PUT` ne modifie pas la note.
+- [x] **5a** : `window.confirm('No waste recorded: complete the round anyway?')` quand aucune ligne de déchet n'est saisie.
+- [x] README (routes et règles), puis diagrammes membres d'Amadéo (activité, séquence) mis à jour.
 
-### A10 – Diagrammes communs à refaire avec une source · branche `docs/shared-diagrams` · avant le 09/12
-`docs/diagrams/base_documents.pdf` et `data/recycling_diagrams.pdf` n'ont pas de source et ne collent plus au code.
-- [ ] **Use case global** :
-  - retirer « Manage users », qui n'existe pas ;
-  - « View recycling statistics » et la consultation des collectes sont **publiques** (visiteur), sans `«include» Log in`.
-- [ ] **UC-B** : la recréer en HTML avec les changements de A9.
-- [ ] **UC-A** : la recréer telle quelle, puisque la règle 7a est faite en J8.
-- [ ] **Base de données**, en Mermaid `erDiagram` avec du texte :
-  - **schéma des tables** : ajouter `app_user` (et `problem_note`) ; toutes les FK y figurent ;
-  - **ER** : ajouter `AppUser`, avec les attributs et les PK, et corriger les multiplicités. `TreatmentCenter` 0..1 — 0..n `CollectionPoint`, car `center_id` peut être NULL. `Collection` 1 — **0..n** `CollectionWaste`, car une tournée prévue n'a pas encore de déchets.
-- [ ] Mettre ces nouveaux PDF à la place des pages de `base_documents.pdf` dans `SECTIONS`. Régénérer aussi `data/recycling_diagrams.pdf`.
+### A10 – Diagrammes communs à refaire avec une source · branche `docs/shared-diagrams` · ✅ fait le 03/12
+`docs/diagrams/base_documents.pdf` et `data/recycling_diagrams.pdf` n'avaient pas de source et ne collaient plus au code. Ils sont remplacés par deux pages HTML (SVG écrit à la main, sans Mermaid), modifiables dans le dépôt :
+- [x] **Use case global** (`docs/diagrams/src/use_cases.html` → `docs/diagrams/use_cases.pdf`, page 1) :
+  - « Manage users » retiré ;
+  - les pages publiques (dont les collectes et les stats) n'incluent plus Log in ;
+  - acteurs Driver et Manager reliés au Visitor par généralisation ;
+  - les cas qui modifient des données `«include» Log in`.
+- [x] **UC-A** (page 2) : refaite selon le code, avec 4a, 5a, 5b (« Save anyway ») et 7a.
+  > **Jules** : 7a est marqué « to do » dans le PDF tant que J8 n'est pas fait. Après J8, enlever l'étiquette dans `use_cases.html` (ligne « 7a. ») et réexporter.
+- [x] **UC-B** (page 3) : page « My round », 2a, 3a, 3b, 5a (confirmation sans déchet) et l'extension Report a problem (`problem_note`).
+- [x] **Base de données** (`docs/diagrams/src/database.html` → `docs/diagrams/database.pdf`, copié dans `data/recycling_diagrams.pdf`), avec du texte :
+  - **vue conceptuelle** : `AppUser` ajouté, verbes et multiplicités corrigés (`TreatmentCenter` 0..1 — 0..* `CollectionPoint`, `Collection` 0..* — 0..* `WasteType` avec la classe d'association *Collection waste*) ;
+  - **structure des tables** : les 6 tables avec types, PK, FK, UK, NOT NULL, règles ON DELETE, `app_user` et `problem_note`.
+- [x] `SECTIONS` de `docs/build_documents.py` : `use_cases.pdf` et `database.pdf` à la place des pages 0 à 4 de `base_documents.pdf` (on ne garde que le Gantt prévu, page 5). `use_case_hadi_daccache.pdf` (H11) et `class_diagram_client.pdf` (J9) sont déjà dans la liste : ils seront ajoutés au PDF dès qu'ils existent.
 
 ### A6 – PDF final et Gantt · après les merges de Jules et Hadi (entre le 09/12 et le 14/12)
-- [ ] **Gantt réel** : dans `docs/diagrams/src/gantt_actual.html`, ajouter les tâches faites après le 03/12, d'après `git log --format='%ad %an %s' --date=short`. Il est écrit à la main, il ne se met pas à jour tout seul. Ensuite :
+- [ ] **Gantt réel** (mis à jour le 03/12 au soir, à refaire avant l'examen) : dans `docs/diagrams/src/gantt_actual.html`, ajouter les tâches faites après le 03/12, d'après `git log --format='%ad %an %s' --date=short`. Il est écrit à la main, il ne se met pas à jour tout seul. Ensuite :
   ```
   python3 docs/diagrams/src/export_pdf.py docs/diagrams/src/gantt_actual.html docs/diagrams/gantt_actual.pdf
   ```
-- [ ] **PDF final** :
+- [ ] **PDF final** (reconstruit le 03/12 : 22 pages, relu ; à reconstruire après J9 et H11, qui ajoutent `class_diagram_client.pdf` et `use_case_hadi_daccache.pdf`) :
   - Lancer `python3 docs/build_documents.py`.
   - Relire `docs/project_documents.pdf` en entier : le sommaire et les numéros de page, aucune page coupée, les diagrammes de Jules et Hadi à jour, le diagramme de classes refait.
   - Commiter et pousser.
-- [ ] **`SECTIONS`** de `docs/build_documents.py` : ajouter `use_case_hadi_daccache.pdf` (H11), `class_diagram_client.pdf` (J9) et les PDF de A10.
-- [ ] **Installation neuve** : `git clone` dans un dossier temporaire, puis suivre le README à la lettre (SQL, serveur, front). Tester en manager, en chauffeur et en visiteur, **avec Node 24**, la version du cours (`nvm use 24.20.0`).
-- [ ] Merger `develop` dans `main` (`--no-ff`) pour le jalon.
+- [x] **`SECTIONS`** de `docs/build_documents.py` : `use_case_hadi_daccache.pdf` (H11), `class_diagram_client.pdf` (J9) et les PDF de A10 ajoutés (fait en A10).
+- [x] **Installation neuve** : `git clone` dans un dossier temporaire, puis suivre le README à la lettre (SQL, serveur, front). Tester en manager, en chauffeur et en visiteur, **avec Node 24**, la version du cours (`nvm use 24.20.0`).
+  > Fait le 03/12 avec Node 24.23 (`npx -p node@24`) sur `develop` : `npm install`, lint, build, puis les 14 pages en visiteur, le formulaire de collecte en manager et la tournée en chauffeur (`mdupont`), sans erreur dans la console. À refaire avant le 17/12 après les derniers merges.
+- [x] Merger `develop` dans `main` (`--no-ff`) pour le jalon du 03/12. Refaire au 09/12 et au 17/12.
 
 ---
 

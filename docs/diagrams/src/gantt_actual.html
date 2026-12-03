@@ -24,7 +24,7 @@
 <section class="page">
   <div class="top"><span>Waste &amp; Recycling Management · Project management</span><span>Whole team</span></div>
   <h1>Actual Gantt chart — what was really done, by whom</h1>
-  <p class="sub">Built from the git history (commit dates and authors) and the course deadlines · grey = done, red = still to do · ◆ = course deadline</p>
+  <p class="sub">Built from the git history (commit dates and authors) and the course deadlines, state on 3 Dec 2026 · grey = done, red = still to do · ◆ = course deadline</p>
   <div class="body"><pre class="mermaid">
 ---
 config:
@@ -80,7 +80,9 @@ gantt
   Server skeleton, MySQL pool (.env)       :done, 2026-11-05, 2026-11-16
   API waste types + collections            :done, 2026-11-26, 2026-12-03
   Component diagram                        :done, 2026-12-02, 2026-12-03
-  Update member diagrams                   :crit, 2026-12-03, 2026-12-09
+  Collection form rules 4a, 5a, 5b (UC-A)  :done, 2026-12-03, 2026-12-04
+  Member diagrams updated to the code      :done, 2026-12-03, 2026-12-04
+  Logic layer, rule 7a, client class diag. :crit, 2026-12-04, 2026-12-14
 
   section Amadeo Berthelot
   JSON files, data folder                  :done, 2026-09-15, 2026-09-16
@@ -92,7 +94,10 @@ gantt
   Auth (passport, bcrypt, session), roles  :done, 2026-11-26, 2026-12-03
   Driver round (UC-B), merges              :done, 2026-12-02, 2026-12-03
   Component diagram, updated diagrams      :done, 2026-12-02, 2026-12-03
-  Actual Gantt, final PDF, README          :done, 2026-12-03, 2026-12-04
+  Logic layer (roundLogic, BusinessError)  :done, 2026-12-03, 2026-12-04
+  Report a problem (problem_note), rule 5a :done, 2026-12-03, 2026-12-04
+  Use case + database diagrams redrawn     :done, 2026-12-03, 2026-12-04
+  Actual Gantt, final PDF, README, TASKS   :done, 2026-12-03, 2026-12-04
   Final checks of the documentation        :crit, 2026-12-09, 2026-12-17
 
   section Hadi Daccache
@@ -105,7 +110,9 @@ gantt
   Full CRUD points + centers (server)      :done, 2026-11-17, 2026-11-26
   Class + component diagrams               :done, 2026-11-20, 2026-11-26
   SQL views + statistics page              :done, 2026-11-27, 2026-12-03
-  Update member + class diagrams           :crit, 2026-12-03, 2026-12-09
+  Active center rule for collection points :done, 2026-12-03, 2026-12-04
+  Member, component, class diagrams redone :done, 2026-12-03, 2026-12-04
+  Class relations, logic layer, own UC     :crit, 2026-12-04, 2026-12-14
 
   section Whole team
   Exam preparation (explain + extend code) :crit, 2026-12-09, 2026-12-17

@@ -54,10 +54,14 @@ export const collectionPointsApi = {
 export const wasteTypesApi = crud('waste-types')
 export const collectionsApi = {
   ...crud('collections'),
-  // Driver round: rounds of the logged-in driver, and status changes (+ weighed waste at the end)
+  // Driver round: rounds of the logged-in driver, and status changes
+  // (+ weighed waste at the end, or the problem note when the round is cancelled)
   mine: () => request('/api/collections/mine'),
-  setStatus: (id, status, wastes) =>
-    request(`/api/collections/${id}/status`, { method: 'PATCH', body: JSON.stringify({ status, wastes }) })
+  setStatus: (id, status, wastes, problemNote) =>
+    request(`/api/collections/${id}/status`, {
+      method: 'PATCH',
+      body: JSON.stringify({ status, wastes, problem_note: problemNote })
+    })
 }
 
 // Read-only statistics (SQL VIEWs on the server).

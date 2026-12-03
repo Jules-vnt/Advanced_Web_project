@@ -55,6 +55,7 @@ CREATE TABLE collection (
   driver_name     VARCHAR(100),
   status          ENUM('planned','in_progress','completed','cancelled')
                     NOT NULL DEFAULT 'planned',
+  problem_note    VARCHAR(255),   -- why the round was cancelled (driver round, UC-B)
   CONSTRAINT fk_collection_point
     FOREIGN KEY (point_id) REFERENCES collection_point(point_id)
     ON DELETE CASCADE,
@@ -166,22 +167,23 @@ INSERT INTO collection_waste (collection_id, waste_type_id, quantity_kg, is_sort
 
 
 -- 5b. More collection rounds (October - December 2026, ids 11 to 24) and their waste,
---     so the Statistics page has several months and the drivers have upcoming rounds
-INSERT INTO collection (point_id, center_id, collection_date, vehicle_plate, driver_name, status) VALUES
-(1, 1, '2026-10-06', 'AB-123-CD', 'Marc Dupont', 'completed'),
-(3, 2, '2026-10-08', 'EF-456-GH', 'Claire Vasseur', 'completed'),
-(8, 6, '2026-10-14', 'UV-678-WX', 'Julien Moreau', 'completed'),
-(9, 7, '2026-10-20', 'YZ-901-AB', 'Thomas Leroux', 'cancelled'),
-(4, 3, '2026-10-27', 'IJ-789-KL', 'Karim Benali', 'completed'),
-(2, 1, '2026-11-04', 'AB-123-CD', 'Marc Dupont', 'completed'),
-(10, 8, '2026-11-10', 'CD-234-EF', 'Nicolas Petit', 'completed'),
-(6, 4, '2026-11-17', 'MN-012-OP', 'Sophie Martin', 'completed'),
-(7, 5, '2026-11-24', 'QR-345-ST', 'Lucas Mercier', 'cancelled'),
-(5, 3, '2026-11-30', 'IJ-789-KL', 'Karim Benali', 'completed'),
-(1, 1, '2026-12-03', 'AB-123-CD', 'Marc Dupont', 'planned'),
-(2, 1, '2026-12-03', 'AB-123-CD', 'Marc Dupont', 'planned'),
-(3, 2, '2026-12-07', 'EF-456-GH', 'Claire Vasseur', 'planned'),
-(9, 7, '2026-12-10', 'YZ-901-AB', 'Thomas Leroux', 'planned');
+--     so the Statistics page has several months and the drivers have upcoming rounds.
+--     The two cancelled rounds were reported by their driver (problem_note).
+INSERT INTO collection (point_id, center_id, collection_date, vehicle_plate, driver_name, status, problem_note) VALUES
+(1, 1, '2026-10-06', 'AB-123-CD', 'Marc Dupont', 'completed', NULL),
+(3, 2, '2026-10-08', 'EF-456-GH', 'Claire Vasseur', 'completed', NULL),
+(8, 6, '2026-10-14', 'UV-678-WX', 'Julien Moreau', 'completed', NULL),
+(9, 7, '2026-10-20', 'YZ-901-AB', 'Thomas Leroux', 'cancelled', 'Road works: the street was closed, the bins could not be reached'),
+(4, 3, '2026-10-27', 'IJ-789-KL', 'Karim Benali', 'completed', NULL),
+(2, 1, '2026-11-04', 'AB-123-CD', 'Marc Dupont', 'completed', NULL),
+(10, 8, '2026-11-10', 'CD-234-EF', 'Nicolas Petit', 'completed', NULL),
+(6, 4, '2026-11-17', 'MN-012-OP', 'Sophie Martin', 'completed', NULL),
+(7, 5, '2026-11-24', 'QR-345-ST', 'Lucas Mercier', 'cancelled', 'Access blocked by parked cars, no way to reach the container'),
+(5, 3, '2026-11-30', 'IJ-789-KL', 'Karim Benali', 'completed', NULL),
+(1, 1, '2026-12-03', 'AB-123-CD', 'Marc Dupont', 'planned', NULL),
+(2, 1, '2026-12-03', 'AB-123-CD', 'Marc Dupont', 'planned', NULL),
+(3, 2, '2026-12-07', 'EF-456-GH', 'Claire Vasseur', 'planned', NULL),
+(9, 7, '2026-12-10', 'YZ-901-AB', 'Thomas Leroux', 'planned', NULL);
 
 INSERT INTO collection_waste (collection_id, waste_type_id, quantity_kg, is_sorted) VALUES
 (11, 1, 410.00, TRUE),  -- Paris: PET Plastic
