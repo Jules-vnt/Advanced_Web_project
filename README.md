@@ -9,7 +9,7 @@
 A database and web application to manage household waste collection and recycling.
 
 ## Repository
-- `data/` – MySQL script (`recycling.sql`: drop + create + insert), fake JSON data (one file per table) and the ER / table diagrams (`recycling_diagrams.pdf`)
+- `data/` – MySQL script (`recycling.sql`: drop + create + insert), fake JSON data (one file per table) and the ER / table diagrams (`recycling_diagrams.pdf`, a copy of `docs/diagrams/database.pdf`)
 - `docs/project_documents.pdf` – all documents in one PDF (use case diagrams, database diagrams, Gantt, member diagrams, component diagrams, class diagram)
 - `docs/diagrams/` – each diagram on its own (rebuild the global PDF with `python3 docs/build_documents.py`)
 - `webapp_clientside/` – Vue.js frontend (see *Pages* below)
