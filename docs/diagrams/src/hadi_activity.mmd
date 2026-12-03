@@ -10,38 +10,42 @@ config:
     edgeLabelBackground: "#ffffff"
   flowchart:
     curve: basis
-    nodeSpacing: 34
-    rankSpacing: 34
+    nodeSpacing: 30
+    rankSpacing: 30
 ---
 flowchart TD
-  start(( )):::startN --> A1[Open the<br/>Collection points page]:::manager
-  A1 --> S1[List points<br/>+ treatment centers]:::system
+  start(( )):::startN --> A0["Log in as a manager<br/>(New / Edit / Delete only shown to managers)"]:::manager
+  A0 --> A1[Open the<br/>Collection points page]:::manager
+  A1 --> S1["GET /api/collection-points#nbsp;#nbsp;<br/>list + center_name#nbsp;#nbsp;<br/>(LEFT JOIN)"]:::system
   S1 --> D1{Which<br/>action?}:::decision
 
-  D1 -- New --> S2[Show empty form<br/>type = street_bin]:::system
-  D1 -- Edit --> S3[Load the point<br/>into the form]:::system
+  D1 -- New --> S2["Empty form<br/>type = street_bin, center = None"]:::system
+  D1 -- Edit --> S3["Load the point<br/>+ GET /api/treatment-centers"]:::system
   D1 -- Delete --> A6[Click “Delete”<br/>on a row]:::manager
 
-  S2 --> A2[Fill in name, type, address,<br/>city, lat / lon, center]:::manager
+  S2 --> A2["Fill in name, type, address, city,<br/>lat / lon, center (active centers only)"]:::manager
   S3 --> A2
-  A2 --> A3[Click “Save”]:::manager
-  A3 --> D2{Required fields<br/>filled?}:::decision
-  D2 -- "no (name, type, city)" --> S4[Show inline error<br/>under the field]:::system
-  D2 -- yes --> D3{Coordinates valid?<br/>lat ±90 · lon ±180}:::decision
-  D3 -- no --> S4
-  D3 -- yes --> D4{Chosen center<br/>is_active?}:::decision
-  D4 -- no --> S4
-  D4 -- yes --> S5[POST or PUT<br/>INSERT / UPDATE<br/>collection_point#nbsp;#nbsp;#nbsp;]:::system
+  A2 --> A3[Click “Submit”]:::manager
+  A3 --> D2{"Valid in the browser?<br/>name, city required ·<br/>lat / lon min–max"}:::decision
+  D2 -- no --> S4b["Browser blocks the submit<br/>and points at the field"]:::system
+  S4b --> A2
+  D2 -- yes --> S9["POST or PUT<br/>+ session cookie<br/>requireRole('manager')#nbsp;#nbsp;#nbsp;"]:::system
+  S9 --> D3{"Server validate()<br/>same checks<br/>+ type in ENUM#nbsp;#nbsp;"}:::decision
+  D3 -- no --> S4["400 { error }<br/>red alert at the top of the form"]:::system
+  D3 -- yes --> D4{"Chosen center exists<br/>and is_active?<br/>(or the point already had it)"}:::decision
+  D4 -- "no: “Unknown treatment center”<br/>or “This treatment center is closed”" --> S4
+  D4 -- yes --> S5["INSERT / UPDATE#nbsp;#nbsp;#nbsp;<br/>collection_point#nbsp;#nbsp;#nbsp;"]:::system
   S4 --> A2
+  S5 --> S8["201 / 200 → redirect to the datasheet<br/>/collection-points/:id"]:::system
 
-  A6 --> S6[Ask confirmation<br/>“linked collections<br/>will be deleted too”]:::system
-  S6 --> D5{Confirmed?}:::decision
-  D5 -- no --> S1
-  D5 -- yes --> S7[DELETE collection_point#nbsp;#nbsp;#nbsp;<br/>→ collections removed<br/>ON DELETE CASCADE]:::system
+  A6 --> S6["window.confirm<br/>“Delete #lt;name#gt;? This cannot be undone.”"]:::system
+  S6 --> D5{OK?}:::decision
+  D5 -- Cancel --> S1
+  D5 -- OK --> S7["DELETE /api/collection-points/:id<br/>its collections are deleted too<br/>(ON DELETE CASCADE)"]:::system
+  S7 --> S10["204 → the list reloads"]:::system
 
-  S5 --> S8[Back to the list<br/>+ success message#nbsp;#nbsp;#nbsp;]:::system
-  S7 --> S8
   S8 --> stop((( ))):::endN
+  S10 --> stop
 
   classDef manager fill:#ffffff,stroke:#1f2a24,stroke-width:1.5px,color:#1f2a24,rx:10,ry:10
   classDef system fill:#e3efe7,stroke:#2e5a40,stroke-width:1.5px,color:#1f2a24

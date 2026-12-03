@@ -21,44 +21,53 @@ config:
     noteBorderColor: "#b9a646"
   sequence:
     mirrorActors: false
-    messageMargin: 26
+    messageMargin: 20
 ---
 sequenceDiagram
   autonumber
   actor M as Manager
   participant V as TreatmentCenterFormView<br/>(Vue page)
-  participant R as Express router
-  participant C as TreatmentCenter<br/>Controller
-  participant Repo as TreatmentCenter<br/>Repository
+  participant A as api.js<br/>treatmentCentersApi
+  participant MW as requireRole('manager')<br/>(session + passport)
+  participant C as treatmentCenter<br/>Controller
+  participant Repo as treatmentCenter<br/>Repository
   participant DB as MySQL<br/>(recycling)
 
-  M->>+V: change capacity / address / active<br/>and click "Save"
-  V->>V: validate() – name, city filled, capacity ≥ 0
-  V->>+R: fetch PUT /api/treatment-centers/5<br/>(name, city, address, capacity_tons, opening_date, is_active)
-  R->>+C: updateCenter(req, res)
-  deactivate R
-
-  alt valid data
-    C->>+Repo: await updateOne(5, center)
-    Repo->>+DB: UPDATE treatment_center SET name = ?, city = ?, …<br/>WHERE center_id = ?
-    alt row found
-      DB-->>Repo: affectedRows = 1
-      Repo-->>C: 1
-      C-->>V: 200 OK + updated center (JSON)
-      V-->>M: redirect to /treatment-centers/5<br/>with saved values
-    else no row with this id
-      DB-->>Repo: affectedRows = 0
-      Repo-->>C: 0
-      C-->>V: 404 Not Found
-      V-->>M: "There is no treatment center with the ID 5"
+  M->>+V: change capacity / address / Active<br/>and click "Submit"
+  Note over V: no validate() in Vue: only the HTML<br/>required attributes (name, city)
+  V->>+A: update(5, form)
+  A->>+MW: fetch PUT /api/treatment-centers/5<br/>JSON body + session cookie
+  alt not logged in / not a manager
+    MW-->>A: 401 "You must be logged in"<br/>or 403 "Only a manager can do this"
+  else req.user.role = 'manager'
+    MW->>+C: next()
+    deactivate MW
+    C->>C: validate(req.body)
+    alt invalid (empty name or city, capacity < 0)
+      C-->>A: 400 { error: 'The name is required' }
+    else valid
+      C->>+Repo: update(5, req.body)
+      Repo->>+DB: UPDATE treatment_center SET name = ?, city = ?, …<br/>WHERE center_id = ?
+      DB-->>-Repo: affectedRows
+      Repo-->>-C: 1 or 0
+      alt 0 rows: no center with this id
+        C-->>A: 404 { error: 'Treatment center not found' }
+      else 1 row updated
+        C->>+Repo: getById(5)
+        Repo->>+DB: SELECT tc.*, point_count, collection_count<br/>WHERE center_id = ?
+        DB-->>-Repo: row
+        Repo-->>-C: center
+        C-->>A: 200 OK + updated center (JSON)
+      end
     end
-    deactivate DB
-    deactivate Repo
-  else invalid data (empty name, capacity < 0)
-    C-->>V: 400 Bad Request + error list
-    V-->>M: inline errors under the fields
+    deactivate C
   end
-  deactivate C
+  A-->>-V: the center, or throws Error(message) with err.status
+  alt success
+    V-->>M: router.push('/treatment-centers/5') → datasheet
+  else error
+    V-->>M: message in the red alert at the top of the form
+  end
   deactivate V
 
-  Note over C,DB: Placeholders (?) = prepared statement,<br/>the id comes from req.params.id
+  Note over C,DB: ? placeholders = parameterised query · a MySQL error<br/>goes through sendDbError (400 / 409 / 500)
