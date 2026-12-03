@@ -1,5 +1,5 @@
 // Routes mounted on /api/collection-points (see server.js)
-// HTTP only: the rules are in logic/collectionPointLogic.js, the SQL in the repository.
+// HTTP only: the rules are in logic/collectionPointLogic.js, the SQL in repositories/.
 const express = require('express')
 const collectionPointLogic = require('../logic/collectionPointLogic')
 const { sendError } = require('../utils/businessError')
