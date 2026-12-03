@@ -178,3 +178,79 @@ INSERT INTO app_user (username, email, password_hash, full_name, role, is_active
 ('jmoreau', 'jmoreau@recycling.example', '$2b$10$8gOFnf0INyimGeQVepPb1uTyAYE8dyZn5sZV9VGM1BDOoi3ipZE5y', 'Julien Moreau', 'driver', TRUE, '2026-09-07'),
 ('tleroux', 'tleroux@recycling.example', '$2b$10$l81cJw87Os6cwCqocTHjLuV2atihVMfBIkm0U9SSty0mteHiKM9R2', 'Thomas Leroux', 'driver', TRUE, '2026-09-08'),
 ('npetit', 'npetit@recycling.example', '$2b$10$xOTlh5LHD0akYgCW9QPhLOgUNeThjBo2pR2IqCi5i2BSUkcBj8WhS', 'Nicolas Petit', 'driver', TRUE, '2026-09-08');
+
+
+-- ============================================================
+-- 7. Statistics views (business logic, used by /api/stats)
+-- Only 'completed' collections count: planned or cancelled ones
+-- have not brought any waste to a center yet.
+-- ============================================================
+
+-- Per waste type: number of collections, total kg / tons and estimated revenue
+DROP VIEW IF EXISTS v_waste_by_type;
+CREATE VIEW v_waste_by_type AS
+SELECT wt.waste_type_id,
+       wt.label,
+       wt.category,
+       wt.color_code,
+       wt.is_recyclable,
+       wt.price_per_ton,
+       COUNT(DISTINCT c.collection_id)                    AS collection_count,
+       SUM(cw.quantity_kg)                                AS total_kg,
+       ROUND(SUM(cw.quantity_kg) / 1000, 3)               AS total_tons,
+       ROUND(SUM(cw.quantity_kg) / 1000 * wt.price_per_ton, 2) AS estimated_revenue
+  FROM collection_waste cw
+  JOIN waste_type wt ON wt.waste_type_id = cw.waste_type_id
+  JOIN collection c  ON c.collection_id  = cw.collection_id
+ WHERE c.status = 'completed'
+ GROUP BY wt.waste_type_id, wt.label, wt.category, wt.color_code,
+          wt.is_recyclable, wt.price_per_ton;
+
+-- Per treatment center: tons received vs capacity.
+-- LEFT JOIN so that a center with no collection still appears (0 tons).
+-- The status test is in the ON clause, otherwise those centers would be filtered out.
+DROP VIEW IF EXISTS v_center_load;
+CREATE VIEW v_center_load AS
+SELECT tc.center_id,
+       tc.name,
+       tc.city,
+       tc.capacity_tons,
+       COUNT(DISTINCT c.collection_id)                         AS collection_count,
+       ROUND(COALESCE(SUM(cw.quantity_kg), 0) / 1000, 3)       AS received_tons,
+       ROUND(COALESCE(SUM(cw.quantity_kg), 0) / 1000
+             / NULLIF(tc.capacity_tons, 0) * 100, 2)           AS usage_percent
+  FROM treatment_center tc
+  LEFT JOIN collection c        ON c.center_id = tc.center_id AND c.status = 'completed'
+  LEFT JOIN collection_waste cw ON cw.collection_id = c.collection_id
+ GROUP BY tc.center_id, tc.name, tc.city, tc.capacity_tons;
+
+-- Per treatment center: share of the kg that is recyclable AND sorted.
+-- recycling_rate is NULL when the center has received nothing (no division by 0).
+DROP VIEW IF EXISTS v_recycling_rate;
+CREATE VIEW v_recycling_rate AS
+SELECT tc.center_id,
+       tc.name,
+       tc.city,
+       COALESCE(SUM(cw.quantity_kg), 0)                        AS total_kg,
+       COALESCE(SUM(CASE WHEN wt.is_recyclable AND cw.is_sorted
+                         THEN cw.quantity_kg ELSE 0 END), 0)   AS recycled_kg,
+       ROUND(SUM(CASE WHEN wt.is_recyclable AND cw.is_sorted
+                      THEN cw.quantity_kg ELSE 0 END)
+             / NULLIF(SUM(cw.quantity_kg), 0) * 100, 1)        AS recycling_rate
+  FROM treatment_center tc
+  LEFT JOIN collection c        ON c.center_id = tc.center_id AND c.status = 'completed'
+  LEFT JOIN collection_waste cw ON cw.collection_id = c.collection_id
+  LEFT JOIN waste_type wt       ON wt.waste_type_id = cw.waste_type_id
+ GROUP BY tc.center_id, tc.name, tc.city;
+
+-- Per month ('YYYY-MM'): every collection (all statuses), the completed ones and the kg.
+-- COUNT(DISTINCT ...) because the JOIN gives one row per waste line of a collection.
+DROP VIEW IF EXISTS v_monthly_collections;
+CREATE VIEW v_monthly_collections AS
+SELECT DATE_FORMAT(c.collection_date, '%Y-%m')                          AS month,
+       COUNT(DISTINCT c.collection_id)                                   AS collection_count,
+       COUNT(DISTINCT CASE WHEN c.status = 'completed' THEN c.collection_id END) AS completed_count,
+       COALESCE(SUM(cw.quantity_kg), 0)                                  AS total_kg
+  FROM collection c
+  LEFT JOIN collection_waste cw ON cw.collection_id = c.collection_id
+ GROUP BY DATE_FORMAT(c.collection_date, '%Y-%m');
