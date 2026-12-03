@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Client class diagram – Waste &amp; Recycling Management</title>
+<!--
+  Class diagram of the client side (Vue 3), 3 pages (A4 landscape), drawn by Mermaid.
+  Sources: class_client_lists.mmd, class_client_forms.mmd and class_client_core.mmd (same content as the three mermaid blocks below).
+  The server side is in class_diagram.html.
+  Export:  python docs/diagrams/src/export_pdf.py docs/diagrams/src/class_diagram_client.html docs/diagrams/class_diagram_client.pdf
+-->
+<style>
+  @page { size: A4 landscape; margin: 0; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: Helvetica, Arial, sans-serif; color: #1f2a24; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .page { width: 297mm; height: 210mm; padding: 10mm 12mm; display: flex; flex-direction: column; page-break-after: always; overflow: hidden; }
+  .page:last-of-type { page-break-after: auto; }
+  .top { display: flex; justify-content: space-between; font-size: 9px; letter-spacing: .06em; text-transform: uppercase; color: #6b746e; border-bottom: 1px solid #d5d9d6; padding-bottom: 4px; }
+  h1 { margin: 8px 0 2px; font-size: 20px; }
+  .sub { margin: 0 0 6px; font-size: 11px; color: #4d5650; }
+  .body { flex: 1; min-height: 0; }
+  .foot { font-size: 9px; color: #6b746e; border-top: 1px solid #d5d9d6; padding-top: 4px; display: flex; justify-content: space-between; }
+  .mm { display: flex; align-items: center; justify-content: center; }
+  .mm pre { margin: 0; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; font-family: Arial, sans-serif; }
+  .mm svg { max-width: 100% !important; max-height: 100%; width: auto; height: auto; }
+  /* Mermaid measures labels slightly too narrow: let the text overflow instead of being cut */
+  .mm svg foreignObject { overflow: visible; }
+  .notes { display: grid; grid-template-columns: 1fr 245px; gap: 12px; margin: 4px 0 6px; font-size: 9.3px; line-height: 1.35; }
+  .notes p { margin: 0 0 2px; }
+  .legend { border: 1px solid #ccc; border-radius: 4px; padding: 4px 7px; font-size: 8.8px; color: #444; line-height: 1.5; }
+  .sw { display: inline-block; width: 14px; height: 9px; vertical-align: -1px; margin-right: 3px; border: 1.2px solid #3d4a42; }
+  .sw.hadi { background: #d6ecd2; border-color: #2e5a40; }
+  .sw.jules { background: #dbe7f6; border-color: #2c4a6e; }
+  .sw.amadeo { background: #fde7cf; border-color: #9a5b1c; }
+  .sw.shared { background: #eeeeee; }
+  .sw.lib { background: #fff; border-color: #8b958f; }
+  .sw.future { background: #fff; border-style: dashed; }
+</style>
+</head>
+<body>
+
+<!-- ======================= PAGE 1 ======================= -->
+<section class="page">
+  <div class="top"><span>Waste &amp; Recycling Management · Client class diagram</span><span>1 / 3</span></div>
+  <h1>Client class diagram — List and datasheet pages</h1>
+  <p class="sub">The pages that show data: one list page and one datasheet page per entity, the Statistics page and the home page. Each box is one <code>.vue</code> file of <code>webapp_clientside/src/views/</code>: attributes = <code>data()</code> and <code>computed</code>, methods = <code>methods</code> and the <code>created()</code> hook.</p>
+  <div class="body mm"><pre class="mermaid">---
+config:
+  theme: base
+  themeVariables:
+    fontFamily: Arial, sans-serif
+    fontSize: 12px
+    primaryColor: &quot;#f4f4f4&quot;
+    primaryBorderColor: &quot;#3d4a42&quot;
+    primaryTextColor: &quot;#1f2a24&quot;
+    lineColor: &quot;#3d4a42&quot;
+  class:
+    hideEmptyMembersBox: true
+---
+classDiagram
+  direction TB
+
+  class CollectionsView {
+    &lt;&lt;view · /collections&gt;&gt;
+    section · statuses
+    collections : Array
+    statusFilter : String
+    loading · error
+    canEdit : computed
+    filteredCollections : computed
+    totalKg · sortedPercent : computed
+    created()
+    getAllData()
+    countByStatus(status)
+    formatKg(kg) · formatDate(iso)
+  }
+  class CollectionView {
+    &lt;&lt;view · /collections/:id&gt;&gt;
+    section · statuses
+    collection : Object
+    loading · error
+    totalKg : computed
+    created()
+    getData()
+    formatKg(kg) · formatDate(iso)
+  }
+  class WasteTypesView {
+    &lt;&lt;view · /waste-types&gt;&gt;
+    section · icons
+    wasteTypes : Array
+    loading · error
+    canEdit : computed
+    created()
+    getAllData()
+  }
+  class WasteTypeView {
+    &lt;&lt;view · /waste-types/:id&gt;&gt;
+    section · icons
+    wasteType : Object
+    loading · error
+    created()
+    getData()
+    formatKg(kg)
+  }
+  class CollectionPointsView {
+    &lt;&lt;view · /collection-points&gt;&gt;
+    section · types
+    points : Array
+    typeFilter : String
+    loading · error
+    canEdit : computed
+    filteredPoints : computed
+    created()
+    getAllData()
+    mapUrl(p)
+  }
+  class CollectionPointView {
+    &lt;&lt;view · /collection-points/:id&gt;&gt;
+    section · types · statuses
+    point : Object
+    collections : Array
+    loading · error
+    mapUrl : computed
+    created()
+    getData()
+    formatDate(iso)
+  }
+  class TreatmentCentersView {
+    &lt;&lt;view · /treatment-centers&gt;&gt;
+    section
+    centers : Array
+    loading · error
+    canEdit : computed
+    totalCapacity · maxCapacity : computed
+    created()
+    getAllData()
+    capacityPercent(center)
+    formatDate(iso)
+  }
+  class TreatmentCenterView {
+    &lt;&lt;view · /treatment-centers/:id&gt;&gt;
+    section
+    center : Object
+    points : Array
+    load · recycling : stats rows
+    loading · error
+    created()
+    getData()
+    getStats()
+    formatDate(iso)
+  }
+  class StatsView {
+    &lt;&lt;view · /stats&gt;&gt;
+    headerImage
+    wasteByType · centerLoad : Array
+    recyclingRate · monthly : Array
+    loading · error
+    totalTons · totalRevenue : computed
+    globalRecyclingRate : computed
+    completedCollections : computed
+    created()
+    getAllData()
+    formatNumber(value, decimals)
+    formatPercent(value) · formatMonth(month)
+  }
+  class HomeView {
+    &lt;&lt;view · /&gt;&gt;
+    sections : 4 cards
+    heroImg
+  }
+
+  class ItemActions {
+    &lt;&lt;component · see page 3&gt;&gt;
+  }
+  class api_js[&quot;services/api.js&quot;] {
+    &lt;&lt;service · see page 3&gt;&gt;
+  }
+
+  CollectionsView &quot;1&quot; o-- &quot;n&quot; ItemActions : one per row
+  ItemActions &quot;1&quot; --o &quot;1&quot; CollectionView
+  WasteTypesView &quot;1&quot; o-- &quot;n&quot; ItemActions
+  ItemActions &quot;1&quot; --o &quot;1&quot; WasteTypeView
+  CollectionPointsView &quot;1&quot; o-- &quot;n&quot; ItemActions
+  ItemActions &quot;1&quot; --o &quot;1&quot; CollectionPointView
+  TreatmentCentersView &quot;1&quot; o-- &quot;n&quot; ItemActions
+  ItemActions &quot;1&quot; --o &quot;1&quot; TreatmentCenterView
+
+  CollectionsView ..&gt; api_js : collectionsApi.getAll
+  api_js &lt;.. CollectionView : collectionsApi.getById
+  WasteTypesView ..&gt; api_js : wasteTypesApi.getAll
+  api_js &lt;.. WasteTypeView : wasteTypesApi.getById
+  CollectionPointsView ..&gt; api_js : collectionPointsApi.getAll
+  api_js &lt;.. CollectionPointView : getById, getCollections
+  TreatmentCentersView ..&gt; api_js : treatmentCentersApi.getAll
+  api_js &lt;.. TreatmentCenterView : getById, getPoints, statsApi
+  StatsView ..&gt; api_js : statsApi (4 SQL views)
+
+  style CollectionsView fill:#dbe7f6,stroke:#2c4a6e
+  style CollectionView fill:#dbe7f6,stroke:#2c4a6e
+  style WasteTypesView fill:#dbe7f6,stroke:#2c4a6e
+  style WasteTypeView fill:#dbe7f6,stroke:#2c4a6e
+  style CollectionPointsView fill:#d6ecd2,stroke:#2e5a40
+  style CollectionPointView fill:#d6ecd2,stroke:#2e5a40
+  style TreatmentCentersView fill:#d6ecd2,stroke:#2e5a40
+  style TreatmentCenterView fill:#d6ecd2,stroke:#2e5a40
+  style StatsView fill:#d6ecd2,stroke:#2e5a40
+  style HomeView fill:#fde7cf,stroke:#9a5b1c
+  style ItemActions fill:#dbe7f6,stroke:#2c4a6e
+  style api_js fill:#eeeeee,stroke:#3d4a42
+</pre></div>
+  <div class="notes">
+    <div><p><b>Aggregation</b> (hollow diamond): a list page shows one <code>ItemActions</code> per row (Show / Edit / Delete buttons) and a datasheet page shows one; the component is reused, it is not owned by the page. <b>Dependency</b> (dashed arrow): every page reads its data through <code>services/api.js</code>, never with <code>fetch</code> directly; the label is the call made in <code>getAllData()</code> or <code>getData()</code>.</p><p>Every page except Home also shows <code>PageHeader</code> and reads its title and picture from <code>sections.js</code> (page 3). The labels of the ENUM values come from <code>enums/*.js</code>. <code>canEdit</code> calls <code>isManager()</code>: only managers see the New / Edit / Delete buttons.</p></div>
+    <div class="legend"><b>Who made what</b><br><span class="sw jules"></span>Jules Venot · <span class="sw hadi"></span>Hadi Daccache<br><span class="sw amadeo"></span>Amadeo Berthelot · <span class="sw shared"></span>shared</div>
+  </div>
+  <div class="foot"><span>Source: docs/diagrams/src/class_client_lists.mmd (Mermaid) · solid line = relation · dashed arrow = dependency</span><span>ESSCA × EFREI Budapest — Fall 2026</span></div>
+</section>
+
+<!-- ======================= PAGE 2 ======================= -->
+<section class="page">
+  <div class="top"><span>Waste &amp; Recycling Management · Client class diagram</span><span>2 / 3</span></div>
+  <h1>Client class diagram — Forms, My round, login and logout</h1>
+  <p class="sub">The pages that send data to the server: the four create / edit forms (one view for <code>/new</code> and <code>/:id/edit</code>, <code>isNew</code> tells them apart), the driver page <code>MyRoundView</code>, and login / logout.</p>
+  <div class="body mm"><pre class="mermaid">---
+config:
+  theme: base
+  themeVariables:
+    fontFamily: Arial, sans-serif
+    fontSize: 12px
+    primaryColor: &quot;#f4f4f4&quot;
+    primaryBorderColor: &quot;#3d4a42&quot;
+    primaryTextColor: &quot;#1f2a24&quot;
+    lineColor: &quot;#3d4a42&quot;
+  class:
+    hideEmptyMembersBox: true
+---
+classDiagram
+  direction TB
+
+  class CollectionFormView {
+    &lt;&lt;view · /collections/new, /:id/edit&gt;&gt;
+    section · statuses · today
+    points · centers · wasteTypes : Array
+    form : Object
+    loading · error
+    driverWarning : String
+    isNew · backTo : computed
+    activeCenters : computed
+    pointWithoutCenter : computed
+    created()
+    getData()
+    addLine() · removeLine(index)
+    pointChanged()
+    submitForm(force)
+    saveAnyway() · chooseAnotherDriver()
+  }
+  class WasteTypeFormView {
+    &lt;&lt;view · /waste-types/new, /:id/edit&gt;&gt;
+    section · categories
+    form : Object
+    loading · error
+    isNew · backTo : computed
+    created()
+    getData()
+    submitForm()
+  }
+  class CollectionPointFormView {
+    &lt;&lt;view · /collection-points/new, /:id/edit&gt;&gt;
+    section · types
+    centers : Array
+    keptCenterId : Number
+    form : Object
+    loading · error
+    isNew · backTo : computed
+    centerChoices : computed
+    created()
+    getData()
+    submitForm()
+  }
+  class TreatmentCenterFormView {
+    &lt;&lt;view · /treatment-centers/new, /:id/edit&gt;&gt;
+    section
+    form : Object
+    loading · error
+    isNew · backTo : computed
+    created()
+    getData()
+    submitForm()
+  }
+  class MyRoundView {
+    &lt;&lt;view · /my-round&gt;&gt;
+    section · statuses
+    rounds · wasteTypes : Array
+    loading · loadError · errors
+    busy · completing · reporting : id
+    lines : Array
+    note : String
+    toDo · done : computed
+    created()
+    getData()
+    changeStatus(c, status, wastes, problemNote)
+    replaceRound(updated)
+    openWeights(c) · addLine() · complete(c)
+    openReport(c) · report(c)
+    formatDate(iso)
+  }
+  class LoginView {
+    &lt;&lt;view · /login&gt;&gt;
+    auth
+    username · password : String
+    error · sending
+    needsLogin : computed
+    submit()
+  }
+  class LogoutView {
+    &lt;&lt;view · /logout&gt;&gt;
+    done · error
+    mounted()
+  }
+
+  class EntityForm {
+    &lt;&lt;component · see page 3&gt;&gt;
+  }
+  class api_js[&quot;services/api.js&quot;] {
+    &lt;&lt;service · see page 3&gt;&gt;
+  }
+  class auth_js[&quot;services/auth.js&quot;] {
+    &lt;&lt;service · see page 3&gt;&gt;
+  }
+  class router[&quot;router/index.js&quot;] {
+    &lt;&lt;vue-router · see page 3&gt;&gt;
+  }
+
+  CollectionFormView &quot;1&quot; *-- &quot;1&quot; EntityForm : slot = fields
+  WasteTypeFormView &quot;1&quot; *-- &quot;1&quot; EntityForm
+  CollectionPointFormView &quot;1&quot; *-- &quot;1&quot; EntityForm
+  TreatmentCenterFormView &quot;1&quot; *-- &quot;1&quot; EntityForm
+
+  CollectionFormView ..&gt; api_js : collectionsApi, 3 lists
+  WasteTypeFormView ..&gt; api_js : wasteTypesApi
+  CollectionPointFormView ..&gt; api_js : collectionPointsApi
+  TreatmentCenterFormView ..&gt; api_js : treatmentCentersApi
+  api_js &lt;.. MyRoundView : collectionsApi.mine, setStatus
+  auth_js &lt;.. LoginView : login()
+  auth_js &lt;.. LogoutView : logout()
+  auth_js &lt;.. MyRoundView : auth.user
+
+  CollectionFormView --&gt; router : this.$router.push
+  WasteTypeFormView --&gt; router
+  CollectionPointFormView --&gt; router
+  TreatmentCenterFormView --&gt; router
+  router &lt;-- LoginView : redirect after login
+
+  style CollectionFormView fill:#dbe7f6,stroke:#2c4a6e
+  style WasteTypeFormView fill:#dbe7f6,stroke:#2c4a6e
+  style CollectionPointFormView fill:#d6ecd2,stroke:#2e5a40
+  style TreatmentCenterFormView fill:#d6ecd2,stroke:#2e5a40
+  style MyRoundView fill:#fde7cf,stroke:#9a5b1c
+  style LoginView fill:#fde7cf,stroke:#9a5b1c
+  style LogoutView fill:#fde7cf,stroke:#9a5b1c
+  style EntityForm fill:#dbe7f6,stroke:#2c4a6e
+  style api_js fill:#eeeeee,stroke:#3d4a42
+  style auth_js fill:#fde7cf,stroke:#9a5b1c
+  style router fill:#eeeeee,stroke:#3d4a42
+</pre></div>
+  <div class="notes">
+    <div><p><b>Composition</b> (filled diamond): each form page is built inside one <code>EntityForm</code> (the fields go in its slot, it gives the Save and Cancel buttons and emits <code>submit</code>). <b>Association</b> (solid arrow): after a save, the form keeps a link to the router and goes to the datasheet with <code>this.$router.push</code>; <code>LoginView</code> goes back to the page asked before login. <b>Dependency</b>: forms call <code>services/api.js</code>; login and logout go through <code>services/auth.js</code>.</p><p><code>CollectionFormView.submitForm(force)</code>: a 409 from the server (driver already booked that day) fills <code>driverWarning</code>; <code>saveAnyway()</code> sends the form again with <code>force: true</code>, <code>chooseAnotherDriver()</code> puts the cursor back in the driver field. <code>MyRoundView.changeStatus()</code> sends <code>PATCH /api/collections/:id/status</code> with the weighed waste or the problem note.</p></div>
+    <div class="legend"><b>Who made what</b><br><span class="sw jules"></span>Jules Venot · <span class="sw hadi"></span>Hadi Daccache<br><span class="sw amadeo"></span>Amadeo Berthelot · <span class="sw shared"></span>shared</div>
+  </div>
+  <div class="foot"><span>Source: docs/diagrams/src/class_client_forms.mmd (Mermaid) · solid line = relation · dashed arrow = dependency</span><span>ESSCA × EFREI Budapest — Fall 2026</span></div>
+</section>
+
+<!-- ======================= PAGE 3 ======================= -->
+<section class="page">
+  <div class="top"><span>Waste &amp; Recycling Management · Client class diagram</span><span>3 / 3</span></div>
+  <h1>Client class diagram — App, components, router and services</h1>
+  <p class="sub">What every page is built on: the entry point <code>main.js</code>, the root component <code>App.vue</code>, the 5 shared components, the router and the two services that talk to the server.</p>
+  <div class="body mm"><pre class="mermaid">---
+config:
+  theme: base
+  themeVariables:
+    fontFamily: Arial, sans-serif
+    fontSize: 12px
+    primaryColor: &quot;#f4f4f4&quot;
+    primaryBorderColor: &quot;#3d4a42&quot;
+    primaryTextColor: &quot;#1f2a24&quot;
+    lineColor: &quot;#3d4a42&quot;
+  class:
+    hideEmptyMembersBox: true
+---
+classDiagram
+  direction LR
+
+  class main_js[&quot;main.js&quot;] {
+    &lt;&lt;entry point&gt;&gt;
+    createApp(App).use(router).mount('#app')
+  }
+  class App {
+    &lt;&lt;root component · App.vue&gt;&gt;
+    template : AppNavbar, router-view, AppFooter
+  }
+  class ComponentOptions {
+    &lt;&lt;Vue options API&gt;&gt;
+    name · components · props · emits
+    data · computed · methods
+    hooks created, mounted
+  }
+  class AppNavbar {
+    &lt;&lt;component&gt;&gt;
+    sections · auth
+  }
+  class AppFooter {
+    &lt;&lt;component&gt;&gt;
+  }
+  class PageHeader {
+    &lt;&lt;component&gt;&gt;
+    prop title : String
+    prop description : String
+    prop image · imageAlt : String
+  }
+  class ItemActions {
+    &lt;&lt;component&gt;&gt;
+    prop base : String
+    prop id : Number
+    prop name : String
+    prop hideShow : Boolean
+    emits deleted
+    deleting · error
+    canEdit : computed
+    deleteItem()
+  }
+  class EntityForm {
+    &lt;&lt;component&gt;&gt;
+    prop cancelTo : String
+    emits submit
+    slot : the fields of the form
+  }
+  class router[&quot;router/index.js&quot;] {
+    &lt;&lt;vue-router&gt;&gt;
+    routes : 8 pages + entity routes
+    createWebHistory()
+    beforeEach(to) guard
+  }
+  class routes[&quot;router/routes/*.js&quot;] {
+    &lt;&lt;one file per entity&gt;&gt;
+    collections.js · wasteTypes.js
+    collectionPoints.js · treatmentCenters.js
+    stats.js
+  }
+  class api_js[&quot;services/api.js&quot;] {
+    &lt;&lt;service · facade&gt;&gt;
+    API_URL : VUE_APP_API_URL
+    request(path, options) credentials include
+    crud(resource) getAll, getById, create, update, remove
+    treatmentCentersApi : crud + getPoints
+    collectionPointsApi : crud + getCollections
+    wasteTypesApi : crud
+    collectionsApi : crud + mine, setStatus
+    statsApi : 4 SQL views
+    apiByBase · authApi
+  }
+  class auth_js[&quot;services/auth.js&quot;] {
+    &lt;&lt;service · observer&gt;&gt;
+    auth : reactive user, checked
+    loadUser()
+    login(username, password)
+    logout()
+    isManager() bool
+  }
+  class sections_js[&quot;sections.js&quot;] {
+    &lt;&lt;data&gt;&gt;
+    4 sections : to, name, label, image
+  }
+  class enums[&quot;enums/*.js&quot;] {
+    &lt;&lt;enumeration&gt;&gt;
+    collectionStatuses : 4 statuses
+    pointTypes : 4 point types
+    wasteCategories : 10 categories
+  }
+
+  main_js ..&gt; App : createApp
+  main_js ..&gt; router : use(router)
+  App &quot;1&quot; *-- &quot;1&quot; AppNavbar
+  App &quot;1&quot; *-- &quot;1&quot; AppFooter
+  App --&gt; router : router-view shows the page
+  router &quot;1&quot; o-- &quot;5&quot; routes : require.context
+  router ..&gt; auth_js : loadUser, isManager
+  AppNavbar ..&gt; sections_js
+  AppNavbar ..&gt; auth_js : auth.user
+  ItemActions ..&gt; api_js : apiByBase[base].remove
+  ItemActions ..&gt; auth_js : isManager
+  ItemActions --&gt; router : push after delete
+  auth_js ..&gt; api_js : authApi
+  App --|&gt; ComponentOptions
+  AppNavbar --|&gt; ComponentOptions
+  AppFooter --|&gt; ComponentOptions
+  PageHeader --|&gt; ComponentOptions
+  ItemActions --|&gt; ComponentOptions
+  EntityForm --|&gt; ComponentOptions
+
+  style main_js fill:#fde7cf,stroke:#9a5b1c
+  style App fill:#fde7cf,stroke:#9a5b1c
+  style AppNavbar fill:#fde7cf,stroke:#9a5b1c
+  style AppFooter fill:#fde7cf,stroke:#9a5b1c
+  style PageHeader fill:#fde7cf,stroke:#9a5b1c
+  style auth_js fill:#fde7cf,stroke:#9a5b1c
+  style sections_js fill:#fde7cf,stroke:#9a5b1c
+  style ItemActions fill:#dbe7f6,stroke:#2c4a6e
+  style EntityForm fill:#dbe7f6,stroke:#2c4a6e
+  style enums fill:#dbe7f6,stroke:#2c4a6e
+  style router fill:#eeeeee,stroke:#3d4a42
+  style routes fill:#eeeeee,stroke:#3d4a42
+  style api_js fill:#eeeeee,stroke:#3d4a42
+  style ComponentOptions fill:#ffffff,stroke:#8b958f
+</pre></div>
+  <div class="notes">
+    <div><p><b>Inheritance</b> (hollow triangle): every component, and all 17 views of pages 1 and 2, is a Vue options object (<code>name</code>, <code>props</code>, <code>data()</code>, <code>computed</code>, <code>methods</code>, hooks), shown here as <code>ComponentOptions</code>. <b>Composition</b>: <code>App</code> owns <code>AppNavbar</code> and <code>AppFooter</code>, they live and die with it. <b>Aggregation</b>: the router collects the 5 route files of <code>router/routes/</code> with <code>require.context</code>. <b>Association</b>: <code>App</code> shows the current page in <code>router-view</code>. <b>Dependency</b>: <code>auth.js</code> uses <code>authApi</code>, the guard <code>beforeEach</code> uses <code>loadUser()</code> and <code>isManager()</code>.</p><p><b>Patterns of the course</b>: Facade (<code>api.js</code> hides <code>fetch</code>, the URL and the cookie), Observer (the reactive <code>auth</code> object updates the navbar and the buttons), Chain of Responsibility (the <code>beforeEach</code> guard before every page).</p></div>
+    <div class="legend"><b>Who made what</b><br><span class="sw jules"></span>Jules Venot · <span class="sw hadi"></span>Hadi Daccache<br><span class="sw amadeo"></span>Amadeo Berthelot · <span class="sw shared"></span>shared<br><span class="sw lib"></span>Vue (library)</div>
+  </div>
+  <div class="foot"><span>Source: docs/diagrams/src/class_client_core.mmd (Mermaid) · solid line = relation · dashed arrow = dependency</span><span>ESSCA × EFREI Budapest — Fall 2026</span></div>
+</section>
+
+<script type="module">
+  import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.esm.min.mjs';
+  mermaid.initialize({ startOnLoad: false });
+  await mermaid.run();
+  window.__mermaidDone = true;
+</script>
+</body>
+</html>

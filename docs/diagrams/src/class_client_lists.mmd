@@ -1,0 +1,164 @@
+---
+title: Client class diagram 1/3 – List and datasheet pages
+config:
+  theme: base
+  themeVariables:
+    fontFamily: Arial, sans-serif
+    fontSize: 12px
+    primaryColor: "#f4f4f4"
+    primaryBorderColor: "#3d4a42"
+    primaryTextColor: "#1f2a24"
+    lineColor: "#3d4a42"
+  class:
+    hideEmptyMembersBox: true
+---
+classDiagram
+  direction TB
+
+  class CollectionsView {
+    <<view · /collections>>
+    section · statuses
+    collections : Array
+    statusFilter : String
+    loading · error
+    canEdit : computed
+    filteredCollections : computed
+    totalKg · sortedPercent : computed
+    created()
+    getAllData()
+    countByStatus(status)
+    formatKg(kg) · formatDate(iso)
+  }
+  class CollectionView {
+    <<view · /collections/:id>>
+    section · statuses
+    collection : Object
+    loading · error
+    totalKg : computed
+    created()
+    getData()
+    formatKg(kg) · formatDate(iso)
+  }
+  class WasteTypesView {
+    <<view · /waste-types>>
+    section · icons
+    wasteTypes : Array
+    loading · error
+    canEdit : computed
+    created()
+    getAllData()
+  }
+  class WasteTypeView {
+    <<view · /waste-types/:id>>
+    section · icons
+    wasteType : Object
+    loading · error
+    created()
+    getData()
+    formatKg(kg)
+  }
+  class CollectionPointsView {
+    <<view · /collection-points>>
+    section · types
+    points : Array
+    typeFilter : String
+    loading · error
+    canEdit : computed
+    filteredPoints : computed
+    created()
+    getAllData()
+    mapUrl(p)
+  }
+  class CollectionPointView {
+    <<view · /collection-points/:id>>
+    section · types · statuses
+    point : Object
+    collections : Array
+    loading · error
+    mapUrl : computed
+    created()
+    getData()
+    formatDate(iso)
+  }
+  class TreatmentCentersView {
+    <<view · /treatment-centers>>
+    section
+    centers : Array
+    loading · error
+    canEdit : computed
+    totalCapacity · maxCapacity : computed
+    created()
+    getAllData()
+    capacityPercent(center)
+    formatDate(iso)
+  }
+  class TreatmentCenterView {
+    <<view · /treatment-centers/:id>>
+    section
+    center : Object
+    points : Array
+    load · recycling : stats rows
+    loading · error
+    created()
+    getData()
+    getStats()
+    formatDate(iso)
+  }
+  class StatsView {
+    <<view · /stats>>
+    headerImage
+    wasteByType · centerLoad : Array
+    recyclingRate · monthly : Array
+    loading · error
+    totalTons · totalRevenue : computed
+    globalRecyclingRate : computed
+    completedCollections : computed
+    created()
+    getAllData()
+    formatNumber(value, decimals)
+    formatPercent(value) · formatMonth(month)
+  }
+  class HomeView {
+    <<view · />>
+    sections : 4 cards
+    heroImg
+  }
+
+  class ItemActions {
+    <<component · see page 3>>
+  }
+  class api_js["services/api.js"] {
+    <<service · see page 3>>
+  }
+
+  CollectionsView "1" o-- "n" ItemActions : one per row
+  ItemActions "1" --o "1" CollectionView
+  WasteTypesView "1" o-- "n" ItemActions
+  ItemActions "1" --o "1" WasteTypeView
+  CollectionPointsView "1" o-- "n" ItemActions
+  ItemActions "1" --o "1" CollectionPointView
+  TreatmentCentersView "1" o-- "n" ItemActions
+  ItemActions "1" --o "1" TreatmentCenterView
+
+  CollectionsView ..> api_js : collectionsApi.getAll
+  api_js <.. CollectionView : collectionsApi.getById
+  WasteTypesView ..> api_js : wasteTypesApi.getAll
+  api_js <.. WasteTypeView : wasteTypesApi.getById
+  CollectionPointsView ..> api_js : collectionPointsApi.getAll
+  api_js <.. CollectionPointView : getById, getCollections
+  TreatmentCentersView ..> api_js : treatmentCentersApi.getAll
+  api_js <.. TreatmentCenterView : getById, getPoints, statsApi
+  StatsView ..> api_js : statsApi (4 SQL views)
+
+  style CollectionsView fill:#dbe7f6,stroke:#2c4a6e
+  style CollectionView fill:#dbe7f6,stroke:#2c4a6e
+  style WasteTypesView fill:#dbe7f6,stroke:#2c4a6e
+  style WasteTypeView fill:#dbe7f6,stroke:#2c4a6e
+  style CollectionPointsView fill:#d6ecd2,stroke:#2e5a40
+  style CollectionPointView fill:#d6ecd2,stroke:#2e5a40
+  style TreatmentCentersView fill:#d6ecd2,stroke:#2e5a40
+  style TreatmentCenterView fill:#d6ecd2,stroke:#2e5a40
+  style StatsView fill:#d6ecd2,stroke:#2e5a40
+  style HomeView fill:#fde7cf,stroke:#9a5b1c
+  style ItemActions fill:#dbe7f6,stroke:#2c4a6e
+  style api_js fill:#eeeeee,stroke:#3d4a42
