@@ -296,7 +296,7 @@ Sources : planning `ESSCA_EFREI_Budapest_SzaboZs_2026Fall-v6.pdf`, slides `oo_04
 | Wireframes avec leurs transitions | ⚠️ Amadéo et Hadi ✅ ; Jules à compléter | J10 |
 | Diagramme de classes : tous les objets JS, classes futures, chaque type de relation | ✅ modèle, serveur, objets centraux, les 5 relations et les classes futures (Hadi, 3 pages) ; front en 3 pages (Jules, `class_diagram_client.pdf`) | – |
 | Diagrammes à jour par rapport au code (09/12) | ✅ use cases, BD, diagrammes membres, couche logique de Hadi et d'Amadéo ; ⚠️ 7a côté serveur, couche logique de Jules | J8, J7 |
-| PDF unique avec du texte | ✅ régénéré le 03/12 avec le travail de Hadi et le diagramme de classes client de Jules | Amadéo |
+| PDF unique avec du texte | ✅ 27 pages, régénéré le 03/12 avec le travail de Hadi et le diagramme de classes client de Jules ; à régénérer après J7, J8, J10 | Amadéo |
 | Gantt réel | ✅ à jour au 03/12 ; à compléter avant l'examen | Amadéo |
 
 ---
