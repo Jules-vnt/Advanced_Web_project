@@ -1,5 +1,5 @@
 ---
-title: Activity – Carry out a collection round (UC-B, driver)
+title: Activity – Carry out a collection round (UC-B, driver) – as implemented
 config:
   theme: base
   themeVariables:
@@ -10,36 +10,33 @@ config:
     edgeLabelBackground: "#ffffff"
   flowchart:
     curve: basis
-    nodeSpacing: 34
-    rankSpacing: 34
+    nodeSpacing: 30
+    rankSpacing: 30
+    padding: 22
+    wrappingWidth: 260
 ---
 flowchart TD
-  start(( )):::startN --> A1[Open the<br/>Collections page]:::driver
-  A1 --> S1[List today's<br/>planned collections]:::system
-  S1 --> A2[Arrive at the<br/>collection point]:::driver
+  start(( )):::startN --> A1[Log in with<br/>username and<br/>password]:::driver
+  A1 --> S1[Check the bcrypt hash,<br/>open the session,<br/>go to /my-round<br/>GET …/collections/mine]:::system
+  S1 --> A2[Pick the next<br/>planned round]:::driver
   A2 --> D1{Point<br/>accessible?}:::decision
 
-  D1 -- "no (extension)" --> A9[Report a problem]:::driver
-  A9 --> S9[Set status cancelled<br/>+ notify the manager]:::system
+  D1 -- "no (extension)" --> A9[Tell the manager]:::driver
+  A9 --> S9[The manager sets<br/>the round to<br/>“Cancelled”]:::system
 
-  D1 -- yes --> A3[Set status<br/>“In progress”]:::driver
-  A3 --> S2[Save status<br/>in_progress]:::system
-  S2 --> A4[Add a waste line<br/>type · kg · sorted]:::driver
-  A4 --> D2{Line<br/>valid?}:::decision
-  D2 -- "no (3a duplicate type,<br/>3b kg ≤ 0)" --> S3[Show inline<br/>error message]:::system
-  S3 --> A4
-  D2 -- yes --> S4[Insert row in<br/>collection_waste<br/>+ recompute total]:::system
-  S4 --> D3{More<br/>waste?}:::decision
-  D3 -- yes --> A4
-  D3 -- no --> A5[Set status<br/>“Completed”]:::driver
-  A5 --> D4{At least<br/>one line?}:::decision
-  D4 -- "no (5a)" --> S5[Ask confirmation<br/>“empty bin”]:::system
-  D4 -- yes --> S6[Save completed<br/>+ update statistics]:::system
-  S5 --> S6
-  S6 --> D5{More points<br/>today?}:::decision
-  S9 --> D5
-  D5 -- yes --> A2
-  D5 -- no --> stop((( ))):::endN
+  D1 -- yes --> A3[Click<br/>“Start the round”]:::driver
+  A3 --> S2[PATCH …/status<br/>in_progress: own round?<br/>planned → in_progress?]:::system
+  S2 --> A4[Collect and weigh<br/>the waste]:::driver
+  A4 --> A5[Click “Complete the round”<br/>enter type · kg · sorted per line]:::driver
+  A5 --> D2{Lines<br/>valid?}:::decision
+  D2 -- "no (3a same type twice,<br/>3b kg ≤ 0)" --> S3[Show the error<br/>under the round]:::system
+  S3 --> A5
+  D2 -- yes --> S4[One transaction:<br/>status completed<br/>+ collection_waste rows]:::system
+  S4 --> S5[Round moves to “Done”<br/>with its total kg]:::system
+  S5 --> D3{More rounds<br/>to do?}:::decision
+  S9 --> D3
+  D3 -- yes --> A2
+  D3 -- no --> stop((( ))):::endN
 
   classDef driver fill:#ffffff,stroke:#1f2a24,stroke-width:1.5px,color:#1f2a24,rx:10,ry:10
   classDef system fill:#e3efe7,stroke:#2e5a40,stroke-width:1.5px,color:#1f2a24

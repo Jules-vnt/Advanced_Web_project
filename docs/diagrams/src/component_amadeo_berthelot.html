@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Component diagram - Amadeo Berthelot</title>
+<!--
+  Component diagram of Amadeo Berthelot's part (authentication, authorization, driver round).
+  Same generator as component_jules_venot.html.
+  Export:  python docs/diagrams/src/export_pdf.py docs/diagrams/src/component_amadeo_berthelot.html docs/diagrams/component_amadeo_berthelot.pdf
+  To change the diagram, edit the BOXES / LINKS lists in the script below.
+-->
+<style>
+  @page { size: 1540px 900px; margin: 0; }
+  body { margin: 0; font-family: Helvetica, Arial, sans-serif; color: #1f2a24; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  svg { display: block; }
+  .mono { font-family: Consolas, 'Courier New', monospace; }
+</style>
+</head>
+<body>
+<svg id="diagram" width="1540" height="900" xmlns="http://www.w3.org/2000/svg"></svg>
+
+<script>
+// Colours, same meaning as Hadi's and Jules's component diagrams
+const GREEN = '#cfe8c9'   // built by Amadeo
+const GREY = '#e6e6e6'    // shared by the whole team
+const WHITE = '#ffffff'   // owned by another member, only used here
+const BLUE = '#2a6fb5'    // REST interface
+
+// Packages (big frames): x, y, width, height, title
+const PACKAGES = [
+  [20, 50, 600, 830, 'webapp_clientside  (Vue 3 SPA, port 8080)'],
+  [720, 50, 800, 640, 'webapp_serverside  (Node.js / Express, port 9000)'],
+  [1080, 715, 440, 165, 'database']
+]
+
+// Components: id, x, y, width, height, colour, stereotype, name, text lines
+const BOXES = [
+  ['router', 40, 90, 560, 120, GREEN, 'shared file, guard by Amadeo', 'router/index.js', [
+    '/login     -> LoginView        /my-round -> MyRoundView  (meta.requiresLogin)',
+    '/logout    -> LogoutView',
+    'beforeEach(): 1st call -> loadUser()  (GET /api/auth/me)',
+    '              .../new, .../:id/edit  -> manager only, else /login?redirect=',
+    '              requiresLogin and no user -> /login?redirect='
+  ]],
+  ['login', 40, 250, 220, 50, GREEN, 'vue page', 'LoginView', []],
+  ['logout', 40, 320, 220, 50, GREEN, 'vue page', 'LogoutView', []],
+  ['round', 40, 390, 220, 80, GREEN, 'vue page', 'MyRoundView', ['to do: Start / Complete', 'weight form, done table']],
+  ['nav', 40, 500, 220, 80, GREEN, 'components', 'AppNavbar / ItemActions', ['user + role, My round link', 'Edit / Delete: managers']],
+  ['auth', 330, 250, 270, 140, GREEN, 'service', 'services/auth.js', [
+    'auth = reactive({ user, checked })',
+    'loadUser()  -> authApi.me()',
+    'login(username, password)',
+    'logout()',
+    'isManager()'
+  ]],
+  ['api', 330, 420, 270, 160, GREY, 'service', 'services/api.js', [
+    "request(): credentials: 'include'",
+    '           (sends the session cookie)',
+    'authApi.login() / logout() / me()',
+    'collectionsApi.mine()',
+    'collectionsApi.setStatus(id,',
+    '                 status, wastes)',
+    'wasteTypesApi.getAll()  (form list)'
+  ]],
+
+  ['server', 740, 90, 440, 95, GREY, 'shared', 'server.js', [
+    "cors({ origin: CLIENT_URL, credentials: true })",
+    "session({ secret: SESSION_SECRET, httpOnly })",
+    "passport.initialize() / passport.session()",
+    "app.use('/api/auth', authController)"
+  ]],
+  ['actrl', 740, 215, 310, 105, GREEN, 'controller', 'authController', [
+    'POST /api/auth/login   -> 200 / 401',
+    'POST /api/auth/logout  -> 204',
+    'GET  /api/auth/me      -> user / 204'
+  ]],
+  ['pass', 1110, 215, 390, 105, GREEN, 'config', 'utils/passport.js', [
+    'LocalStrategy: bcrypt.compare(password,',
+    '               password_hash)',
+    'serializeUser   -> user_id in the session',
+    'deserializeUser -> req.user (reloaded)'
+  ]],
+  ['mw', 740, 345, 310, 95, GREEN, 'middleware', 'middleware/auth.js', [
+    'requireLogin          -> 401',
+    "requireRole('manager') -> 403",
+    '(on every POST / PUT / DELETE)'
+  ]],
+  ['urepo', 1110, 345, 390, 95, GREEN, 'repository', 'userRepository', [
+    'getByUsername(u)  full row (login only)',
+    'getById(id)       public fields, no hash'
+  ]],
+  ['cctrl', 740, 465, 310, 115, GREEN, 'controller (file of Jules)', 'collectionController', [
+    'GET   /api/collections/mine',
+    'PATCH /api/collections/:id/status',
+    'planned -> in_progress -> completed',
+    'driver: own rounds only (403)'
+  ]],
+  ['crepo', 1110, 465, 390, 115, GREEN, 'repository (file of Jules)', 'collectionRepository', [
+    'findByDriver(name)  JOIN point + center,',
+    '                    SUM(kg) + wastes',
+    'setStatus(id, status, wastes)',
+    '      transaction: UPDATE + waste rows'
+  ]],
+  ['wctrl', 740, 605, 310, 65, WHITE, 'controller (Jules)', 'wasteTypeController', [
+    'GET /api/waste-types  (list only)'
+  ]],
+  ['utils', 1110, 605, 390, 65, GREY, 'shared', 'utils/', [
+    'db.js (mysql2 pool)   sqlErrors.js'
+  ]],
+
+  ['db', 1100, 755, 400, 110, WHITE, 'database', 'MySQL : recycling', [
+    'app_user          read (login, roles)',
+    'collection        UPDATE status',
+    'collection_waste  DELETE + INSERT (weights)',
+    'collection_point, treatment_center  read'
+  ]],
+
+  ['legend', 740, 730, 310, 150, WHITE, '', 'Legend', [
+    'green: built by Amadeo Berthelot',
+    'grey: shared by the whole team',
+    'white: owned by another member',
+    'blue circle: REST interface provided',
+    'half circle: required interface',
+    'dashed arrow: <<use>> dependency'
+  ]]
+]
+
+// REST interfaces (lollipops): id, x, y, name, colour
+const INTERFACES = [
+  ['iAuth', 665, 268, 'AuthAPI', BLUE],
+  ['iRound', 665, 522, 'RoundAPI', BLUE],
+  ['iWaste', 665, 638, 'WasteTypesAPI', '#888888']
+]
+
+// Links: from, to, kind ('use' = dashed arrow, 'provide' = solid line, 'require' = socket),
+// label, optional list of [x, y] points the line goes through
+const LINKS = [
+  ['router', 'login', 'use', 'routes'],
+  ['login', 'auth', 'use'], ['logout', 'auth', 'use'], ['nav', 'auth', 'use'],
+  ['round', 'api', 'use'],
+  ['auth', 'api', 'use'],
+  ['api', 'iAuth', 'require'], ['api', 'iRound', 'require'], ['api', 'iWaste', 'require'],
+  ['iAuth', 'actrl', 'provide'], ['iRound', 'cctrl', 'provide'], ['iWaste', 'wctrl', 'provide'],
+  ['server', 'actrl', 'use', 'mounts'],
+  ['actrl', 'pass', 'use'], ['pass', 'urepo', 'use'],
+  ['cctrl', 'mw', 'use', 'requireLogin'],
+  ['cctrl', 'crepo', 'use'],
+  ['urepo', 'utils', 'use', '', [[1518, 392], [1518, 637]]],
+  ['crepo', 'utils', 'use'],
+  ['utils', 'db', 'use', 'SQL']
+]
+
+// ---------- drawing ----------
+const svg = document.getElementById('diagram')
+const NS = 'http://www.w3.org/2000/svg'
+
+function el(name, attrs, text) {
+  const e = document.createElementNS(NS, name)
+  for (const k in attrs) e.setAttribute(k, attrs[k])
+  if (text != null) e.textContent = text
+  svg.appendChild(e)
+  return e
+}
+
+// Arrow heads
+const defs = el('defs', {})
+defs.innerHTML =
+  '<marker id="open" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" orient="auto">' +
+  '<path d="M0,0 L10,5 L0,10" fill="none" stroke="#444" stroke-width="1.5"/></marker>'
+
+// Title
+el('text', { x: 20, y: 30, 'font-size': 20, 'font-weight': 'bold' }, 'Component diagram - Amadeo Berthelot (authentication, authorization, driver round)')
+el('text', { x: 1520, y: 30, 'font-size': 12, 'text-anchor': 'end', fill: '#6b746e' },
+  'Request path: Vue page -> api.js -> controller -> repository -> MySQL')
+
+for (const [x, y, w, h, title] of PACKAGES) {
+  el('rect', { x, y, width: w, height: h, fill: '#fafafa', stroke: '#777', 'stroke-width': 1.2 })
+  el('rect', { x, y: y - 18, width: Math.min(w, title.length * 7 + 20), height: 18, fill: '#fafafa', stroke: '#777', 'stroke-width': 1.2 })
+  el('text', { x: x + 8, y: y - 5, 'font-size': 12 }, title)
+}
+
+const boxById = {}
+for (const [id, x, y, w, h, fill, stereo, name, lines] of BOXES) {
+  boxById[id] = { x, y, w, h }
+  el('rect', { x, y, width: w, height: h, fill, stroke: '#4d5650', 'stroke-width': 1.2, rx: 2 })
+  let ty = y + 15
+  if (stereo) {
+    el('text', { x: x + w / 2, y: ty, 'font-size': 10, 'text-anchor': 'middle', 'font-style': 'italic' }, '<<' + stereo + '>>')
+    ty += 14
+  }
+  el('text', { x: x + w / 2, y: ty, 'font-size': 13, 'font-weight': 'bold', 'text-anchor': 'middle' }, name)
+  ty += 6
+  for (const line of lines) {
+    ty += 13
+    el('text', { x: x + 8, y: ty, 'font-size': 10.5, class: 'mono', style: 'white-space: pre' }, line)
+  }
+  // Small UML component icon in the top-right corner
+  if (id !== 'legend') {
+    el('rect', { x: x + w - 18, y: y + 5, width: 12, height: 14, fill: 'none', stroke: '#4d5650' })
+    el('rect', { x: x + w - 21, y: y + 8, width: 6, height: 3, fill: '#fff', stroke: '#4d5650' })
+    el('rect', { x: x + w - 21, y: y + 13, width: 6, height: 3, fill: '#fff', stroke: '#4d5650' })
+  }
+}
+
+// The front calls the interfaces over HTTP (fetch, JSON bodies)
+el('text', { x: 665, y: 228, 'font-size': 11, 'font-style': 'italic', 'text-anchor': 'middle', fill: '#444' }, 'HTTP / JSON')
+
+const ifaceById = {}
+for (const [id, x, y, name, colour] of INTERFACES) {
+  ifaceById[id] = { x, y }
+  el('circle', { cx: x, cy: y, r: 10, fill: '#fff', stroke: colour, 'stroke-width': 2.5 })
+  el('text', { x, y: y + 26, 'font-size': 11, 'font-weight': 'bold', 'text-anchor': 'middle', fill: colour }, name)
+}
+
+// Point on the border of a box, towards (tx, ty)
+function edge(b, tx, ty) {
+  const cx = b.x + b.w / 2
+  const cy = b.y + b.h / 2
+  const dx = tx - cx
+  const dy = ty - cy
+  const sx = dx ? (b.w / 2) / Math.abs(dx) : Infinity
+  const sy = dy ? (b.h / 2) / Math.abs(dy) : Infinity
+  const s = Math.min(sx, sy)
+  return [cx + dx * s, cy + dy * s]
+}
+
+function centre(id) {
+  if (ifaceById[id]) return [ifaceById[id].x, ifaceById[id].y]
+  const b = boxById[id]
+  return [b.x + b.w / 2, b.y + b.h / 2]
+}
+
+for (const [from, to, kind, label, via = []] of LINKS) {
+  // The first and last segments aim at the next / previous waypoint
+  const [fx, fy] = via.length ? via[via.length - 1] : centre(from)
+  const [tx, ty] = via.length ? via[0] : centre(to)
+  const [ex, ey] = centre(to)
+  const [sx, sy] = centre(from)
+  let [x1, y1] = boxById[from] ? edge(boxById[from], tx, ty) : [sx, sy]
+  let [x2, y2] = boxById[to] ? edge(boxById[to], fx, fy) : [ex, ey]
+  if (via.length) {
+    const pts = [[x1, y1], ...via, [x2, y2]].map((pt) => pt.join(',')).join(' ')
+    el('polyline', { points: pts, fill: 'none', stroke: '#444', 'stroke-width': 1.2, 'stroke-dasharray': '6 4', 'marker-end': 'url(#open)' })
+    continue
+  }
+  const len = Math.hypot(x2 - x1, y2 - y1)
+  const ux = (x2 - x1) / len
+  const uy = (y2 - y1) / len
+  // Start / stop next to the interface circle, not in its centre
+  if (ifaceById[from]) { x1 += ux * 10; y1 += uy * 10 }
+  if (ifaceById[to]) { x2 -= ux * (kind === 'require' ? 16 : 10); y2 -= uy * (kind === 'require' ? 16 : 10) }
+
+  if (kind === 'use') {
+    el('line', { x1, y1, x2, y2, stroke: '#444', 'stroke-width': 1.2, 'stroke-dasharray': '6 4', 'marker-end': 'url(#open)' })
+  } else {
+    el('line', { x1, y1, x2, y2, stroke: '#444', 'stroke-width': 1.4 })
+  }
+  // Required interface: half circle (socket) around the lollipop
+  if (kind === 'require') {
+    const [cx, cy] = [ex, ey]
+    const a = Math.atan2(-uy, -ux)
+    const r = 16
+    const p1 = [cx + r * Math.cos(a - Math.PI / 2), cy + r * Math.sin(a - Math.PI / 2)]
+    const p2 = [cx + r * Math.cos(a + Math.PI / 2), cy + r * Math.sin(a + Math.PI / 2)]
+    el('path', { d: `M${p1[0]},${p1[1]} A${r},${r} 0 0 1 ${p2[0]},${p2[1]}`, fill: 'none', stroke: '#444', 'stroke-width': 1.6 })
+  }
+  if (label) {
+    el('text', { x: x1 + (x2 - x1) * 0.35 + 4, y: y1 + (y2 - y1) * 0.35 - 6, 'font-size': 10, 'font-style': 'italic', fill: '#444' }, label)
+  }
+}
+</script>
+</body>
+</html>

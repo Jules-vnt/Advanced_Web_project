@@ -87,91 +87,78 @@
 <!-- ======================= PAGE 1 — WIREFRAME ======================= -->
 <section class="page">
   <div class="top"><span>Waste &amp; Recycling Management · Member diagrams</span><span>Amadeo Berthelot · 1 / 3</span></div>
-  <h1>Wireframe — Collection datasheet (driver view)</h1>
-  <p class="sub">Screen used during use case <b>UC-B “Carry out a collection round”</b> · route <code>/collections/:id</code> · tables <code>collection</code>, <code>collection_waste</code>, <code>waste_type</code></p>
+  <h1>Wireframe — My round (driver view)</h1>
+  <p class="sub">Screen of use case <b>UC-B “Carry out a collection round”</b> · route <code>/my-round</code> (login required) · API <code>GET /api/collections/mine</code>, <code>PATCH /api/collections/:id/status</code> · tables <code>collection</code>, <code>collection_waste</code>, <code>waste_type</code></p>
 
   <div class="body">
     <div class="wf-wrap">
       <div class="browser">
-        <div class="chrome"><i></i><i></i><i></i><span class="url">http://localhost:8080/collections/7</span></div>
+        <div class="chrome"><i></i><i></i><i></i><span class="url">http://localhost:8080/my-round</span></div>
         <div class="wf-nav" style="position:relative">
           <span class="logo">♻ Waste &amp; Recycling</span>
-          <span class="l">Waste types</span><span class="l">Collection points</span><span class="l on">Collections</span><span class="l">Treatment centers</span>
-          <span class="sp"></span><span class="l">Logout</span>
+          <span class="l">Waste types</span><span class="l">Collection points</span><span class="l">Collections</span><span class="l">Treatment centers</span><span class="l">Statistics</span>
+          <span class="sp"></span><span class="l on">🚚 My round</span><span>👤 Marc Dupont <span class="pill">driver</span></span><span class="l">Logout</span>
           <span class="n" style="right:-6px;top:3px">1</span>
         </div>
         <div class="hdr">
-          <b>Collection #7</b>
-          <span>Datasheet of a collection round.</span>
+          <b>My round</b>
+          <span>Collection rounds assigned to Marc Dupont.</span>
         </div>
 
         <div class="content">
-          <span class="back">← All collections</span>
-
-          <div class="row2">
-            <div class="box">
-              <span class="n" style="left:-8px;top:-8px">2</span>
-              <h4>Round details</h4>
-              <dl>
-                <dt>Date</dt><dd>Mon 7 Sept 2026</dd>
-                <dt>Status</dt><dd><span class="pill">In progress</span></dd>
-                <dt>Collection point</dt><dd><u>Capitole Eco-Point</u></dd>
-                <dt>Treatment center</dt><dd><u>Toulouse Sud Traitement Vert</u></dd>
-                <dt>Driver</dt><dd>Lucas Mercier</dd>
-                <dt>Vehicle</dt><dd>QR-345-ST</dd>
-              </dl>
-            </div>
-            <div class="box">
-              <span class="n" style="left:-8px;top:-8px">3</span>
-              <h4>Round status</h4>
-              <div class="btns">
-                <div class="btn" style="opacity:.45">▶ Start round (→ In progress)</div>
-                <div class="btn primary">✓ Complete round (→ Completed)</div>
-                <div class="btn dashed">⚠ Report a problem (→ Cancelled)</div>
-              </div>
-              <div style="margin-top:5px;font-size:8.5px;color:#666">Only the button allowed by the current status is active.</div>
-            </div>
-          </div>
-
+          <b style="font-size:11px">To do</b>
           <div class="box">
-            <span class="n" style="left:-8px;top:-8px">4</span>
-            <h4>Waste collected</h4>
-            <table>
-              <thead><tr><th>Waste type</th><th>Sorted</th><th class="r">Quantity</th><th class="r">Actions</th></tr></thead>
-              <tbody>
-                <tr><td>● PET Plastic Bottles</td><td>☑ Yes</td><td class="r">210.0 kg</td><td class="r"><span class="ico">✎</span> <span class="ico">✕</span></td></tr>
-                <tr><td>● Electronic Small Appliances</td><td>☑ Yes</td><td class="r">115.0 kg</td><td class="r"><span class="ico">✎</span> <span class="ico">✕</span></td></tr>
-                <tr class="addrow" style="position:relative">
-                  <td><span class="ctl">Waste type… ▾</span></td>
-                  <td><span class="ctl">☐</span> sorted</td>
-                  <td class="r"><span class="ctl">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; kg</span></td>
-                  <td class="r"><span class="btn primary" style="padding:1px 6px">+ Add line</span></td>
-                </tr>
-                <tr class="total"><td colspan="2">Total</td><td class="r">325.0 kg</td><td></td></tr>
-              </tbody>
-            </table>
-            <span class="n" style="right:-8px;top:76px">5</span>
+            <span class="n" style="left:-8px;top:-8px">2</span>
+            <div style="display:flex;justify-content:space-between"><span style="color:#666">Thu, 3 Dec 2026</span><span class="pill">In progress</span></div>
+            <h4 style="margin-top:2px">Place de la République Eco-Point</h4>
+            <div style="font-size:9px;color:#666;margin-bottom:4px">Paris → EcoRecycle Hub Paris Nord · vehicle AB-123-CD</div>
+            <div style="border-top:1px solid #ccc;padding-top:4px;position:relative">
+              <span class="n" style="right:-8px;top:-8px">3</span>
+              <div style="font-size:9.5px;margin-bottom:3px">Weighed waste</div>
+              <table>
+                <tbody>
+                  <tr><td><span class="ctl">PET Plastic Bottles ▾</span></td><td><span class="ctl">250&nbsp;&nbsp;kg</span></td><td>☑ sorted</td><td class="r"><span class="ico">✕</span> Remove</td></tr>
+                  <tr><td><span class="ctl">Clear Glass Bottles &amp; Jars ▾</span></td><td><span class="ctl">80&nbsp;&nbsp;kg</span></td><td>☑ sorted</td><td class="r"><span class="ico">✕</span> Remove</td></tr>
+                </tbody>
+              </table>
+              <div style="display:flex;gap:6px;margin-top:4px;align-items:center">
+                <span class="btn">+ Add a waste line</span>
+                <span class="btn primary">✓ Confirm: round completed</span>
+                <span style="text-decoration:underline;font-size:9px">Cancel</span>
+              </div>
+              <div class="err" style="margin-top:4px;position:relative"><span class="n" style="left:-8px;top:-8px">4</span>⚠ The same waste type is listed twice / Each waste quantity must be more than 0 kg</div>
+            </div>
+          </div>
+          <div class="box">
+            <span class="n" style="left:-8px;top:-8px">5</span>
+            <div style="display:flex;justify-content:space-between"><span style="color:#666">Thu, 3 Dec 2026</span><span class="pill">Planned</span></div>
+            <h4 style="margin-top:2px">Gare de Lyon Drop-off Point</h4>
+            <div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:9px;color:#666">Paris → EcoRecycle Hub Paris Nord · vehicle AB-123-CD</span><span class="btn primary">🚚 Start the round</span></div>
           </div>
 
-          <div class="err" style="position:relative">
-            <span class="n" style="left:-8px;top:-8px">6</span>
-            ⚠ “PET Plastic Bottles” is already recorded for this round — edit the existing line instead. / Quantity must be greater than 0.
-          </div>
+          <b style="font-size:11px;position:relative">Done <span class="n" style="left:34px;top:-3px">6</span></b>
+          <table>
+            <thead><tr><th>Date</th><th>Collection point</th><th>Status</th><th class="r">Weight</th></tr></thead>
+            <tbody>
+              <tr><td>Wed, 4 Nov 2026</td><td>Gare de Lyon Drop-off Point · Paris</td><td><span class="pill">Completed</span></td><td class="r">945 kg</td></tr>
+              <tr><td>Tue, 6 Oct 2026</td><td>Place de la République Eco-Point · Paris</td><td><span class="pill">Completed</span></td><td class="r">885.5 kg</td></tr>
+            </tbody>
+          </table>
         </div>
         <div class="wf-foot">Waste &amp; Recycling Management — Jules Venot, Amadeo Berthelot, Hadi Daccache</div>
       </div>
 
       <aside class="notes">
         <h3>Annotations</h3>
-        <div class="note"><span class="n">1</span><span>Shared navbar; the current section (<i>Collections</i>) is highlighted.</span></div>
-        <div class="note"><span class="n">2</span><span>Read-only facts of the <code>collection</code> row. Point and center are links to their own datasheets (FK <code>point_id</code>, <code>center_id</code>).</span></div>
-        <div class="note"><span class="n">3</span><span>Status buttons follow the ENUM: <i>planned → in_progress → completed</i>, or <i>cancelled</i> when the point is inaccessible (UC-B steps 2, 5 and extension).</span></div>
-        <div class="note"><span class="n">4</span><span>One row per <code>collection_waste</code> line (JOIN with <code>waste_type</code> for the label and colour). Each line can be edited or removed.</span></div>
-        <div class="note"><span class="n">5</span><span>Inline “add line” row: waste type, sorted yes/no, quantity in kg. The total is recalculated after each change (SUM of <code>quantity_kg</code>).</span></div>
-        <div class="note"><span class="n">6</span><span>Inline error message, no pop-up: duplicate waste type (PK <code>collection_id + waste_type_id</code>, flow 3a) or empty / negative quantity (flow 3b).</span></div>
+        <div class="note"><span class="n">1</span><span>Navbar of a logged-in driver: <i>My round</i> link, name and role (from <code>GET /api/auth/me</code>). A driver lands here after login; a visitor who opens <code>/my-round</code> is sent to <code>/login?redirect=/my-round</code>.</span></div>
+        <div class="note"><span class="n">2</span><span>One card per round of the driver that is <i>planned</i> or <i>in progress</i>, oldest first (<code>collection.driver_name = app_user.full_name</code>, JOIN point and center).</span></div>
+        <div class="note"><span class="n">3</span><span>“Complete the round” opens the weight form: one line per waste type (type, kg, sorted). Confirm sends <code>PATCH …/status</code> with <code>status: completed</code> and the lines; the server saves both in one transaction.</span></div>
+        <div class="note"><span class="n">4</span><span>Errors from the server are shown under the round, no pop-up: duplicate waste type (PK <code>collection_id + waste_type_id</code>, flow 3a), quantity ≤ 0 (flow 3b), 403 if the round is not his.</span></div>
+        <div class="note"><span class="n">5</span><span>Only the next allowed step is offered: <i>planned → in_progress → completed</i>. A driver cannot cancel: the manager does it (point inaccessible extension).</span></div>
+        <div class="note"><span class="n">6</span><span>Completed and cancelled rounds, most recent first, with the total weight (SUM of <code>quantity_kg</code>).</span></div>
         <div class="legend">
           <b>Legend</b><br>
-          Dark button = main action · dashed border = exceptional action / message · ▾ = drop-down · ☐ = checkbox · hatched area = header picture.
+          Dark button = main action · dashed border = message · ▾ = drop-down · ☑ = checkbox · hatched area = header picture.
         </div>
       </aside>
     </div>
@@ -183,7 +170,7 @@
 <section class="page portrait">
   <div class="top"><span>Waste &amp; Recycling Management · Member diagrams</span><span>Amadeo Berthelot · 2 / 3</span></div>
   <h1>Activity diagram — Carry out a collection round</h1>
-  <p class="sub">Use case <b>UC-B</b> · actor: collection driver (role <code>driver</code> in <code>app_user</code>) · includes alternative flows 3a, 3b, 5a and the “point inaccessible” extension</p>
+  <p class="sub">Use case <b>UC-B</b>, as implemented · actor: collection driver (role <code>driver</code> in <code>app_user</code>) · alternative flows 3a, 3b and the “point inaccessible” extension (cancelling is done by a manager)</p>
   <div class="body mm"><pre class="mermaid">---
 config:
   theme: base
@@ -195,36 +182,33 @@ config:
     edgeLabelBackground: &quot;#ffffff&quot;
   flowchart:
     curve: basis
-    nodeSpacing: 34
-    rankSpacing: 34
+    nodeSpacing: 30
+    rankSpacing: 30
+    padding: 22
+    wrappingWidth: 260
 ---
 flowchart TD
-  start(( )):::startN --&gt; A1[Open the&lt;br/&gt;Collections page]:::driver
-  A1 --&gt; S1[List today&#x27;s&lt;br/&gt;planned collections]:::system
-  S1 --&gt; A2[Arrive at the&lt;br/&gt;collection point]:::driver
+  start(( )):::startN --&gt; A1[Log in with&lt;br/&gt;username and&lt;br/&gt;password]:::driver
+  A1 --&gt; S1[Check the bcrypt hash,&lt;br/&gt;open the session,&lt;br/&gt;go to /my-round&lt;br/&gt;GET …/collections/mine]:::system
+  S1 --&gt; A2[Pick the next&lt;br/&gt;planned round]:::driver
   A2 --&gt; D1{Point&lt;br/&gt;accessible?}:::decision
 
-  D1 -- &quot;no (extension)&quot; --&gt; A9[Report a problem]:::driver
-  A9 --&gt; S9[Set status cancelled&lt;br/&gt;+ notify the manager]:::system
+  D1 -- &quot;no (extension)&quot; --&gt; A9[Tell the manager]:::driver
+  A9 --&gt; S9[The manager sets&lt;br/&gt;the round to&lt;br/&gt;“Cancelled”]:::system
 
-  D1 -- yes --&gt; A3[Set status&lt;br/&gt;“In progress”]:::driver
-  A3 --&gt; S2[Save status&lt;br/&gt;in_progress]:::system
-  S2 --&gt; A4[Add a waste line&lt;br/&gt;type · kg · sorted]:::driver
-  A4 --&gt; D2{Line&lt;br/&gt;valid?}:::decision
-  D2 -- &quot;no (3a duplicate type,&lt;br/&gt;3b kg ≤ 0)&quot; --&gt; S3[Show inline&lt;br/&gt;error message]:::system
-  S3 --&gt; A4
-  D2 -- yes --&gt; S4[Insert row in&lt;br/&gt;collection_waste&lt;br/&gt;+ recompute total]:::system
-  S4 --&gt; D3{More&lt;br/&gt;waste?}:::decision
-  D3 -- yes --&gt; A4
-  D3 -- no --&gt; A5[Set status&lt;br/&gt;“Completed”]:::driver
-  A5 --&gt; D4{At least&lt;br/&gt;one line?}:::decision
-  D4 -- &quot;no (5a)&quot; --&gt; S5[Ask confirmation&lt;br/&gt;“empty bin”]:::system
-  D4 -- yes --&gt; S6[Save completed&lt;br/&gt;+ update statistics]:::system
-  S5 --&gt; S6
-  S6 --&gt; D5{More points&lt;br/&gt;today?}:::decision
-  S9 --&gt; D5
-  D5 -- yes --&gt; A2
-  D5 -- no --&gt; stop((( ))):::endN
+  D1 -- yes --&gt; A3[Click&lt;br/&gt;“Start the round”]:::driver
+  A3 --&gt; S2[PATCH …/status&lt;br/&gt;in_progress: own round?&lt;br/&gt;planned → in_progress?]:::system
+  S2 --&gt; A4[Collect and weigh&lt;br/&gt;the waste]:::driver
+  A4 --&gt; A5[Click “Complete the round”&lt;br/&gt;enter type · kg · sorted per line]:::driver
+  A5 --&gt; D2{Lines&lt;br/&gt;valid?}:::decision
+  D2 -- &quot;no (3a same type twice,&lt;br/&gt;3b kg ≤ 0)&quot; --&gt; S3[Show the error&lt;br/&gt;under the round]:::system
+  S3 --&gt; A5
+  D2 -- yes --&gt; S4[One transaction:&lt;br/&gt;status completed&lt;br/&gt;+ collection_waste rows]:::system
+  S4 --&gt; S5[Round moves to “Done”&lt;br/&gt;with its total kg]:::system
+  S5 --&gt; D3{More rounds&lt;br/&gt;to do?}:::decision
+  S9 --&gt; D3
+  D3 -- yes --&gt; A2
+  D3 -- no --&gt; stop((( ))):::endN
 
   classDef driver fill:#ffffff,stroke:#1f2a24,stroke-width:1.5px,color:#1f2a24,rx:10,ry:10
   classDef system fill:#e3efe7,stroke:#2e5a40,stroke-width:1.5px,color:#1f2a24
@@ -239,8 +223,8 @@ flowchart TD
 <!-- ======================= PAGE 3 — SEQUENCE (Mermaid) ======================= -->
 <section class="page">
   <div class="top"><span>Waste &amp; Recycling Management · Member diagrams</span><span>Amadeo Berthelot · 3 / 3</span></div>
-  <h1>Sequence diagram — Record a collected waste line</h1>
-  <p class="sub">UC-B steps 3–4 · planned server flow (Express MVC pipeline + repository) · <code>POST /api/collections/:id/waste</code> → <code>INSERT INTO collection_waste</code></p>
+  <h1>Sequence diagram — Complete a collection round</h1>
+  <p class="sub">UC-B end of a round, as implemented · <code>PATCH /api/collections/:id/status</code> → <code>requireLogin</code> → controller → repository → one MySQL transaction (<code>UPDATE collection</code> + <code>collection_waste</code> rows)</p>
   <div class="body mm"><pre class="mermaid">---
 config:
   theme: base
@@ -263,43 +247,44 @@ config:
     noteBorderColor: &quot;#b9a646&quot;
   sequence:
     mirrorActors: false
-    messageMargin: 32
+    messageMargin: 22
 ---
 sequenceDiagram
   autonumber
   actor D as Driver
-  participant V as CollectionView&lt;br/&gt;(Vue page)
-  participant R as Express router
-  participant C as CollectionWaste&lt;br/&gt;Controller
-  participant Repo as CollectionWaste&lt;br/&gt;Repository
+  participant V as MyRoundView&lt;br/&gt;(Vue page)
+  participant MW as requireLogin&lt;br/&gt;(session + passport)
+  participant C as collection&lt;br/&gt;Controller
+  participant Repo as collection&lt;br/&gt;Repository
   participant DB as MySQL&lt;br/&gt;(recycling)
 
-  D-&gt;&gt;+V: choose waste type, kg, sorted&lt;br/&gt;and click &quot;Add line&quot;
-  V-&gt;&gt;V: validate() – type chosen, kg &gt; 0
-  V-&gt;&gt;+R: fetch POST /api/collections/7/waste&lt;br/&gt;(waste_type_id, quantity_kg, is_sorted)
-  R-&gt;&gt;+C: addWasteLine(req, res)
-  deactivate R
-  C-&gt;&gt;+Repo: await insertLine(7, line)
-  Repo-&gt;&gt;+DB: INSERT INTO collection_waste&lt;br/&gt;VALUES (?, ?, ?, ?)
-
-  alt insert succeeded
-    DB--&gt;&gt;Repo: affectedRows = 1
-    Repo--&gt;&gt;C: true
-    C--&gt;&gt;V: 201 Created + saved line (JSON)
-    V-&gt;&gt;V: push line, recompute total
-    V--&gt;&gt;D: new row and updated total shown
-  else duplicate key (collection_id, waste_type_id) – flow 3a
-    DB--&gt;&gt;Repo: error ER_DUP_ENTRY
-    Repo--&gt;&gt;C: throw DuplicateLineError
-    C--&gt;&gt;V: 409 Conflict + message
-    V--&gt;&gt;D: inline error &quot;already recorded,&lt;br/&gt;edit the existing line&quot;
+  D-&gt;&gt;+V: enter type, kg, sorted per line&lt;br/&gt;and click &quot;Confirm: round completed&quot;
+  V-&gt;&gt;+MW: fetch PATCH /api/collections/21/status&lt;br/&gt;{ status: &#x27;completed&#x27;, wastes: [...] } + cookie
+  alt no valid session
+    MW--&gt;&gt;V: 401 &quot;You must be logged in&quot;
+  else req.user = Marc Dupont (driver)
+    MW-&gt;&gt;+C: next()
+    deactivate MW
+    C-&gt;&gt;C: validateWastes() – type set, kg &gt; 0, no duplicate
+    C-&gt;&gt;+Repo: findById(21)
+    Repo-&gt;&gt;+DB: SELECT … JOIN collection_point, treatment_center
+    DB--&gt;&gt;-Repo: status in_progress, driver Marc Dupont
+    Repo--&gt;&gt;-C: collection
+    alt not his round / cancel by a driver
+      C--&gt;&gt;V: 403 &quot;This round is not assigned to you&quot;
+    else in_progress → completed allowed
+      C-&gt;&gt;+Repo: setStatus(21, &#x27;completed&#x27;, wastes)
+      Repo-&gt;&gt;+DB: BEGIN · UPDATE collection SET status&lt;br/&gt;DELETE + INSERT collection_waste · COMMIT
+      DB--&gt;&gt;-Repo: ok
+      Repo--&gt;&gt;-C: done
+      C--&gt;&gt;V: 200 + updated collection (JSON)
+      V--&gt;&gt;D: round moves to &quot;Done&quot; with its total kg
+    end
+    deactivate C
   end
-  deactivate DB
-  deactivate Repo
-  deactivate C
   deactivate V
 
-  Note over C,DB: The database refuses the duplicate itself:&lt;br/&gt;composite primary key of collection_waste
+  Note over Repo,DB: Any SQL error → ROLLBACK: neither the status&lt;br/&gt;nor the weights are saved (all or nothing)
 </pre></div>
   <div class="foot"><span>Source: docs/diagrams/src/amadeo_sequence.mmd (Mermaid, editable on mermaid.live) · solid arrow = call, dashed = return</span><span>ESSCA × EFREI Budapest — Fall 2026</span></div>
 </section>
