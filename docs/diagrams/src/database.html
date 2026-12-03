@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Database – Waste &amp; Recycling Management</title>
+<style>
+  @page { size: A4 landscape; margin: 0; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: Helvetica, Arial, sans-serif; color: #1f2a24; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .page { width: 297mm; height: 210mm; padding: 10mm 12mm; display: flex; flex-direction: column; page-break-after: always; overflow: hidden; }
+  .page:last-of-type { page-break-after: auto; }
+  .top { display: flex; justify-content: space-between; font-size: 9px; letter-spacing: .06em; text-transform: uppercase; color: #6b746e; border-bottom: 1px solid #d5d9d6; padding-bottom: 4px; }
+  h1 { margin: 8px 0 2px; font-size: 20px; }
+  .sub { margin: 0 0 8px; font-size: 11px; color: #4d5650; }
+  .body { flex: 1; min-height: 0; }
+  .foot { font-size: 9px; color: #6b746e; border-top: 1px solid #d5d9d6; padding-top: 4px; display: flex; justify-content: space-between; }
+  code { font-family: 'Courier New', monospace; font-size: .95em; }
+  .grid { display: grid; grid-template-columns: 1.85fr 1fr; gap: 14px; height: 100%; }
+  .fig { min-height: 0; display: flex; align-items: center; justify-content: center; }
+  .fig svg { width: 100%; height: 100%; }
+  .text { font-size: 9.4px; line-height: 1.38; display: flex; flex-direction: column; gap: 6px; }
+  .text h3 { margin: 0 0 2px; font-size: 11.5px; }
+  .text p { margin: 0; }
+  .text ul { margin: 0; padding-left: 15px; }
+  .text li { margin: 1px 0; }
+  .stack { display: flex; flex-direction: column; gap: 6px; height: 100%; }
+  .stack .fig { flex: 1; }
+  .cols { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; font-size: 9.2px; line-height: 1.36; }
+  .cols h3 { margin: 0 0 2px; font-size: 11px; }
+  .cols p, .cols ul { margin: 0; }
+  .cols ul { padding-left: 14px; }
+  table.n { border-collapse: collapse; font-size: 9px; }
+  table.n td { padding: 0 6px 0 0; }
+  /* SVG */
+  .box { fill: #ffffff; stroke: #1f2a24; stroke-width: 1.3; }
+  .ent .box { fill: #f4f8f5; }
+  .assoc .box { fill: #fff8e3; stroke-dasharray: 0; }
+  .sep { stroke: #1f2a24; stroke-width: 1; }
+  .hd { font-size: 13px; font-weight: bold; text-anchor: middle; fill: #1f2a24; }
+  .at { font-size: 11px; fill: #1f2a24; }
+  .at.pk { font-weight: bold; text-decoration: underline; }
+  .rel { fill: none; stroke: #1f2a24; stroke-width: 1.3; }
+  .rel.byname, .fk.byname { stroke-dasharray: 2 3; }
+  .assocline { fill: none; stroke: #1f2a24; stroke-width: 1.2; stroke-dasharray: 6 4; }
+  .m { font-size: 11px; font-weight: bold; fill: #1f2a24; }
+  .m.small { font-size: 9.5px; font-weight: normal; fill: #4d5650; }
+  .verb { font-size: 11px; font-style: italic; fill: #2c4a6e; }
+  .arrow { font-size: 9px; fill: #2c4a6e; }
+  .tb { fill: #fff; stroke: #1f2a24; stroke-width: 1.2; }
+  .th { fill: #dfe9f5; stroke: #1f2a24; stroke-width: 1.2; }
+  .tn { font-size: 12.5px; font-weight: bold; fill: #1f2a24; font-family: 'Courier New', monospace; }
+  .key { font-size: 9px; font-weight: bold; fill: #8a3b12; }
+  .cn { font-size: 11px; fill: #1f2a24; font-family: 'Courier New', monospace; }
+  .cn.pkc { font-weight: bold; }
+  .ct { font-size: 10px; fill: #4d5650; }
+  .cnote { font-size: 9px; fill: #6b746e; }
+  .newrow { fill: #fff4d6; }
+  .fk { fill: none; stroke: #1f2a24; stroke-width: 1.2; }
+  .rule { font-size: 9px; fill: #8a3b12; }
+</style>
+</head>
+<body>
+
+<section class="page">
+  <div class="top"><span>Waste &amp; Recycling Management · Shared diagrams</span><span>Database · 1 / 2</span></div>
+  <h1>Conceptual view — entities and relationships</h1>
+  <p class="sub">The business objects of the application and how they are linked, before thinking about SQL types. Read a relationship in the direction of its little arrow, for example “a treatment center <i>receives</i> 0 or more collections”.</p>
+  <div class="body">
+    <div class="grid" style="grid-template-columns: 2.25fr 1fr">
+      <div class="fig"><svg viewBox="0 0 1000 565" role="img" aria-label="Conceptual entity relationship view" xmlns="http://www.w3.org/2000/svg"><defs><marker id="tri" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="11" markerHeight="11" orient="auto"><path d="M0,0 L11,6 L0,12 Z" fill="#fff" stroke="#1f2a24"/></marker></defs><g class="ent"><rect x="30" y="30" width="210" height="144" rx="5" class="box"/><path d="M30 56 H240" class="sep"/><text x="135.0" y="47" class="hd">Treatment center</text><text x="40" y="72" class="at pk">center_id  (identifier)</text><text x="40" y="88" class="at">name</text><text x="40" y="104" class="at">city</text><text x="40" y="120" class="at">address</text><text x="40" y="136" class="at">capacity_tons</text><text x="40" y="152" class="at">opening_date</text><text x="40" y="168" class="at">is_active</text></g><g class="ent"><rect x="30" y="340" width="210" height="144" rx="5" class="box"/><path d="M30 366 H240" class="sep"/><text x="135.0" y="357" class="hd">Collection point</text><text x="40" y="382" class="at pk">point_id  (identifier)</text><text x="40" y="398" class="at">name</text><text x="40" y="414" class="at">point_type</text><text x="40" y="430" class="at">address</text><text x="40" y="446" class="at">city</text><text x="40" y="462" class="at">latitude</text><text x="40" y="478" class="at">longitude</text></g><g class="ent"><rect x="400" y="175" width="230" height="128" rx="5" class="box"/><path d="M400 201 H630" class="sep"/><text x="515.0" y="192" class="hd">Collection</text><text x="410" y="217" class="at pk">collection_id  (identifier)</text><text x="410" y="233" class="at">collection_date</text><text x="410" y="249" class="at">vehicle_plate</text><text x="410" y="265" class="at">driver_name</text><text x="410" y="281" class="at">status</text><text x="410" y="297" class="at">problem_note</text></g><g class="ent"><rect x="790" y="175" width="190" height="128" rx="5" class="box"/><path d="M790 201 H980" class="sep"/><text x="885.0" y="192" class="hd">Waste type</text><text x="800" y="217" class="at pk">waste_type_id  (identifier)</text><text x="800" y="233" class="at">label</text><text x="800" y="249" class="at">category</text><text x="800" y="265" class="at">is_recyclable</text><text x="800" y="281" class="at">price_per_ton</text><text x="800" y="297" class="at">color_code</text></g><g class="ent assoc"><rect x="612" y="395" width="200" height="64" rx="5" class="box"/><path d="M612 421 H812" class="sep"/><text x="712.0" y="412" class="hd">Collection waste</text><text x="622" y="437" class="at">quantity_kg</text><text x="622" y="453" class="at">is_sorted</text></g><g class="ent"><rect x="330" y="395" width="210" height="160" rx="5" class="box"/><path d="M330 421 H540" class="sep"/><text x="435.0" y="412" class="hd">App user</text><text x="340" y="437" class="at pk">user_id  (identifier)</text><text x="340" y="453" class="at">username</text><text x="340" y="469" class="at">email</text><text x="340" y="485" class="at">password_hash</text><text x="340" y="501" class="at">full_name</text><text x="340" y="517" class="at">role</text><text x="340" y="533" class="at">is_active</text><text x="340" y="549" class="at">created_at</text></g><path d="M135 174 V340" class="rel"/><text x="143" y="190" class="m" text-anchor="start">0..1</text><text x="143" y="332" class="m" text-anchor="start">0..*</text><text x="127" y="262" class="verb" text-anchor="end">serves</text><text x="127" y="276" class="arrow" text-anchor="end">▼</text><path d="M240 90 H515 V175" class="rel"/><text x="250" y="84" class="m" text-anchor="start">1</text><text x="523" y="168" class="m" text-anchor="start">0..*</text><text x="390" y="84" class="verb" text-anchor="middle">receives ▶</text><path d="M240 420 H300 V255 H400" class="rel"/><text x="250" y="414" class="m" text-anchor="start">1</text><text x="392" y="249" class="m" text-anchor="end">0..*</text><text x="292" y="318" class="verb" text-anchor="end">is emptied by ▲</text><path d="M630 245 H790" class="rel"/><text x="638" y="239" class="m" text-anchor="start">0..*</text><text x="782" y="239" class="m" text-anchor="end">0..*</text><text x="710" y="239" class="verb" text-anchor="middle">contains ▶</text><path d="M712 245 V395" class="assocline"/><path d="M435 395 V303" class="rel byname"/><text x="443" y="388" class="m" text-anchor="start">0..1</text><text x="443" y="318" class="m" text-anchor="start">0..*</text><text x="427" y="352" class="verb" text-anchor="end">drives ▲</text><text x="427" y="366" class="m small" text-anchor="end">(by full_name)</text></svg></div>
+      <div class="text">
+        <div>
+          <h3>Entities</h3>
+          <ul>
+            <li><b>Treatment center</b>: a plant that receives and sorts the waste. It can be closed (<code>is_active</code>).</li>
+            <li><b>Collection point</b>: a place where waste is picked up (street bin, drop-off center, container, business).</li>
+            <li><b>Collection</b>: one pickup of one point on one date, by a driver and a vehicle, with a status (planned, in progress, completed, cancelled). <code>problem_note</code> says why a driver cancelled it.</li>
+            <li><b>Waste type</b>: a kind of waste (category, recyclable or not, price per ton).</li>
+            <li><b>App user</b>: an account that can log in, a driver or a manager.</li>
+          </ul>
+        </div>
+        <div>
+          <h3>Relationships and multiplicities</h3>
+          <ul>
+            <li>A treatment center <i>serves</i> 0..* collection points. A point is linked to <b>0 or 1</b> center: when the center is deleted, the point stays without one.</li>
+            <li>A treatment center <i>receives</i> 0..* collections. A collection goes to exactly <b>1</b> center.</li>
+            <li>A collection point <i>is emptied by</i> 0..* collections. A collection is at exactly <b>1</b> point.</li>
+            <li>A collection <i>contains</i> 0..* waste types, and a waste type is found in 0..* collections. This many-to-many link has its own data (<code>quantity_kg</code>, <code>is_sorted</code>), so it is an <b>association class</b>: <i>Collection waste</i>. It becomes the table <code>collection_waste</code>.</li>
+            <li>An app user <i>drives</i> 0..* collections. The link is made by name (<code>collection.driver_name = app_user.full_name</code>), not by a foreign key, because the collections were created before the accounts. A later version would replace it with a <code>driver_id</code> foreign key.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>Source: docs/diagrams/src/database.html (inline SVG) · underlined = identifier · dotted line = link by name, no foreign key</span><span>ESSCA × EFREI Budapest — Fall 2026</span></div>
+</section>
+
+<section class="page">
+  <div class="top"><span>Waste &amp; Recycling Management · Shared diagrams</span><span>Database · 2 / 2</span></div>
+  <h1>Table structure — MySQL database <code>recycling</code></h1>
+  <p class="sub">The 6 tables created by <code>data/recycling.sql</code> (drop, create, insert), with every column, its type and its constraints. <b>PK</b> primary key · <b>FK</b> foreign key · <b>UK</b> unique · <b>NN</b> not null (= default value) · <span style="background:#fff4d6;padding:0 3px">yellow</span>: column added for the driver round (Report a problem).</p>
+  <div class="body">
+    <div class="stack">
+      <div class="fig"><svg viewBox="0 0 1230 525" role="img" aria-label="Table structure of the recycling database" xmlns="http://www.w3.org/2000/svg"><g class="tbl"><rect x="20" y="20" width="330" height="146" rx="4" class="tb"/><path d="M20 43 H350" class="sep"/><rect x="20" y="20" width="330" height="23" rx="4" class="th"/><text x="30" y="36" class="tn">treatment_center</text><text x="28" y="57.5" class="key">PK</text><text x="72" y="57.5" class="cn pkc">center_id</text><text x="188" y="57.5" class="ct">INT auto</text><text x="342" y="57.5" class="cnote" text-anchor="end">NN</text><text x="72" y="74.5" class="cn">name</text><text x="188" y="74.5" class="ct">VARCHAR(100)</text><text x="342" y="74.5" class="cnote" text-anchor="end">NN</text><text x="72" y="91.5" class="cn">city</text><text x="188" y="91.5" class="ct">VARCHAR(100)</text><text x="342" y="91.5" class="cnote" text-anchor="end">NN</text><text x="72" y="108.5" class="cn">address</text><text x="188" y="108.5" class="ct">VARCHAR(150)</text><text x="342" y="108.5" class="cnote" text-anchor="end">null</text><text x="72" y="125.5" class="cn">capacity_tons</text><text x="188" y="125.5" class="ct">DECIMAL(10,2)</text><text x="342" y="125.5" class="cnote" text-anchor="end">NN = 0</text><text x="72" y="142.5" class="cn">opening_date</text><text x="188" y="142.5" class="ct">DATE</text><text x="342" y="142.5" class="cnote" text-anchor="end">null</text><text x="72" y="159.5" class="cn">is_active</text><text x="188" y="159.5" class="ct">BOOLEAN</text><text x="342" y="159.5" class="cnote" text-anchor="end">NN = TRUE</text></g><g class="tbl"><rect x="20" y="320" width="330" height="163" rx="4" class="tb"/><path d="M20 343 H350" class="sep"/><rect x="20" y="320" width="330" height="23" rx="4" class="th"/><text x="30" y="336" class="tn">collection_point</text><text x="28" y="357.5" class="key">PK</text><text x="72" y="357.5" class="cn pkc">point_id</text><text x="188" y="357.5" class="ct">INT auto</text><text x="342" y="357.5" class="cnote" text-anchor="end">NN</text><text x="72" y="374.5" class="cn">name</text><text x="188" y="374.5" class="ct">VARCHAR(100)</text><text x="342" y="374.5" class="cnote" text-anchor="end">NN</text><text x="72" y="391.5" class="cn">point_type</text><text x="188" y="391.5" class="ct">ENUM (4 values)</text><text x="342" y="391.5" class="cnote" text-anchor="end">NN</text><text x="72" y="408.5" class="cn">address</text><text x="188" y="408.5" class="ct">VARCHAR(150)</text><text x="342" y="408.5" class="cnote" text-anchor="end">null</text><text x="72" y="425.5" class="cn">city</text><text x="188" y="425.5" class="ct">VARCHAR(80)</text><text x="342" y="425.5" class="cnote" text-anchor="end">NN</text><text x="72" y="442.5" class="cn">latitude</text><text x="188" y="442.5" class="ct">DECIMAL(9,6)</text><text x="342" y="442.5" class="cnote" text-anchor="end">null</text><text x="72" y="459.5" class="cn">longitude</text><text x="188" y="459.5" class="ct">DECIMAL(9,6)</text><text x="342" y="459.5" class="cnote" text-anchor="end">null</text><text x="28" y="476.5" class="key">FK</text><text x="72" y="476.5" class="cn">center_id</text><text x="188" y="476.5" class="ct">INT</text><text x="342" y="476.5" class="cnote" text-anchor="end">null</text></g><g class="tbl"><rect x="410" y="175" width="330" height="163" rx="4" class="tb"/><path d="M410 198 H740" class="sep"/><rect x="410" y="175" width="330" height="23" rx="4" class="th"/><text x="420" y="191" class="tn">collection</text><text x="418" y="212.5" class="key">PK</text><text x="462" y="212.5" class="cn pkc">collection_id</text><text x="578" y="212.5" class="ct">INT auto</text><text x="732" y="212.5" class="cnote" text-anchor="end">NN</text><text x="418" y="229.5" class="key">FK</text><text x="462" y="229.5" class="cn">point_id</text><text x="578" y="229.5" class="ct">INT</text><text x="732" y="229.5" class="cnote" text-anchor="end">NN</text><text x="418" y="246.5" class="key">FK</text><text x="462" y="246.5" class="cn">center_id</text><text x="578" y="246.5" class="ct">INT</text><text x="732" y="246.5" class="cnote" text-anchor="end">NN</text><text x="462" y="263.5" class="cn">collection_date</text><text x="578" y="263.5" class="ct">DATE</text><text x="732" y="263.5" class="cnote" text-anchor="end">NN</text><text x="462" y="280.5" class="cn">vehicle_plate</text><text x="578" y="280.5" class="ct">VARCHAR(15)</text><text x="732" y="280.5" class="cnote" text-anchor="end">null</text><text x="462" y="297.5" class="cn">driver_name</text><text x="578" y="297.5" class="ct">VARCHAR(100)</text><text x="732" y="297.5" class="cnote" text-anchor="end">null</text><text x="462" y="314.5" class="cn">status</text><text x="578" y="314.5" class="ct">ENUM (4 values)</text><text x="732" y="314.5" class="cnote" text-anchor="end">NN = planned</text><rect x="411" y="319" width="328" height="17" class="newrow"/><text x="462" y="331.5" class="cn">problem_note</text><text x="578" y="331.5" class="ct">VARCHAR(255)</text><text x="732" y="331.5" class="cnote" text-anchor="end">null</text></g><g class="tbl"><rect x="800" y="215" width="330" height="95" rx="4" class="tb"/><path d="M800 238 H1130" class="sep"/><rect x="800" y="215" width="330" height="23" rx="4" class="th"/><text x="810" y="231" class="tn">collection_waste</text><text x="808" y="252.5" class="key">PK FK</text><text x="852" y="252.5" class="cn pkc">collection_id</text><text x="968" y="252.5" class="ct">INT</text><text x="1122" y="252.5" class="cnote" text-anchor="end">NN</text><text x="808" y="269.5" class="key">PK FK</text><text x="852" y="269.5" class="cn pkc">waste_type_id</text><text x="968" y="269.5" class="ct">INT</text><text x="1122" y="269.5" class="cnote" text-anchor="end">NN</text><text x="852" y="286.5" class="cn">quantity_kg</text><text x="968" y="286.5" class="ct">DECIMAL(10,2)</text><text x="1122" y="286.5" class="cnote" text-anchor="end">NN</text><text x="852" y="303.5" class="cn">is_sorted</text><text x="968" y="303.5" class="ct">BOOLEAN</text><text x="1122" y="303.5" class="cnote" text-anchor="end">NN = TRUE</text></g><g class="tbl"><rect x="800" y="20" width="330" height="129" rx="4" class="tb"/><path d="M800 43 H1130" class="sep"/><rect x="800" y="20" width="330" height="23" rx="4" class="th"/><text x="810" y="36" class="tn">waste_type</text><text x="808" y="57.5" class="key">PK</text><text x="852" y="57.5" class="cn pkc">waste_type_id</text><text x="968" y="57.5" class="ct">INT auto</text><text x="1122" y="57.5" class="cnote" text-anchor="end">NN</text><text x="852" y="74.5" class="cn">label</text><text x="968" y="74.5" class="ct">VARCHAR(80)</text><text x="1122" y="74.5" class="cnote" text-anchor="end">NN</text><text x="852" y="91.5" class="cn">category</text><text x="968" y="91.5" class="ct">ENUM (10 values)</text><text x="1122" y="91.5" class="cnote" text-anchor="end">NN</text><text x="852" y="108.5" class="cn">is_recyclable</text><text x="968" y="108.5" class="ct">BOOLEAN</text><text x="1122" y="108.5" class="cnote" text-anchor="end">NN = TRUE</text><text x="852" y="125.5" class="cn">price_per_ton</text><text x="968" y="125.5" class="ct">DECIMAL(8,2)</text><text x="1122" y="125.5" class="cnote" text-anchor="end">NN = 0</text><text x="852" y="142.5" class="cn">color_code</text><text x="968" y="142.5" class="ct">CHAR(7)</text><text x="1122" y="142.5" class="cnote" text-anchor="end">null</text></g><g class="tbl"><rect x="800" y="355" width="330" height="163" rx="4" class="tb"/><path d="M800 378 H1130" class="sep"/><rect x="800" y="355" width="330" height="23" rx="4" class="th"/><text x="810" y="371" class="tn">app_user</text><text x="808" y="392.5" class="key">PK</text><text x="852" y="392.5" class="cn pkc">user_id</text><text x="968" y="392.5" class="ct">INT auto</text><text x="1122" y="392.5" class="cnote" text-anchor="end">NN</text><text x="808" y="409.5" class="key">UK</text><text x="852" y="409.5" class="cn">username</text><text x="968" y="409.5" class="ct">VARCHAR(50)</text><text x="1122" y="409.5" class="cnote" text-anchor="end">NN</text><text x="808" y="426.5" class="key">UK</text><text x="852" y="426.5" class="cn">email</text><text x="968" y="426.5" class="ct">VARCHAR(120)</text><text x="1122" y="426.5" class="cnote" text-anchor="end">NN</text><text x="852" y="443.5" class="cn">password_hash</text><text x="968" y="443.5" class="ct">CHAR(60) bcrypt</text><text x="1122" y="443.5" class="cnote" text-anchor="end">NN</text><text x="852" y="460.5" class="cn">full_name</text><text x="968" y="460.5" class="ct">VARCHAR(100)</text><text x="1122" y="460.5" class="cnote" text-anchor="end">NN</text><text x="852" y="477.5" class="cn">role</text><text x="968" y="477.5" class="ct">ENUM (2 values)</text><text x="1122" y="477.5" class="cnote" text-anchor="end">NN = driver</text><text x="852" y="494.5" class="cn">is_active</text><text x="968" y="494.5" class="ct">BOOLEAN</text><text x="1122" y="494.5" class="cnote" text-anchor="end">NN = TRUE</text><text x="852" y="511.5" class="cn">created_at</text><text x="968" y="511.5" class="ct">DATE</text><text x="1122" y="511.5" class="cnote" text-anchor="end">NN</text></g><path d="M60 166 V320" class="fk"/><text x="68" y="182" class="m" text-anchor="start">0..1</text><text x="68" y="313" class="m" text-anchor="start">0..*</text><text x="68" y="248" class="rule" text-anchor="start">ON DELETE SET NULL</text><path d="M350 53.5 H520 V175" class="fk"/><text x="358" y="48.5" class="m" text-anchor="start">1</text><text x="528" y="168" class="m" text-anchor="start">0..*</text><text x="440" y="48.5" class="rule" text-anchor="middle">ON DELETE RESTRICT</text><path d="M350 353.5 H380 V225.5 H410" class="fk"/><text x="358" y="348.5" class="m" text-anchor="start">1</text><text x="402" y="220.5" class="m" text-anchor="end">0..*</text><text x="374" y="300" class="rule" text-anchor="end">CASCADE</text><path d="M740 208.5 H770 V248.5 H800" class="fk"/><text x="748" y="203.5" class="m" text-anchor="start">1</text><text x="792" y="243.5" class="m" text-anchor="end">0..*</text><text x="785" y="200" class="rule" text-anchor="middle">CASCADE</text><path d="M1130 53.5 H1160 V265.5 H1130" class="fk"/><text x="1168" y="57.5" class="m" text-anchor="start">1</text><text x="1168" y="269.5" class="m" text-anchor="start">0..*</text><text x="1168" y="175" class="rule vert" text-anchor="start">RESTRICT</text><path d="M740 293.5 H770 V456.5 H800" class="fk byname"/><text x="748" y="288.5" class="m" text-anchor="start">0..*</text><text x="792" y="451.5" class="m" text-anchor="end">0..1</text><text x="764" y="400" class="rule" text-anchor="end">by name, no FK</text></svg></div>
+      <div class="cols">
+        <div>
+          <h3>Keys</h3>
+          <p>Each table has an <code>INT AUTO_INCREMENT</code> primary key, except <code>collection_waste</code>: its key is the pair (<code>collection_id</code>, <code>waste_type_id</code>), so one collection cannot list the same waste type twice. <code>username</code> and <code>email</code> are unique for the login.</p>
+        </div>
+        <div>
+          <h3>What happens on delete</h3>
+          <ul>
+            <li>Delete a center: its points keep living with <code>center_id = NULL</code> (SET NULL), but it is refused if collections use it (RESTRICT).</li>
+            <li>Delete a point or a collection: their collections and waste lines go too (CASCADE).</li>
+            <li>A waste type used in a collection cannot be deleted (RESTRICT).</li>
+          </ul>
+        </div>
+        <div>
+          <h3>Logic outside the tables</h3>
+          <p>4 SQL views feed the statistics page with JOIN + GROUP BY: <code>v_waste_by_type</code>, <code>v_center_load</code>, <code>v_recycling_rate</code>, <code>v_monthly_collections</code>. Passwords are stored as bcrypt hashes (60 characters), never in clear.</p>
+        </div>
+        <div>
+          <h3>Test data</h3>
+          <table class="n">
+            <tr><td><code>treatment_center</code></td><td>10 rows</td></tr>
+            <tr><td><code>waste_type</code></td><td>10 rows</td></tr>
+            <tr><td><code>collection_point</code></td><td>10 rows</td></tr>
+            <tr><td><code>collection</code></td><td>24 rows</td></tr>
+            <tr><td><code>collection_waste</code></td><td>29 rows</td></tr>
+            <tr><td><code>app_user</code></td><td>11 rows</td></tr>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>Source: docs/diagrams/src/database.html (inline SVG) · script: data/recycling.sql</span><span>ESSCA × EFREI Budapest — Fall 2026</span></div>
+</section>
+
+</body>
+</html>
