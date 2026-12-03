@@ -12,11 +12,12 @@ A database and web application to manage household waste collection and recyclin
 - `data/` – MySQL script (`recycling.sql`: drop + create + insert), fake JSON data (one file per table) and the ER / table diagrams (`recycling_diagrams.pdf`)
 - `docs/project_documents.pdf` – all documents in one PDF (use case diagrams, database diagrams, Gantt, member diagrams, component diagrams, class diagram)
 - `docs/diagrams/` – each diagram on its own (rebuild the global PDF with `python3 docs/build_documents.py`)
-- `webapp_clientside/` – Vue.js frontend (pages: waste types, collection points, collections, treatment centers)
+- `webapp_clientside/` – Vue.js frontend (see *Pages* below)
 - `webapp_serverside/` – Node.js / Express server (REST API on top of the MySQL database)
   - `server.js` – entry point, mounts the routes
-  - `utils/db.js` – MySQL connection pool (`mysql2/promise`)
-  - `repositories/` – SQL queries, one file per table
+  - `utils/db.js` – MySQL connection pool (`mysql2/promise`), `utils/sqlErrors.js` – MySQL errors → 400 / 409
+  - `utils/passport.js` – login check (bcrypt), `middleware/auth.js` – `requireLogin` / `requireRole`
+  - `repositories/` – SQL queries, one file per table (+ `statsRepository` on the SQL views)
   - `controllers/` – Express routes, one file per entity
 
 ## Database
@@ -24,7 +25,11 @@ A database and web application to manage household waste collection and recyclin
 mysql -u root -p < data/recycling.sql
 ```
 Test accounts (table `app_user`): every account uses the password `password123` (stored as a bcrypt hash).
-Managers: `jvenot`, `aberthelot`, `hdaccache` – drivers: `mdupont`, `cvasseur`, ...
+Managers: `jvenot`, `aberthelot`, `hdaccache` – drivers: `mdupont`, `cvasseur`, `kbenali`, ...
+`mdupont` (Marc Dupont) has two planned rounds on 3 December 2026 to try the driver round.
+
+The end of the script creates 4 views used by the Statistics page (JOIN + GROUP BY):
+`v_waste_by_type`, `v_center_load`, `v_recycling_rate`, `v_monthly_collections`.
 
 ## Run the server
 ```
@@ -35,15 +40,25 @@ npm start
 ```
 Check: http://localhost:9000/static/ping.txt and http://localhost:9000/api/treatment-centers
 
-REST API (JSON):
-| Resource | Routes |
-|---|---|
-| `/api/treatment-centers` | `GET /`, `GET /:id`, `GET /:id/collection-points`, `POST /`, `PUT /:id`, `DELETE /:id` |
-| `/api/collection-points` | `GET /`, `GET /:id`, `GET /:id/collections`, `POST /`, `PUT /:id`, `DELETE /:id` |
-| `/api/auth` | `POST /login` (body `{ username, password }`), `POST /logout`, `GET /me` |
+REST API (JSON). *Public* = visitors too, *login* = any logged-in user, *manager* = role `manager`:
 
-Errors come back as `{ "error": "..." }`: 400 invalid data, 404 unknown id, 409 delete refused by a foreign key
-(e.g. a treatment center that still has collections).
+| Resource | Route | Who |
+|---|---|---|
+| `/api/auth` | `POST /login` (body `{ username, password }`), `POST /logout`, `GET /me` | public |
+| `/api/treatment-centers` | `GET /`, `GET /:id`, `GET /:id/collection-points` | public |
+| | `POST /`, `PUT /:id`, `DELETE /:id` | manager |
+| `/api/collection-points` | `GET /`, `GET /:id`, `GET /:id/collections` | public |
+| | `POST /`, `PUT /:id`, `DELETE /:id` | manager |
+| `/api/waste-types` | `GET /`, `GET /:id` | public |
+| | `POST /`, `PUT /:id`, `DELETE /:id` | manager |
+| `/api/collections` | `GET /`, `GET /:id` (with its waste lines) | public |
+| | `POST /`, `PUT /:id`, `DELETE /:id` (collection + waste lines in one transaction) | manager |
+| | `GET /mine` – rounds of the logged-in driver | login |
+| | `PATCH /:id/status` (body `{ status, wastes? }`) – driver round | login (own rounds; cancel = manager) |
+| `/api/stats` | `GET /waste-by-type`, `/center-load`, `/recycling-rate`, `/monthly` (optional filters) | public |
+
+Errors come back as `{ "error": "..." }`: 400 invalid data, 401 not logged in, 403 wrong role or not your round,
+404 unknown id, 409 delete refused by a foreign key (e.g. a treatment center that still has collections).
 
 ### Authentication and roles
 - Login with Passport (`passport-local`): the password is checked with `bcrypt.compare` against `app_user.password_hash`.
@@ -53,6 +68,8 @@ Errors come back as `{ "error": "..." }`: 400 invalid data, 404 unknown id, 409 
   Not logged in → **401**, logged in without the right role → **403**.
 - Frontend: `services/auth.js` keeps the logged-in user; the navbar shows it, New/Edit/Delete buttons
   are hidden for visitors and drivers, and the router sends `.../new` and `.../edit` pages to `/login`.
+- Driver round: a driver starts a planned round (`planned → in_progress`) and completes it with the weighed
+  waste (`→ completed`); only a manager can cancel a round.
 
 ## Run the frontend
 ```
@@ -61,4 +78,13 @@ npm install
 cp .env.example .env     # VUE_APP_API_URL = address of the server
 npm run serve
 ```
-The treatment centers and collection points pages (lists, datasheets, new/edit forms, delete) use the server (MySQL). The waste types and collections pages still use the JSON files of `data/`.
+Every page reads and writes through the server (MySQL); the JSON files of `data/` are no longer used by the app.
+
+## Pages
+| Page | Route | Who |
+|---|---|---|
+| Waste types, collection points, collections, treatment centers | `/waste-types`, `/collection-points`, `/collections`, `/treatment-centers` + `/:id` datasheets | everyone |
+| New / edit forms | `.../new`, `.../:id/edit` | manager |
+| Statistics (SQL views) | `/stats` | everyone |
+| My round (start / complete my collection rounds) | `/my-round` | logged-in driver |
+| Login / logout | `/login`, `/logout` | everyone |
