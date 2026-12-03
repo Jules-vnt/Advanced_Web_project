@@ -30,7 +30,7 @@ Managers: `jvenot`, `aberthelot`, `hdaccache` – drivers: `mdupont`, `cvasseur`
 ```
 cd webapp_serverside
 npm install
-cp .env.example .env     # then put your MySQL user and password in .env
+cp .env.example .env     # then put your MySQL user/password and a SESSION_SECRET in .env
 npm start
 ```
 Check: http://localhost:9000/static/ping.txt and http://localhost:9000/api/treatment-centers
@@ -40,9 +40,19 @@ REST API (JSON):
 |---|---|
 | `/api/treatment-centers` | `GET /`, `GET /:id`, `GET /:id/collection-points`, `POST /`, `PUT /:id`, `DELETE /:id` |
 | `/api/collection-points` | `GET /`, `GET /:id`, `GET /:id/collections`, `POST /`, `PUT /:id`, `DELETE /:id` |
+| `/api/auth` | `POST /login` (body `{ username, password }`), `POST /logout`, `GET /me` |
 
 Errors come back as `{ "error": "..." }`: 400 invalid data, 404 unknown id, 409 delete refused by a foreign key
 (e.g. a treatment center that still has collections).
+
+### Authentication and roles
+- Login with Passport (`passport-local`): the password is checked with `bcrypt.compare` against `app_user.password_hash`.
+  The session (`express-session`, cookie `connect.sid`, httpOnly) keeps only the `user_id`.
+- Authorization (`middleware/auth.js`): every `GET` is public (visitors need no account);
+  `POST` / `PUT` / `DELETE` need a **manager** (`requireRole('manager')`).
+  Not logged in → **401**, logged in without the right role → **403**.
+- Frontend: `services/auth.js` keeps the logged-in user; the navbar shows it, New/Edit/Delete buttons
+  are hidden for visitors and drivers, and the router sends `.../new` and `.../edit` pages to `/login`.
 
 ## Run the frontend
 ```

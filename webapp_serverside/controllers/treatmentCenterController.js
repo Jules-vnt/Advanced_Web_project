@@ -3,6 +3,7 @@ const express = require('express')
 const treatmentCenterRepository = require('../repositories/treatmentCenterRepository')
 const collectionPointRepository = require('../repositories/collectionPointRepository')
 const { sendDbError } = require('../utils/sqlErrors')
+const { requireRole } = require('../middleware/auth')
 
 const router = express.Router()
 
@@ -48,7 +49,7 @@ router.get('/:id/collection-points', async (req, res) => {
 })
 
 // POST /api/treatment-centers
-router.post('/', async (req, res) => {
+router.post('/', requireRole('manager'), async (req, res) => {
   const error = validate(req.body)
   if (error) {
     return res.status(400).json({ error })
@@ -62,7 +63,7 @@ router.post('/', async (req, res) => {
 })
 
 // PUT /api/treatment-centers/:id
-router.put('/:id', async (req, res) => {
+router.put('/:id', requireRole('manager'), async (req, res) => {
   const error = validate(req.body)
   if (error) {
     return res.status(400).json({ error })
@@ -80,7 +81,7 @@ router.put('/:id', async (req, res) => {
 
 // DELETE /api/treatment-centers/:id
 // Its collection points are kept (center_id set to NULL); refused (409) while collections use it.
-router.delete('/:id', async (req, res) => {
+router.delete('/:id', requireRole('manager'), async (req, res) => {
   try {
     const deleted = await treatmentCenterRepository.remove(req.params.id)
     if (!deleted) {

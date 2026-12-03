@@ -26,7 +26,7 @@
             </select>
           </label>
 
-          <router-link to="/collection-points/new" class="btn-brand">
+          <router-link v-if="canEdit" to="/collection-points/new" class="btn-brand">
             <i class="bi bi-plus-lg" aria-hidden="true"></i> New collection point
           </router-link>
         </div>
@@ -106,6 +106,7 @@
 import sections from '@/sections'
 import PageHeader from '@/components/PageHeader.vue'
 import ItemActions from '@/components/ItemActions.vue'
+import { isManager } from '@/services/auth'
 import pointTypes from '@/enums/pointTypes'
 // Data comes from MySQL through the server (GET /api/collection-points).
 // center_name is added by a LEFT JOIN on treatment_center.
@@ -125,6 +126,10 @@ export default {
     }
   },
   computed: {
+    // "New" button: managers only
+    canEdit() {
+      return isManager()
+    },
     filteredPoints() {
       if (!this.typeFilter) return this.points
       return this.points.filter((p) => p.point_type === this.typeFilter)

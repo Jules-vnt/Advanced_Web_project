@@ -10,7 +10,7 @@
     <div class="container pb-5">
       <div class="list-toolbar">
         <p class="text-muted mb-0">{{ wasteTypes.length }} waste types in the database.</p>
-        <router-link to="/waste-types/new" class="btn-brand">
+        <router-link v-if="canEdit" to="/waste-types/new" class="btn-brand">
           <i class="bi bi-plus-lg" aria-hidden="true"></i> New waste type
         </router-link>
       </div>
@@ -60,6 +60,7 @@
 import sections from '@/sections'
 import PageHeader from '@/components/PageHeader.vue'
 import ItemActions from '@/components/ItemActions.vue'
+import { isManager } from '@/services/auth'
 import wasteCategories from '@/enums/wasteCategories'
 // Fake JSON data: same field names as the waste_type table in recycling.sql
 import wasteTypesData from '../../../data/waste_types.json'
@@ -67,6 +68,12 @@ import wasteTypesData from '../../../data/waste_types.json'
 export default {
   name: 'WasteTypesView',
   components: { PageHeader, ItemActions },
+  computed: {
+    // "New" button: managers only
+    canEdit() {
+      return isManager()
+    }
+  },
   data() {
     return {
       section: sections.find((s) => s.name === 'waste-types'),
