@@ -7,6 +7,8 @@ const passport = require('./utils/passport')
 const authController = require('./controllers/authController')
 const treatmentCenterController = require('./controllers/treatmentCenterController')
 const collectionPointController = require('./controllers/collectionPointController')
+const wasteTypeController = require('./controllers/wasteTypeController')
+const collectionController = require('./controllers/collectionController')
 
 // The session cookie is signed with this secret: refuse to start without it
 if (!process.env.SESSION_SECRET) {
@@ -44,6 +46,8 @@ app.use('/static', express.static(__dirname + '/static'))
 app.use('/api/auth', authController)
 app.use('/api/treatment-centers', treatmentCenterController)
 app.use('/api/collection-points', collectionPointController)
+app.use('/api/waste-types', wasteTypeController)
+app.use('/api/collections', collectionController)
 
 app.listen(process.env.PORT, () => {
   console.log(`Server listening on http://localhost:${process.env.PORT}`)

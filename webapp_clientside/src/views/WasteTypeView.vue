@@ -1,7 +1,7 @@
 <template>
   <div>
     <PageHeader
-      :title="wasteType ? wasteType.label : 'Waste type not found'"
+      :title="wasteType ? wasteType.label : loading ? 'Waste type' : 'Waste type not found'"
       description="Datasheet of a waste type."
       :image="section.image"
       :image-alt="section.imageAlt"
@@ -12,7 +12,17 @@
         <i class="bi bi-arrow-left" aria-hidden="true"></i> All waste types
       </router-link>
 
-      <div v-if="wasteType" class="sheet" :style="{ '--bin': wasteType.color_code }">
+      <div v-if="loading" class="text-center text-muted py-5">
+        <div class="spinner-border" role="status" aria-hidden="true"></div>
+        <p class="mt-2 mb-0">Loading the waste type...</p>
+      </div>
+
+      <div v-else-if="error" class="alert alert-danger" role="alert">
+        <i class="bi bi-exclamation-triangle" aria-hidden="true"></i>
+        Could not load the waste type: {{ error }}
+      </div>
+
+      <div v-else-if="wasteType" class="sheet" :style="{ '--bin': wasteType.color_code }">
         <div class="sheet-band">
           <i :class="['bi', icons[wasteType.category] || 'bi-trash3']" aria-hidden="true"></i>
           <span>{{ wasteType.category }}</span>
@@ -46,8 +56,8 @@
         <section class="sheet-section">
           <h2>Collected so far</h2>
           <p class="mb-0">
-            {{ formatKg(totalKg) }} in {{ lines.length }} collection rounds
-            <span class="text-muted">({{ formatKg(sortedKg) }} sorted)</span>
+            {{ formatKg(wasteType.total_kg) }} in {{ wasteType.collection_count }} collection rounds
+            <span class="text-muted">({{ formatKg(wasteType.sorted_kg) }} sorted)</span>
           </p>
         </section>
       </div>
@@ -62,9 +72,9 @@ import sections from '@/sections'
 import PageHeader from '@/components/PageHeader.vue'
 import ItemActions from '@/components/ItemActions.vue'
 import wasteCategories from '@/enums/wasteCategories'
-// Fake JSON data: same field names as the waste_type and collection_waste tables
-import wasteTypesData from '../../../data/waste_types.json'
-import wasteLinesData from '../../../data/waste_collection.json'
+// Data comes from MySQL through the server (GET /api/waste-types/:id).
+// total_kg, sorted_kg and collection_count are computed by the SQL query on collection_waste.
+import { wasteTypesApi } from '@/services/api'
 
 export default {
   name: 'WasteTypeView',
@@ -73,24 +83,26 @@ export default {
     return {
       section: sections.find((s) => s.name === 'waste-types'),
       wasteType: null,
-      lines: [],
-      icons: wasteCategories
-    }
-  },
-  computed: {
-    totalKg() {
-      return this.lines.reduce((sum, l) => sum + l.quantity_kg, 0)
-    },
-    sortedKg() {
-      return this.lines.filter((l) => l.is_sorted).reduce((sum, l) => sum + l.quantity_kg, 0)
+      icons: wasteCategories,
+      loading: true,
+      error: null
     }
   },
   methods: {
-    getData() {
-      // Later: replaced by a fetch() call to the server
-      const id = Number(this.$route.params.id)
-      this.wasteType = wasteTypesData.find((w) => w.waste_type_id === id) || null
-      this.lines = wasteLinesData.filter((l) => l.waste_type_id === id)
+    async getData() {
+      this.loading = true
+      this.error = null
+      try {
+        this.wasteType = await wasteTypesApi.getById(this.$route.params.id)
+      } catch (err) {
+        // 404: the "no waste type" message is shown instead of an error
+        if (err.status !== 404) {
+          this.error = err.message
+        }
+        this.wasteType = null
+      } finally {
+        this.loading = false
+      }
     },
     formatKg(kg) {
       return kg.toLocaleString('en-GB', { maximumFractionDigits: 1 }) + ' kg'
