@@ -76,12 +76,24 @@ router.get('/:id', async (req, res) => {
 
 // POST /api/collections
 // Body: the collection fields + wastes: [{ waste_type_id, quantity_kg, is_sorted }]
+// + force: true when the manager confirmed a driver who already has a round that day
 router.post('/', requireRole('manager'), async (req, res) => {
   const error = validate(req.body)
   if (error) {
     return res.status(400).json({ error })
   }
+  // Rule 5a: a new round cannot be planned in the past (an old one can still be edited with PUT).
+  // Both dates are 'YYYY-MM-DD' strings, so comparing the strings compares the dates.
+  if (req.body.collection_date < new Date().toISOString().slice(0, 10)) {
+    return res.status(400).json({ error: 'The date cannot be in the past' })
+  }
   try {
+    // Rule 5b: warn when the driver is already busy that day, unless the manager confirmed (force)
+    const { driver_name, collection_date, force } = req.body
+    if (driver_name && force !== true &&
+        await collectionRepository.isDriverBooked(driver_name, collection_date)) {
+      return res.status(409).json({ error: 'This driver already has a round that day' })
+    }
     const id = await collectionRepository.create(req.body)
     res.status(201).json(await collectionRepository.findById(id))
   } catch (err) {
