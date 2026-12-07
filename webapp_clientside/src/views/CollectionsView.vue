@@ -129,6 +129,7 @@ import PageHeader from '@/components/PageHeader.vue'
 import ItemActions from '@/components/ItemActions.vue'
 import { isManager } from '@/services/auth'
 import collectionStatuses from '@/enums/collectionStatuses'
+import { formatKg } from '@/utils/format'
 // Data comes from MySQL through the server (GET /api/collections).
 // point_name, center_name (JOIN), total_kg, sorted_kg (SUM) and the wastes list
 // of each collection are built by the SQL queries of collectionRepository.
@@ -181,9 +182,7 @@ export default {
     countByStatus(status) {
       return this.collections.filter((c) => c.status === status).length
     },
-    formatKg(kg) {
-      return kg.toLocaleString('en-GB', { maximumFractionDigits: 1 }) + ' kg'
-    },
+    formatKg,
     formatDate(iso) {
       return new Date(iso).toLocaleDateString('en-GB', {
         day: 'numeric',

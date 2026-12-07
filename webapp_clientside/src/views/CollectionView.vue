@@ -103,6 +103,7 @@ import sections from '@/sections'
 import PageHeader from '@/components/PageHeader.vue'
 import ItemActions from '@/components/ItemActions.vue'
 import collectionStatuses from '@/enums/collectionStatuses'
+import { formatKg } from '@/utils/format'
 // Data comes from MySQL through the server (GET /api/collections/:id).
 // The answer already contains point_name, center_name and the wastes list
 // (collection_waste JOIN waste_type).
@@ -141,9 +142,7 @@ export default {
         this.loading = false
       }
     },
-    formatKg(kg) {
-      return kg.toLocaleString('en-GB', { maximumFractionDigits: 1 }) + ' kg'
-    },
+    formatKg,
     formatDate(iso) {
       return new Date(iso).toLocaleDateString('en-GB', {
         weekday: 'long',

@@ -74,7 +74,7 @@
         </div>
         <div class="col-md-6">
           <label for="col-driver" class="form-label">Driver</label>
-          <input id="col-driver" v-model="form.driver_name" type="text" class="form-control" maxlength="100" />
+          <input id="col-driver" ref="driverInput" v-model="form.driver_name" type="text" class="form-control" maxlength="100" />
         </div>
 
         <!-- collection_waste rows of this collection -->
@@ -156,9 +156,12 @@ export default {
     activeCenters() {
       return this.centers.filter((c) => c.is_active || c.center_id === this.form.center_id)
     },
+    // The collection point chosen in the form (undefined while none is chosen)
+    selectedPoint() {
+      return this.points.find((p) => p.point_id === this.form.point_id)
+    },
     pointWithoutCenter() {
-      const point = this.points.find((p) => p.point_id === this.form.point_id)
-      return point != null && !point.center_id
+      return this.selectedPoint != null && !this.selectedPoint.center_id
     }
   },
   methods: {
@@ -221,7 +224,7 @@ export default {
     },
     // Rule 4a: when a point is chosen and no center yet, take the point's own center
     pointChanged() {
-      const point = this.points.find((p) => p.point_id === this.form.point_id)
+      const point = this.selectedPoint
       if (point && point.center_id && !this.form.center_id) {
         this.form.center_id = point.center_id
       }
@@ -250,7 +253,7 @@ export default {
     },
     chooseAnotherDriver() {
       this.driverWarning = null
-      document.getElementById('col-driver').focus()
+      this.$refs.driverInput.focus()
     }
   },
   created() {
