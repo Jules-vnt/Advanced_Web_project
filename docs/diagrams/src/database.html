@@ -57,39 +57,42 @@
   .newrow { fill: #fff4d6; }
   .fk { fill: none; stroke: #1f2a24; stroke-width: 1.2; }
   .rule { font-size: 9px; fill: #8a3b12; }
+  .dia { fill: #fff8e3; stroke: #1f2a24; stroke-width: 1.3; }
+  .byname .dia { stroke-dasharray: 3 3; }
+  .relg .verb { text-anchor: middle; }
+  .ov { fill: #fff; stroke: #1f2a24; stroke-width: 1; }
+  .al { stroke: #1f2a24; stroke-width: 1; }
+  .tname { font-size: 10.5px; font-style: italic; fill: #4d5650; text-anchor: middle; }
+  .text code { font-size: 9px; }
 </style>
 </head>
 <body>
 
 <section class="page">
   <div class="top"><span>Waste &amp; Recycling Management · Shared diagrams</span><span>Database · 1 / 2</span></div>
-  <h1>Conceptual view — entities and relationships</h1>
-  <p class="sub">The business objects of the application and how they are linked, before thinking about SQL types. Read a relationship in the direction of its little arrow, for example “a treatment center <i>receives</i> 0 or more collections”.</p>
-  <div class="body">
-    <div class="grid" style="grid-template-columns: 2.25fr 1fr">
-      <div class="fig"><svg viewBox="0 0 1000 565" role="img" aria-label="Conceptual entity relationship view" xmlns="http://www.w3.org/2000/svg"><defs><marker id="tri" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="11" markerHeight="11" orient="auto"><path d="M0,0 L11,6 L0,12 Z" fill="#fff" stroke="#1f2a24"/></marker></defs><g class="ent"><rect x="30" y="30" width="210" height="144" rx="5" class="box"/><path d="M30 56 H240" class="sep"/><text x="135.0" y="47" class="hd">Treatment center</text><text x="40" y="72" class="at pk">center_id  (identifier)</text><text x="40" y="88" class="at">name</text><text x="40" y="104" class="at">city</text><text x="40" y="120" class="at">address</text><text x="40" y="136" class="at">capacity_tons</text><text x="40" y="152" class="at">opening_date</text><text x="40" y="168" class="at">is_active</text></g><g class="ent"><rect x="30" y="340" width="210" height="144" rx="5" class="box"/><path d="M30 366 H240" class="sep"/><text x="135.0" y="357" class="hd">Collection point</text><text x="40" y="382" class="at pk">point_id  (identifier)</text><text x="40" y="398" class="at">name</text><text x="40" y="414" class="at">point_type</text><text x="40" y="430" class="at">address</text><text x="40" y="446" class="at">city</text><text x="40" y="462" class="at">latitude</text><text x="40" y="478" class="at">longitude</text></g><g class="ent"><rect x="400" y="175" width="230" height="128" rx="5" class="box"/><path d="M400 201 H630" class="sep"/><text x="515.0" y="192" class="hd">Collection</text><text x="410" y="217" class="at pk">collection_id  (identifier)</text><text x="410" y="233" class="at">collection_date</text><text x="410" y="249" class="at">vehicle_plate</text><text x="410" y="265" class="at">driver_name</text><text x="410" y="281" class="at">status</text><text x="410" y="297" class="at">problem_note</text></g><g class="ent"><rect x="790" y="175" width="190" height="128" rx="5" class="box"/><path d="M790 201 H980" class="sep"/><text x="885.0" y="192" class="hd">Waste type</text><text x="800" y="217" class="at pk">waste_type_id  (identifier)</text><text x="800" y="233" class="at">label</text><text x="800" y="249" class="at">category</text><text x="800" y="265" class="at">is_recyclable</text><text x="800" y="281" class="at">price_per_ton</text><text x="800" y="297" class="at">color_code</text></g><g class="ent assoc"><rect x="612" y="395" width="200" height="64" rx="5" class="box"/><path d="M612 421 H812" class="sep"/><text x="712.0" y="412" class="hd">Collection waste</text><text x="622" y="437" class="at">quantity_kg</text><text x="622" y="453" class="at">is_sorted</text></g><g class="ent"><rect x="330" y="395" width="210" height="160" rx="5" class="box"/><path d="M330 421 H540" class="sep"/><text x="435.0" y="412" class="hd">App user</text><text x="340" y="437" class="at pk">user_id  (identifier)</text><text x="340" y="453" class="at">username</text><text x="340" y="469" class="at">email</text><text x="340" y="485" class="at">password_hash</text><text x="340" y="501" class="at">full_name</text><text x="340" y="517" class="at">role</text><text x="340" y="533" class="at">is_active</text><text x="340" y="549" class="at">created_at</text></g><path d="M135 174 V340" class="rel"/><text x="143" y="190" class="m" text-anchor="start">0..1</text><text x="143" y="332" class="m" text-anchor="start">0..*</text><text x="127" y="262" class="verb" text-anchor="end">serves</text><text x="127" y="276" class="arrow" text-anchor="end">▼</text><path d="M240 90 H515 V175" class="rel"/><text x="250" y="84" class="m" text-anchor="start">1</text><text x="523" y="168" class="m" text-anchor="start">0..*</text><text x="390" y="84" class="verb" text-anchor="middle">receives ▶</text><path d="M240 420 H300 V255 H400" class="rel"/><text x="250" y="414" class="m" text-anchor="start">1</text><text x="392" y="249" class="m" text-anchor="end">0..*</text><text x="292" y="318" class="verb" text-anchor="end">is emptied by ▲</text><path d="M630 245 H790" class="rel"/><text x="638" y="239" class="m" text-anchor="start">0..*</text><text x="782" y="239" class="m" text-anchor="end">0..*</text><text x="710" y="239" class="verb" text-anchor="middle">contains ▶</text><path d="M712 245 V395" class="assocline"/><path d="M435 395 V303" class="rel byname"/><text x="443" y="388" class="m" text-anchor="start">0..1</text><text x="443" y="318" class="m" text-anchor="start">0..*</text><text x="427" y="352" class="verb" text-anchor="end">drives ▲</text><text x="427" y="366" class="m small" text-anchor="end">(by full_name)</text></svg></div>
-      <div class="text">
-        <div>
-          <h3>Entities</h3>
-          <ul>
-            <li><b>Treatment center</b>: a plant that receives and sorts the waste. It can be closed (<code>is_active</code>).</li>
-            <li><b>Collection point</b>: a place where waste is picked up (street bin, drop-off center, container, business).</li>
-            <li><b>Collection</b>: one pickup of one point on one date, by a driver and a vehicle, with a status (planned, in progress, completed, cancelled). <code>problem_note</code> says why a driver cancelled it.</li>
-            <li><b>Waste type</b>: a kind of waste (category, recyclable or not, price per ton).</li>
-            <li><b>App user</b>: an account that can log in, a driver or a manager.</li>
-          </ul>
-        </div>
-        <div>
-          <h3>Relationships and multiplicities</h3>
-          <ul>
-            <li>A treatment center <i>serves</i> 0..* collection points. A point is linked to <b>0 or 1</b> center: when the center is deleted, the point stays without one.</li>
-            <li>A treatment center <i>receives</i> 0..* collections. A collection goes to exactly <b>1</b> center.</li>
-            <li>A collection point <i>is emptied by</i> 0..* collections. A collection is at exactly <b>1</b> point.</li>
-            <li>A collection <i>contains</i> 0..* waste types, and a waste type is found in 0..* collections. This many-to-many link has its own data (<code>quantity_kg</code>, <code>is_sorted</code>), so it is an <b>association class</b>: <i>Collection waste</i>. It becomes the table <code>collection_waste</code>.</li>
-            <li>An app user <i>drives</i> 0..* collections. The link is made by name (<code>collection.driver_name = app_user.full_name</code>), not by a foreign key, because the collections were created before the accounts. A later version would replace it with a <code>driver_id</code> foreign key.</li>
-          </ul>
-        </div>
-      </div>
+  <h1>Entity–relationship diagram (Chen notation)</h1>
+  <p class="sub">Entities = rectangles with the MySQL table that stores them · relationships = diamonds with their cardinality (1, N, M) · ovals = identifier (underlined) and relationship attributes. The columns of every table are on the next page.</p>
+  <div class="body grid" style="grid-template-columns: 2.1fr 1fr">
+    <div class="fig"><svg viewBox="0 0 1000 545" xmlns="http://www.w3.org/2000/svg">
+      <line class="al" x1="165" y1="44" x2="165" y2="60"/><line class="al" x1="165" y1="488" x2="165" y2="504"/><line class="al" x1="500" y1="302" x2="500" y2="322"/><line class="al" x1="835" y1="44" x2="835" y2="60"/><line class="al" x1="835" y1="488" x2="835" y2="504"/><line class="al" x1="670" y1="148" x2="640" y2="118"/><line class="al" x1="670" y1="212" x2="700" y2="246"/><line class="rel" x1="165" y1="118" x2="165" y2="241"/><line class="rel" x1="165" y1="305" x2="165" y2="430"/><line class="rel" x1="260" y1="104" x2="330" y2="152"/><line class="rel" x1="330" y1="216" x2="420" y2="244"/><line class="rel" x1="260" y1="446" x2="330" y2="398"/><line class="rel" x1="330" y1="334" x2="420" y2="302"/><line class="rel" x1="580" y1="244" x2="670" y2="212"/><line class="rel" x1="670" y1="148" x2="740" y2="104"/><line class="rel byname" x1="740" y1="446" x2="670" y2="398"/><line class="rel byname" x1="670" y1="334" x2="580" y2="302"/><g class="relg "><polygon class="dia" points="95,273 165,241 235,273 165,305"/><text class="verb" x="165" y="277">serves</text></g><g class="relg "><polygon class="dia" points="260,184 330,152 400,184 330,216"/><text class="verb" x="330" y="188">receives</text></g><g class="relg "><polygon class="dia" points="260,366 330,334 400,366 330,398"/><text class="verb" x="330" y="370">is emptied by</text></g><g class="relg "><polygon class="dia" points="600,180 670,148 740,180 670,212"/><text class="verb" x="670" y="184">contains</text></g><g class="relg byname"><polygon class="dia" points="600,366 670,334 740,366 670,398"/><text class="verb" x="670" y="370">drives</text></g><g class="ent"><rect class="box" x="70" y="60" width="190" height="58"/><text class="hd" x="165" y="85">Treatment center</text><text class="tname" x="165" y="104">table treatment_center</text></g><g class="ent"><rect class="box" x="70" y="430" width="190" height="58"/><text class="hd" x="165" y="455">Collection point</text><text class="tname" x="165" y="474">table collection_point</text></g><g class="ent"><rect class="box" x="405" y="244" width="190" height="58"/><text class="hd" x="500" y="269">Collection</text><text class="tname" x="500" y="288">table collection</text></g><g class="ent"><rect class="box" x="740" y="60" width="190" height="58"/><text class="hd" x="835" y="85">Waste type</text><text class="tname" x="835" y="104">table waste_type</text></g><g class="ent"><rect class="box" x="740" y="430" width="190" height="58"/><text class="hd" x="835" y="455">User</text><text class="tname" x="835" y="474">table app_user</text></g><ellipse class="ov" cx="165" cy="28" rx="58" ry="16"/><text class="at pk" x="165" y="32" text-anchor="middle">center_id</text><ellipse class="ov" cx="165" cy="520" rx="58" ry="16"/><text class="at pk" x="165" y="524" text-anchor="middle">point_id</text><ellipse class="ov" cx="500" cy="338" rx="64" ry="16"/><text class="at pk" x="500" y="342" text-anchor="middle">collection_id</text><ellipse class="ov" cx="835" cy="28" rx="64" ry="16"/><text class="at pk" x="835" y="32" text-anchor="middle">waste_type_id</text><ellipse class="ov" cx="835" cy="520" rx="58" ry="16"/><text class="at pk" x="835" y="524" text-anchor="middle">user_id</text><ellipse class="ov" cx="600" cy="102" rx="58" ry="16"/><text class="at" x="600" y="106" text-anchor="middle">quantity_kg</text><ellipse class="ov" cx="730" cy="262" rx="50" ry="16"/><text class="at" x="730" y="266" text-anchor="middle">is_sorted</text><text class="m" x="172" y="136">1</text><text class="m" x="172" y="424">N</text><text class="m" x="262" y="126">1</text><text class="m" x="398" y="236">N</text><text class="m" x="262" y="432">1</text><text class="m" x="398" y="318">N</text><text class="m" x="586" y="236">N</text><text class="m" x="722" y="98">M</text><text class="m" x="726" y="432">1</text><text class="m" x="586" y="322">N</text>
+    </svg></div>
+    <div class="text">
+      <h3>Entities → tables</h3>
+      <ul>
+        <li><b>Treatment center</b> → <code>treatment_center</code>: site where the waste is treated.</li>
+        <li><b>Collection point</b> → <code>collection_point</code>: container or drop-off place.</li>
+        <li><b>Collection</b> → <code>collection</code>: one round of a truck at a point, with its status.</li>
+        <li><b>Waste type</b> → <code>waste_type</code>: category, price per ton, recyclable or not.</li>
+        <li><b>User</b> → <code>app_user</code>: driver or manager who logs in.</li>
+      </ul>
+      <h3>Relationships</h3>
+      <ul>
+        <li><b>serves</b> (1 : N): a center serves many points. Stored as <code>collection_point.center_id</code> (optional, ON DELETE SET NULL).</li>
+        <li><b>receives</b> (1 : N): a center receives many collections. <code>collection.center_id</code>, ON DELETE RESTRICT.</li>
+        <li><b>is emptied by</b> (1 : N): a point is emptied by many collections. <code>collection.point_id</code>, ON DELETE CASCADE.</li>
+        <li><b>contains</b> (N : M): a collection contains several waste types and a waste type appears in many collections. The relationship has its own attributes (<i>quantity_kg</i>, <i>is_sorted</i>), so it becomes the table <code>collection_waste</code>.</li>
+        <li><b>drives</b> (1 : N, dotted): a driver drives many collections. It is a link by name (<code>collection.driver_name</code> = <code>app_user.full_name</code>), not a foreign key; a later version would use a <code>driver_id</code> column.</li>
+      </ul>
     </div>
   </div>
   <div class="foot"><span>Source: docs/diagrams/src/database.html (inline SVG) · underlined = identifier · dotted line = link by name, no foreign key</span><span>ESSCA × EFREI Budapest — Fall 2026</span></div>

@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <title>Client class diagram – Waste &amp; Recycling Management</title>
 <!--
-  Class diagram of the client side (Vue 3), 3 pages (A4 landscape), drawn by Mermaid.
-  Sources: class_client_lists.mmd, class_client_forms.mmd and class_client_core.mmd (same content as the three mermaid blocks below).
+  Class diagram of the client side (Vue 3), 2 pages (A4 landscape), drawn by Mermaid.
+  Sources: class_client_lists.mmd and class_client_forms.mmd (same content as the two mermaid blocks below).
   The server side is in class_diagram.html.
   Export:  python docs/diagrams/src/export_pdf.py docs/diagrams/src/class_diagram_client.html docs/diagrams/class_diagram_client.pdf
 -->
@@ -41,7 +41,7 @@
 
 <!-- ======================= PAGE 1 ======================= -->
 <section class="page">
-  <div class="top"><span>Waste &amp; Recycling Management · Client class diagram</span><span>1 / 3</span></div>
+  <div class="top"><span>Waste &amp; Recycling Management · Client class diagram</span><span>1 / 2</span></div>
   <h1>Client class diagram — List and datasheet pages</h1>
   <p class="sub">The pages that show data: one list page and one datasheet page per entity, the Statistics page and the home page. Each box is one <code>.vue</code> file of <code>webapp_clientside/src/views/</code>: attributes = <code>data()</code> and <code>computed</code>, methods = <code>methods</code> and the <code>created()</code> hook.</p>
   <div class="body mm"><pre class="mermaid">---
@@ -217,7 +217,7 @@ classDiagram
 
 <!-- ======================= PAGE 2 ======================= -->
 <section class="page">
-  <div class="top"><span>Waste &amp; Recycling Management · Client class diagram</span><span>2 / 3</span></div>
+  <div class="top"><span>Waste &amp; Recycling Management · Client class diagram</span><span>2 / 2</span></div>
   <h1>Client class diagram — Forms, My round, login and logout</h1>
   <p class="sub">The pages that send data to the server: the four create / edit forms (one view for <code>/new</code> and <code>/:id/edit</code>, <code>isNew</code> tells them apart), the driver page <code>MyRoundView</code>, and login / logout.</p>
   <div class="body mm"><pre class="mermaid">---
@@ -367,156 +367,6 @@ classDiagram
     <div class="legend"><b>Who made what</b><br><span class="sw jules"></span>Jules Venot · <span class="sw hadi"></span>Hadi Daccache<br><span class="sw amadeo"></span>Amadeo Berthelot · <span class="sw shared"></span>shared</div>
   </div>
   <div class="foot"><span>Source: docs/diagrams/src/class_client_forms.mmd (Mermaid) · solid line = relation · dashed arrow = dependency</span><span>ESSCA × EFREI Budapest — Fall 2026</span></div>
-</section>
-
-<!-- ======================= PAGE 3 ======================= -->
-<section class="page">
-  <div class="top"><span>Waste &amp; Recycling Management · Client class diagram</span><span>3 / 3</span></div>
-  <h1>Client class diagram — App, components, router and services</h1>
-  <p class="sub">What every page is built on: the entry point <code>main.js</code>, the root component <code>App.vue</code>, the 5 shared components, the router and the two services that talk to the server.</p>
-  <div class="body mm"><pre class="mermaid">---
-config:
-  theme: base
-  themeVariables:
-    fontFamily: Arial, sans-serif
-    fontSize: 12px
-    primaryColor: &quot;#f4f4f4&quot;
-    primaryBorderColor: &quot;#3d4a42&quot;
-    primaryTextColor: &quot;#1f2a24&quot;
-    lineColor: &quot;#3d4a42&quot;
-  class:
-    hideEmptyMembersBox: true
----
-classDiagram
-  direction LR
-
-  class main_js[&quot;main.js&quot;] {
-    &lt;&lt;entry point&gt;&gt;
-    createApp(App).use(router).mount('#app')
-  }
-  class App {
-    &lt;&lt;root component · App.vue&gt;&gt;
-    template : AppNavbar, router-view, AppFooter
-  }
-  class ComponentOptions {
-    &lt;&lt;Vue options API&gt;&gt;
-    name · components · props · emits
-    data · computed · methods
-    hooks created, mounted
-  }
-  class AppNavbar {
-    &lt;&lt;component&gt;&gt;
-    sections · auth
-  }
-  class AppFooter {
-    &lt;&lt;component&gt;&gt;
-  }
-  class PageHeader {
-    &lt;&lt;component&gt;&gt;
-    prop title : String
-    prop description : String
-    prop image · imageAlt : String
-  }
-  class ItemActions {
-    &lt;&lt;component&gt;&gt;
-    prop base : String
-    prop id : Number
-    prop name : String
-    prop hideShow : Boolean
-    emits deleted
-    deleting · error
-    canEdit : computed
-    deleteItem()
-  }
-  class EntityForm {
-    &lt;&lt;component&gt;&gt;
-    prop cancelTo : String
-    emits submit
-    slot : the fields of the form
-  }
-  class router[&quot;router/index.js&quot;] {
-    &lt;&lt;vue-router&gt;&gt;
-    routes : 8 pages + entity routes
-    createWebHistory()
-    beforeEach(to) guard
-  }
-  class routes[&quot;router/routes/*.js&quot;] {
-    &lt;&lt;one file per entity&gt;&gt;
-    collections.js · wasteTypes.js
-    collectionPoints.js · treatmentCenters.js
-    stats.js
-  }
-  class api_js[&quot;services/api.js&quot;] {
-    &lt;&lt;service · facade&gt;&gt;
-    API_URL : VUE_APP_API_URL
-    request(path, options) credentials include
-    crud(resource) getAll, getById, create, update, remove
-    treatmentCentersApi : crud + getPoints
-    collectionPointsApi : crud + getCollections
-    wasteTypesApi : crud
-    collectionsApi : crud + mine, setStatus
-    statsApi : 4 SQL views
-    apiByBase · authApi
-  }
-  class auth_js[&quot;services/auth.js&quot;] {
-    &lt;&lt;service · observer&gt;&gt;
-    auth : reactive user, checked
-    loadUser()
-    login(username, password)
-    logout()
-    isManager() bool
-  }
-  class sections_js[&quot;sections.js&quot;] {
-    &lt;&lt;data&gt;&gt;
-    4 sections : to, name, label, image
-  }
-  class enums[&quot;enums/*.js&quot;] {
-    &lt;&lt;enumeration&gt;&gt;
-    collectionStatuses : 4 statuses
-    pointTypes : 4 point types
-    wasteCategories : 10 categories
-  }
-
-  main_js ..&gt; App : createApp
-  main_js ..&gt; router : use(router)
-  App &quot;1&quot; *-- &quot;1&quot; AppNavbar
-  App &quot;1&quot; *-- &quot;1&quot; AppFooter
-  App --&gt; router : router-view shows the page
-  router &quot;1&quot; o-- &quot;5&quot; routes : require.context
-  router ..&gt; auth_js : loadUser, isManager
-  AppNavbar ..&gt; sections_js
-  AppNavbar ..&gt; auth_js : auth.user
-  ItemActions ..&gt; api_js : apiByBase[base].remove
-  ItemActions ..&gt; auth_js : isManager
-  ItemActions --&gt; router : push after delete
-  auth_js ..&gt; api_js : authApi
-  App --|&gt; ComponentOptions
-  AppNavbar --|&gt; ComponentOptions
-  AppFooter --|&gt; ComponentOptions
-  PageHeader --|&gt; ComponentOptions
-  ItemActions --|&gt; ComponentOptions
-  EntityForm --|&gt; ComponentOptions
-
-  style main_js fill:#fde7cf,stroke:#9a5b1c
-  style App fill:#fde7cf,stroke:#9a5b1c
-  style AppNavbar fill:#fde7cf,stroke:#9a5b1c
-  style AppFooter fill:#fde7cf,stroke:#9a5b1c
-  style PageHeader fill:#fde7cf,stroke:#9a5b1c
-  style auth_js fill:#fde7cf,stroke:#9a5b1c
-  style sections_js fill:#fde7cf,stroke:#9a5b1c
-  style ItemActions fill:#dbe7f6,stroke:#2c4a6e
-  style EntityForm fill:#dbe7f6,stroke:#2c4a6e
-  style enums fill:#dbe7f6,stroke:#2c4a6e
-  style router fill:#eeeeee,stroke:#3d4a42
-  style routes fill:#eeeeee,stroke:#3d4a42
-  style api_js fill:#eeeeee,stroke:#3d4a42
-  style ComponentOptions fill:#ffffff,stroke:#8b958f
-</pre></div>
-  <div class="notes">
-    <div><p><b>Inheritance</b> (hollow triangle): every component, and all 17 views of pages 1 and 2, is a Vue options object (<code>name</code>, <code>props</code>, <code>data()</code>, <code>computed</code>, <code>methods</code>, hooks), shown here as <code>ComponentOptions</code>. <b>Composition</b>: <code>App</code> owns <code>AppNavbar</code> and <code>AppFooter</code>, they live and die with it. <b>Aggregation</b>: the router collects the 5 route files of <code>router/routes/</code> with <code>require.context</code>. <b>Association</b>: <code>App</code> shows the current page in <code>router-view</code>. <b>Dependency</b>: <code>auth.js</code> uses <code>authApi</code>, the guard <code>beforeEach</code> uses <code>loadUser()</code> and <code>isManager()</code>.</p><p><b>Patterns of the course</b>: Facade (<code>api.js</code> hides <code>fetch</code>, the URL and the cookie), Observer (the reactive <code>auth</code> object updates the navbar and the buttons), Chain of Responsibility (the <code>beforeEach</code> guard before every page).</p></div>
-    <div class="legend"><b>Who made what</b><br><span class="sw jules"></span>Jules Venot · <span class="sw hadi"></span>Hadi Daccache<br><span class="sw amadeo"></span>Amadeo Berthelot · <span class="sw shared"></span>shared<br><span class="sw lib"></span>Vue (library)</div>
-  </div>
-  <div class="foot"><span>Source: docs/diagrams/src/class_client_core.mmd (Mermaid) · solid line = relation · dashed arrow = dependency</span><span>ESSCA × EFREI Budapest — Fall 2026</span></div>
 </section>
 
 <script type="module">
