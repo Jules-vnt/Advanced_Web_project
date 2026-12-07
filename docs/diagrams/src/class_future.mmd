@@ -1,0 +1,104 @@
+---
+config:
+  theme: base
+  themeVariables:
+    fontFamily: Arial, sans-serif
+    fontSize: 13px
+    primaryColor: "#f4f4f4"
+    primaryBorderColor: "#3d4a42"
+    primaryTextColor: "#1f2a24"
+    lineColor: "#3d4a42"
+  class:
+    hideEmptyMembersBox: true
+---
+classDiagram
+  direction TB
+
+  class AppUser {
+    <<today · data model>>
+    user_id · username · full_name
+    role : ENUM driver, manager
+  }
+  class User {
+    <<abstract · future>>
+    username · full_name · email
+    login() · logout()
+    canEdit()* bool
+  }
+  class Manager {
+    <<future>>
+    canEdit() true
+    planCollection()
+    manageCatalogue()
+  }
+  class Driver {
+    <<future>>
+    canEdit() false
+    myRound()
+    reportProblem(note)
+  }
+
+  class CollectionPointToday["CollectionPoint (today)"] {
+    <<today · data model>>
+    point_id · address
+    latitude · longitude
+  }
+  class PointKind["CollectionPoint"] {
+    <<abstract · future>>
+    address · latitude · longitude
+    emptyingInterval()* days
+  }
+  class StreetBin {
+    <<future>>
+    emptyingInterval() 2 days
+  }
+  class DropOffCenter {
+    <<future>>
+    openingHours
+    emptyingInterval() 7 days
+  }
+  class Container {
+    <<future>>
+    fillLevel from a sensor
+    emptyingInterval() at 80 %
+  }
+  class BusinessPoint {
+    <<future>>
+    contractNumber
+    emptyingInterval() from contract
+  }
+
+  class NotificationService {
+    <<future>>
+    notifyManager(collection, problemNote)
+  }
+  class RouteOptimizer {
+    <<future>>
+    orderStops(points) shortest round
+  }
+
+  User ..> AppUser : stored in app_user, role = type
+  Manager --|> User
+  Driver --|> User
+  PointKind ..> CollectionPointToday : stored in collection_point + kind
+  StreetBin --|> PointKind
+  DropOffCenter --|> PointKind
+  Container --|> PointKind
+  BusinessPoint --|> PointKind
+  Driver "1" o-- "0..*" PointKind : round
+  NotificationService ..> Manager : notifies
+  NotificationService ..> Driver : problem from
+  RouteOptimizer ..> PointKind : orders the stops
+
+  style AppUser fill:#eeeeee,stroke:#3d4a42
+  style CollectionPointToday fill:#eeeeee,stroke:#3d4a42
+  style User fill:#ffffff,stroke:#6b746e,stroke-dasharray:5 4
+  style Manager fill:#ffffff,stroke:#6b746e,stroke-dasharray:5 4
+  style Driver fill:#ffffff,stroke:#6b746e,stroke-dasharray:5 4
+  style PointKind fill:#ffffff,stroke:#6b746e,stroke-dasharray:5 4
+  style StreetBin fill:#ffffff,stroke:#6b746e,stroke-dasharray:5 4
+  style DropOffCenter fill:#ffffff,stroke:#6b746e,stroke-dasharray:5 4
+  style Container fill:#ffffff,stroke:#6b746e,stroke-dasharray:5 4
+  style BusinessPoint fill:#ffffff,stroke:#6b746e,stroke-dasharray:5 4
+  style NotificationService fill:#ffffff,stroke:#6b746e,stroke-dasharray:5 4
+  style RouteOptimizer fill:#ffffff,stroke:#6b746e,stroke-dasharray:5 4

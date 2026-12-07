@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <title>Class diagram – Waste &amp; Recycling Management</title>
 <!--
-  Class diagram of the server side and of the data model, 3 pages (A4 landscape), drawn by Mermaid.
-  Sources: class_model.mmd, class_layers.mmd and class_core.mmd (same content as the three mermaid blocks below).
+  Class diagram of the server side and of the data model, 4 pages (A4 landscape), drawn by Mermaid.
+  Sources: class_model.mmd, class_layers.mmd, class_core.mmd and class_future.mmd (same content as the four mermaid blocks below).
   The Vue components are in class_diagram_client.html (Jules Venot).
   Export:  python docs/diagrams/src/export_pdf.py docs/diagrams/src/class_diagram.html docs/diagrams/class_diagram_recycling.pdf
 -->
@@ -41,7 +41,7 @@
 
 <!-- ======================= PAGE 1 — DATA MODEL ======================= -->
 <section class="page">
-  <div class="top"><span>Waste &amp; Recycling Management · Class diagram</span><span>1 / 3</span></div>
+  <div class="top"><span>Waste &amp; Recycling Management · Class diagram</span><span>1 / 4</span></div>
   <h1>Class diagram — Data model</h1>
   <p class="sub">One class per table of <code>data/recycling.sql</code>, the relations come from the foreign keys (multiplicity + delete rule), and the 4 statistics VIEWs (<code>&lt;&lt;view&gt;&gt;</code>) used by <code>/api/stats</code></p>
   <div class="body mm"><pre class="mermaid">---
@@ -188,7 +188,7 @@ classDiagram
 
 <!-- ======================= PAGE 2 — SERVER LAYERS ======================= -->
 <section class="page">
-  <div class="top"><span>Waste &amp; Recycling Management · Class diagram</span><span>2 / 3</span></div>
+  <div class="top"><span>Waste &amp; Recycling Management · Class diagram</span><span>2 / 4</span></div>
   <h1>Class diagram — Server layers</h1>
   <p class="sub">Each file of <code>webapp_serverside</code> is a module, drawn as a class with its exported functions. Request path: controller (<code>express.Router</code>) → logic → repository → <code>utils/db.js</code> → MySQL</p>
   <div class="body mm"><pre class="mermaid">---
@@ -415,7 +415,7 @@ classDiagram
 
 <!-- ======================= PAGE 3 — CENTRAL OBJECTS ======================= -->
 <section class="page">
-  <div class="top"><span>Waste &amp; Recycling Management · Class diagram</span><span>3 / 3</span></div>
+  <div class="top"><span>Waste &amp; Recycling Management · Class diagram</span><span>3 / 4</span></div>
   <h1>Class diagram — Central objects, inheritance and future classes</h1>
   <p class="sub">The objects the whole application is built on: the Express <code>app</code>, the session, Passport, bcrypt, the MySQL pool, the error class, and the two front services. The Vue components are in the client class diagram (Jules Venot).</p>
   <div class="body mm"><pre class="mermaid">---
@@ -549,6 +549,126 @@ classDiagram
     <div class="legend"><b>Who made what</b><br><span class="sw amadeo"></span>Amadeo Berthelot · <span class="sw shared"></span>shared<br><span class="sw lib"></span>library (npm or JavaScript)<br><span class="sw future"></span>future class, not coded</div>
   </div>
   <div class="foot"><span>Source: docs/diagrams/src/class_core.mmd (Mermaid) · solid line = relation · dashed arrow = dependency</span><span>ESSCA × EFREI Budapest — Fall 2026</span></div>
+</section>
+
+<!-- ======================= PAGE 4 — FUTURE BUSINESS CLASSES ======================= -->
+<section class="page">
+  <div class="top"><span>Waste &amp; Recycling Management · Class diagram</span><span>4 / 4</span></div>
+  <h1>Class diagram — Future business classes (inheritance)</h1>
+  <p class="sub">Classes we could add next. Today a user is one <code>app_user</code> row with a <code>role</code>, and every collection point behaves the same. With these classes, each kind of user and of point keeps its own rules.</p>
+  <div class="body mm"><pre class="mermaid">---
+config:
+  theme: base
+  themeVariables:
+    fontFamily: Arial, sans-serif
+    fontSize: 13px
+    primaryColor: "#f4f4f4"
+    primaryBorderColor: "#3d4a42"
+    primaryTextColor: "#1f2a24"
+    lineColor: "#3d4a42"
+  class:
+    hideEmptyMembersBox: true
+---
+classDiagram
+  direction TB
+
+  class AppUser {
+    &lt;&lt;today · data model&gt;&gt;
+    user_id · username · full_name
+    role : ENUM driver, manager
+  }
+  class User {
+    &lt;&lt;abstract · future&gt;&gt;
+    username · full_name · email
+    login() · logout()
+    canEdit()* bool
+  }
+  class Manager {
+    &lt;&lt;future&gt;&gt;
+    canEdit() true
+    planCollection()
+    manageCatalogue()
+  }
+  class Driver {
+    &lt;&lt;future&gt;&gt;
+    canEdit() false
+    myRound()
+    reportProblem(note)
+  }
+
+  class CollectionPointToday["CollectionPoint (today)"] {
+    &lt;&lt;today · data model&gt;&gt;
+    point_id · address
+    latitude · longitude
+  }
+  class PointKind["CollectionPoint"] {
+    &lt;&lt;abstract · future&gt;&gt;
+    address · latitude · longitude
+    emptyingInterval()* days
+  }
+  class StreetBin {
+    &lt;&lt;future&gt;&gt;
+    emptyingInterval() 2 days
+  }
+  class DropOffCenter {
+    &lt;&lt;future&gt;&gt;
+    openingHours
+    emptyingInterval() 7 days
+  }
+  class Container {
+    &lt;&lt;future&gt;&gt;
+    fillLevel from a sensor
+    emptyingInterval() at 80 %
+  }
+  class BusinessPoint {
+    &lt;&lt;future&gt;&gt;
+    contractNumber
+    emptyingInterval() from contract
+  }
+
+  class NotificationService {
+    &lt;&lt;future&gt;&gt;
+    notifyManager(collection, problemNote)
+  }
+  class RouteOptimizer {
+    &lt;&lt;future&gt;&gt;
+    orderStops(points) shortest round
+  }
+
+  User ..&gt; AppUser : stored in app_user, role = type
+  Manager --|&gt; User
+  Driver --|&gt; User
+  PointKind ..&gt; CollectionPointToday : stored in collection_point + kind
+  StreetBin --|&gt; PointKind
+  DropOffCenter --|&gt; PointKind
+  Container --|&gt; PointKind
+  BusinessPoint --|&gt; PointKind
+  Driver "1" o-- "0..*" PointKind : round
+  NotificationService ..&gt; Manager : notifies
+  NotificationService ..&gt; Driver : problem from
+  RouteOptimizer ..&gt; PointKind : orders the stops
+
+  style AppUser fill:#eeeeee,stroke:#3d4a42
+  style CollectionPointToday fill:#eeeeee,stroke:#3d4a42
+  style User fill:#ffffff,stroke:#6b746e,stroke-dasharray:5 4
+  style Manager fill:#ffffff,stroke:#6b746e,stroke-dasharray:5 4
+  style Driver fill:#ffffff,stroke:#6b746e,stroke-dasharray:5 4
+  style PointKind fill:#ffffff,stroke:#6b746e,stroke-dasharray:5 4
+  style StreetBin fill:#ffffff,stroke:#6b746e,stroke-dasharray:5 4
+  style DropOffCenter fill:#ffffff,stroke:#6b746e,stroke-dasharray:5 4
+  style Container fill:#ffffff,stroke:#6b746e,stroke-dasharray:5 4
+  style BusinessPoint fill:#ffffff,stroke:#6b746e,stroke-dasharray:5 4
+  style NotificationService fill:#ffffff,stroke:#6b746e,stroke-dasharray:5 4
+  style RouteOptimizer fill:#ffffff,stroke:#6b746e,stroke-dasharray:5 4
+</pre></div>
+  <div class="notes">
+    <div>
+      <p><b>Inheritance</b> (hollow triangle): <code>Manager</code> and <code>Driver</code> extend the abstract <code>User</code> and each answer <code>canEdit()</code> in their own way, which replaces today's <code>requireRole('manager')</code> test. The four kinds of point extend the abstract <code>CollectionPoint</code> and each compute their own <code>emptyingInterval()</code> (polymorphism). <b>Aggregation</b>: a driver's round groups points that keep existing without the driver. <b>Dependency</b>: <code>NotificationService</code> and <code>RouteOptimizer</code> only use the other classes.</p>
+      <p><b>In the database</b>, inheritance has no direct SQL equivalent: the plan is one table per hierarchy with a type column (<code>role</code> already exists in <code>app_user</code>, a <code>kind</code> column would be added to <code>collection_point</code>). Grey boxes are the classes that exist today (page 1).</p>
+    </div>
+    <div class="legend"><b>Legend</b><br><span class="sw shared"></span>exists today (data model)<br><span class="sw future"></span>future class, not coded</div>
+  </div>
+  <div class="foot"><span>Source: docs/diagrams/src/class_future.mmd (Mermaid) · solid line = relation · dashed arrow = dependency</span><span>ESSCA × EFREI Budapest — Fall 2026</span></div>
 </section>
 
 <script type="module">
